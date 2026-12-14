@@ -2322,7 +2322,7 @@ function say(text, lang, el){
   if(isEn){
     const f = EMB[text];
     if(f){ playFile(f, text, lang); return; }
-    playOnlineTTS(text, lang, ()=>toast("发音加载失败，请检查网络后重试"));
+    playOnlineTTS(text, lang, ()=>speak(text, lang));
     return;
   }
   let started=false;
