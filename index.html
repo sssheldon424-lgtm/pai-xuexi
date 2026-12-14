@@ -929,6 +929,7 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 .seg button.on{background:var(--accent);color:#fff}
 .dchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;margin:0 -2px;scrollbar-width:none}
 .dchips::-webkit-scrollbar{display:none}
+.pasg{background:#F1F6FB;border-left:3px solid #9CC8E8;border-radius:8px;padding:9px 12px;margin:2px 0 10px;font-size:13.5px;line-height:1.75;color:#3d4b5c;white-space:pre-wrap}
 .dchips button.on{background:var(--accent);color:#fff}
 .dchips button{flex:none;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--surface);color:var(--ink2);box-shadow:var(--sh-card);white-space:nowrap}
 .dict-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:12.5px;color:var(--ink2)}
@@ -1537,6 +1538,11 @@ const CHARS = {
 };
 
 /* ============ 语文精练：必考清单 + 题库 ============ */
+const PASSAGES={
+ "2a-39":"秋天，果园里的苹果熟了，红彤彤的，像一个个小灯笼。葡萄一串一串挂在架上，有紫的、绿的、暗红的，五光十色，美丽极了。农民伯伯忙着摘果子，脸上带着笑。",
+ "2a-42":"小蚂蚁找到了一粒米，它搬不动，就回家叫来了小伙伴。大家一齐用力，很快把米搬回了家。",
+ "2b-18":"小毛虫趴在一片叶子上，用新奇的目光打量着周围的一切。它既不会跑，也不会跳，只能慢慢地爬。但它不悲观，尽心竭力地吐丝，把自己裹在茧里。过了些日子，它从茧里钻出来，变成了一只美丽的蝴蝶。"
+};
 const QUIZ={
 "2a":[
  {k:"字词",q:"看拼音写词语：hǎi yáng",a:"海洋",tip:"“洋”是三点水，右边一个“羊”；“海”也是三点水。"},
@@ -1578,11 +1584,11 @@ const QUIZ={
  {k:"古诗课文",q:"《数星星的孩子》里，北斗七星总是绕着（　　　）转。",a:"北极星",tip:"爷爷告诉张衡：北斗七星总是绕着北极星转，所以能用来辨认方向。"},
  {k:"古诗课文",q:"《去外婆家》里，外婆家的“宝贝”分成哪三类？",a:"好吃的、好玩的、好看的。",tip:"第2自然段说“有吃的，有玩的，还有看的”，后面三段就是按这个顺序写的。"},
  {k:"古诗课文",q:"《称赞》里，小刺猬是怎样称赞小獾的？",a:"称赞他能干，板凳做得一个比一个好。",tip:"称赞要具体，说清楚“哪一点好”，别只说“你真棒”。"},
- {k:"阅读",q:"阅读短文，回答问题。\n秋天，果园里的苹果熟了，红彤彤的，像一个个小灯笼。葡萄一串一串挂在架上，有紫的、绿的、暗红的，五光十色，美丽极了。农民伯伯忙着摘果子，脸上带着笑。\n\n①短文写的是哪个季节的果园？",a:"秋天。",tip:"第一句就点明了“秋天”，这是找答案的好办法。"},
- {k:"阅读",q:"接着上题：②苹果像什么？",a:"像一个个小灯笼。",tip:"比喻句要找“像”后面的内容。"},
- {k:"阅读",q:"接着上题：③葡萄有哪些颜色？",a:"紫的、绿的、暗红的。",tip:"答案就在“有……的”后面，照抄下来就行，不要自己编颜色。"},
- {k:"阅读",q:"阅读短文，回答问题。\n小蚂蚁找到了一粒米，它搬不动，就回家叫来了小伙伴。大家一齐用力，很快把米搬回了家。\n\n①小蚂蚁搬不动米时，先做了什么？",a:"回家叫来了小伙伴。",tip:"按短文顺序找：搬不动→叫小伙伴→一齐搬回家。"},
- {k:"阅读",q:"接着上题：②这个故事告诉我们什么道理？",a:"团结起来力量大（遇到困难要会合作）。",tip:"这类题答“道理”即可，不用写很长。"},
+ {k:"阅读",pg:"2a-39",q:"①短文写的是哪个季节的果园？",a:"秋天。",tip:"第一句就点明了“秋天”，这是找答案的好办法。"},
+ {k:"阅读",pg:"2a-39",q:"②苹果像什么？",a:"像一个个小灯笼。",tip:"比喻句要找“像”后面的内容。"},
+ {k:"阅读",pg:"2a-39",q:"③葡萄有哪些颜色？",a:"紫的、绿的、暗红的。",tip:"答案就在“有……的”后面，照抄下来就行，不要自己编颜色。"},
+ {k:"阅读",pg:"2a-42",q:"①小蚂蚁搬不动米时，先做了什么？",a:"回家叫来了小伙伴。",tip:"按短文顺序找：搬不动→叫小伙伴→一齐搬回家。"},
+ {k:"阅读",pg:"2a-42",q:"②这个故事告诉我们什么道理？",a:"团结起来力量大（遇到困难要会合作）。",tip:"这类题答“道理”即可，不用写很长。"},
  {k:"写话",q:"看图写话：图上是几个小朋友在春天植树——有人在挖坑，有人在扶树苗，有人在浇水。请写 3—5 句话。",a:"参考思路：春天到了，天气暖和了。星期天上午，我和同学到公园里植树。小明挖坑，我扶着树苗，小红提来一桶水给小树浇水。看着种好的小树，我们心里很高兴。",tip:"四要素不能少：时间、地点、谁、做什么；再补一句心情或结果。用上“先、然后、最后”更清楚。"},
  {k:"写话",q:"写一件你最喜欢做的事，说清楚为什么喜欢。（3—5 句）",a:"参考思路：我最喜欢画画。每天写完作业，我就拿出彩笔，画蓝天、白云和小鸟。画画的时候，我一点也不觉得累，还能把心里想的东西画出来。",tip:"格式：先说什么事，再说怎么做，最后说为什么喜欢。写完整句子，别忘了句号。"}
 ],
@@ -1605,8 +1611,8 @@ const QUIZ={
  {k:"古诗课文",q:"《雷雨》是按什么顺序写的？",a:"雷雨前、雷雨中、雷雨后。",tip:"每个部分都有明显的景物变化：乌云压下来→雨越下越大→太阳出来、彩虹挂天空。"},
  {k:"古诗课文",q:"《我不是最弱小的》里，萨沙把雨衣盖在了（　　　）上。",a:"蔷薇花",tip:"一家人把雨衣让给更弱小的人，萨沙最后用它保护了雨中的蔷薇花。"},
  {k:"古诗课文",q:"《太空生活趣事多》写了哪四件趣事？",a:"睡觉、喝水、走路、洗澡。",tip:"每件事都要能说出“为什么不一样”，比如睡觉要绑在睡袋里，不然会飘起来。"},
- {k:"阅读",q:"阅读短文，回答问题。\n小毛虫趴在一片叶子上，用新奇的目光打量着周围的一切。它既不会跑，也不会跳，只能慢慢地爬。但它不悲观，尽心竭力地吐丝，把自己裹在茧里。过了些日子，它从茧里钻出来，变成了一只美丽的蝴蝶。\n\n①小毛虫变成蝴蝶前做了什么？",a:"尽心竭力地吐丝，把自己裹在茧里。",tip:"答案就在“但它不悲观”后面。"},
- {k:"阅读",q:"接着上题：②小毛虫为什么能变成蝴蝶？",a:"因为它不悲观，尽心竭力地吐丝做茧，耐心等待，最后变成了蝴蝶。",tip:"答“为什么”的题，回到文中找“但它不悲观……”那一句，用完整的话连起来回答。"},
+ {k:"阅读",pg:"2b-18",q:"①小毛虫变成蝴蝶前做了什么？",a:"尽心竭力地吐丝，把自己裹在茧里。",tip:"答案就在“但它不悲观”后面。"},
+ {k:"阅读",pg:"2b-18",q:"②小毛虫为什么能变成蝴蝶？",a:"因为它不悲观，尽心竭力地吐丝做茧，耐心等待，最后变成了蝴蝶。",tip:"答“为什么”的题，回到文中找“但它不悲观……”那一句，用完整的话连起来回答。"},
  {k:"写话",q:"写话：写一种你熟悉的小动物，写清它长什么样、喜欢做什么。（4—6 句）",a:"参考思路：我家有一只小花猫。它身上有黑白相间的花纹，眼睛圆圆的，像两颗玻璃球。它最喜欢追着毛线球跑，跑起来尾巴一翘一翘的。我写作业时，它就趴在我脚边睡觉。我很喜欢它。",tip:"顺序：外形（从头到尾）→ 动作或习惯 → 自己的感受。多用“像”和叠词。"}
 ]};
 
@@ -1636,6 +1642,7 @@ function qCardHtml(sem,i,n){
   const due=v===0&&at&&(Date.now()-at>3*86400000);
   return `<div class="qcard ${cls}" data-qid="${qid}">
     <div class="qhead"><span class="qk">${esc(q.k)}</span><span class="qnum">第 ${n} 题</span>${due?'<span class="due">该复习了</span>':""}</div>
+    ${q.pg&&PASSAGES[q.pg]?`<div class="pasg">${esc(PASSAGES[q.pg])}</div>`:""}
     <div class="qtext">${esc(q.q).replace(/\n/g,"<br>")}</div>
     <button class="btn reveal">${open?"收起答案":"看答案"}</button>
     <div class="ansbox ${open?"":"hidden"}">
@@ -1651,6 +1658,7 @@ function qCardObj(p,n){
   const cls=v===1?"qok":(v===0?"qno":"");
   return `<div class="qcard ${cls}" data-qid="${qid}">
     <div class="qhead"><span class="qk">${esc(p.k)}</span><span class="qnum">第 ${n} 题</span></div>
+    ${p.pg&&PASSAGES[p.pg]?`<div class="pasg">${esc(PASSAGES[p.pg])}</div>`:""}
     <div class="qtext">${esc(p.q).replace(/\n/g,"<br>")}</div>
     <button class="btn reveal">${open?"收起答案":"看答案"}</button>
     <div class="ansbox ${open?"":"hidden"}">
@@ -1693,7 +1701,7 @@ function todayPicks(sem){
   const take=(k,n)=>shuffled(poolOf(sem,k),seed+{字词:1,句子:2,古诗课文:3}[k]||9).slice(0,n);
   return take("字词",2).concat(take("古诗课文",1),take("句子",1));
 }
-function qObjFromQuiz(sem,i){ const q=QUIZ[sem][i]; return {qid:sem+"-"+i, idx:i, k:q.k, q:q.q, a:q.a, tip:q.tip}; }
+function qObjFromQuiz(sem,i){ const q=QUIZ[sem][i]; return {qid:sem+"-"+i, idx:i, k:q.k, q:q.q, a:q.a, tip:q.tip, pg:q.pg}; }
 
 function dailyMath(){
   const s=daySeed(), dk=dayKey();
@@ -1734,10 +1742,21 @@ function dailyEng(sem){
   return out;
 }
 
+function readGroups(sem){
+  const g={}, order=[];
+  QUIZ[sem].forEach((q,i)=>{
+    if(q.k!=="阅读") return;
+    const key=q.pg||(sem+"-"+i);
+    if(!g[key]){g[key]=[]; order.push(key);}
+    g[key].push(i);
+  });
+  return order.map(k=>g[k]);
+}
 function dailyPicks(sem){
   const seed=daySeed();
-  const take=(k,n)=>shuffled(poolOf(sem,k),seed+({字词:1,词语:4,句子:2,古诗课文:3,阅读:5}[k]||9)).slice(0,n);
-  let idxs=[].concat(take("字词",2), take("词语",1), take("古诗课文",1), take("句子",1), take("阅读",1));
+  const take=(k,n)=>shuffled(poolOf(sem,k),seed+({字词:1,词语:4,句子:2,古诗课文:3}[k]||9)).slice(0,n);
+  const rg=(shuffled(readGroups(sem),seed+5)[0])||[];
+  let idxs=[].concat(take("字词",2), take("词语",1), take("古诗课文",1), take("句子",1), rg);
   if(idxs.length<6) idxs=idxs.concat(take("字词",6-idxs.length));
   const out=idxs.map(i=>qObjFromQuiz(sem,i));
   dailyMath().forEach(m=>out.push(m));
@@ -1769,11 +1788,14 @@ function renderQuiz(){
   const okAll=okN===picks.length;
   state.daily=state.daily||{};
   if(okAll) state.daily[dayKey()]=true;
+  const nCn=picks.filter(p=>["字词","词语","句子","古诗课文","阅读"].indexOf(p.k)>=0).length;
+  const nMa=picks.filter(p=>p.k==="数学").length;
+  const nEn=picks.filter(p=>p.k==="英语").length;
   const st=streakDays();
   if(state.qtype==="全部") html+=`<div class="today">
     <div class="today-h"><span class="today-t">今日 10 分钟</span>
       <span class="streak">${st>0?"已连续打卡 "+st+" 天":"还没打卡"}</span></div>
-    <p class="today-p">语文 6 题 · 数学 4 题 · 英语 3 题，边做边核对答案，正好 10 分钟。全部做对就算今天打卡。</p>
+    <p class="today-p">语文 ${nCn} 题 · 数学 ${nMa} 题 · 英语 ${nEn} 题，边做边核对答案，约 10 分钟。全部做对就算今天打卡。</p>
     <div class="today-prog"><span style="width:${Math.round(okN/picks.length*100)}%"></span></div>
     <div class="today-note">已完成 ${okN} / ${picks.length} 题${okAll?"　✓ 今日打卡完成":""}</div>
   </div>`;
