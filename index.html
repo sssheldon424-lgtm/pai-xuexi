@@ -921,6 +921,32 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
   #app{max-width:720px;margin-left:auto;margin-right:auto;padding-left:10px;padding-right:10px}
   .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100% - 24px))}
 }
+
+/* ---------- 单词库 ---------- */
+.seg{display:flex;gap:8px;margin:14px 0 4px}
+.seg button{flex:1;padding:9px 10px;border-radius:12px;background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink2);box-shadow:var(--sh-card)}
+.seg button.on{background:var(--accent);color:#fff}
+.dchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;margin:0 -2px;scrollbar-width:none}
+.dchips::-webkit-scrollbar{display:none}
+.dchips button{flex:none;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--surface);color:var(--ink2);box-shadow:var(--sh-card);white-space:nowrap}
+.dict-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:12.5px;color:var(--ink2)}
+.dgrid{display:grid;gap:8px}
+.wrow{background:var(--surface);border-radius:14px;padding:9px 12px;box-shadow:var(--sh-card)}
+.wrow .wh{display:flex;align-items:center;gap:8px}
+.wrow .ww{font-size:15.5px;font-weight:650;letter-spacing:.2px}
+.wrow .wz{font-size:12.5px;color:var(--ink3);flex:1}
+.wtag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;font-style:normal;flex:none}
+.wtag.lv3{background:#FFEDE6;color:#C2410C}
+.wtag.lv2{background:#E8F1FC;color:#0369A1}
+.wtag.lv1{background:#F1EFEA;color:#8A8578}
+.wrow .wdeg{margin-top:4px;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.wrow .wdeg span{display:block;font-size:11.5px;color:var(--ink3);margin-top:0}
+.wtick{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--line);flex:none;background:none}
+.wtick.on{background:var(--accent);border-color:var(--accent)}
+.wrow.on .ww{color:var(--ink3)}
+body.night .wtag.lv3{background:#3A2419;color:#F0A882}
+body.night .wtag.lv2{background:#152B3D;color:#7FC0E8}
+body.night .wtag.lv1{background:#2A2824;color:#9C968C}
 </style>
 </head>
 
@@ -1618,6 +1644,21 @@ function qCardHtml(sem,i,n){
   </div>`;
 }
 
+function qCardObj(p,n){
+  const qid=p.qid, v=state.quiz[qid], open=state.openQ===qid;
+  const cls=v===1?"qok":(v===0?"qno":"");
+  return `<div class="qcard ${cls}" data-qid="${qid}">
+    <div class="qhead"><span class="qk">${esc(p.k)}</span><span class="qnum">第 ${n} 题</span></div>
+    <div class="qtext">${esc(p.q).replace(/\n/g,"<br>")}</div>
+    <button class="btn reveal">${open?"收起答案":"看答案"}</button>
+    <div class="ansbox ${open?"":"hidden"}">
+      <div class="ansc"><span class="anslab">答案</span>${esc(p.a)}</div>
+      ${p.tip?`<div class="qtipl">${esc(p.tip)}</div>`:""}
+      <div class="judge"><button class="btn small ${v===1?"on":""}" data-j="1">✓ 我做对了</button><button class="btn small ghost ${v===0?"on":""}" data-j="0">✗ 我做错了</button></div>
+    </div>
+  </div>`;
+}
+
 function bindQuiz(){
   app.querySelectorAll(".qcard").forEach(card=>{
     const qid=card.dataset.qid, box=card.querySelector(".ansbox"), rv=card.querySelector(".reveal");
@@ -1650,6 +1691,58 @@ function todayPicks(sem){
   const take=(k,n)=>shuffled(poolOf(sem,k),seed+{字词:1,句子:2,古诗课文:3}[k]||9).slice(0,n);
   return take("字词",2).concat(take("古诗课文",1),take("句子",1));
 }
+function qObjFromQuiz(sem,i){ const q=QUIZ[sem][i]; return {qid:sem+"-"+i, idx:i, k:q.k, q:q.q, a:q.a, tip:q.tip}; }
+
+function dailyMath(){
+  const s=daySeed(), dk=dayKey();
+  const pick=(n,k)=>((Math.imul(s,(k+3)*977)+k*7919)>>>8)%n;
+  const out=[];
+  const a=23+pick(45,1), b=14+pick(28,2);
+  out.push({qid:"m-"+dk+"-1", idx:null, k:"数学", q:`口算：${a} + ${b} = ?`, a:String(a+b),
+    tip:"先算整十部分，再加个位；个位相加满十，向十位进 1。"});
+  const c=52+pick(40,3), d=16+pick(24,4);
+  out.push({qid:"m-"+dk+"-2", idx:null, k:"数学", q:`口算：${c} − ${d} = ?`, a:String(c-d),
+    tip:"个位不够减，从十位退 1 当 10 再减。"});
+  const e=3+pick(6,5), f=3+pick(6,6);
+  out.push({qid:"m-"+dk+"-3", idx:null, k:"数学", q:`口算：${e} × ${f} = ?`, a:String(e*f),
+    tip:"用乘法口诀背一遍，再写答案。"});
+  const g=8+pick(9,7), h=4+pick(9,8);
+  out.push({qid:"m-"+dk+"-4", idx:null, k:"数学", q:`填一填：${e*f} + ${g} − ${h} = ?　（先算乘法，再加减）`, a:String(e*f+g-h),
+    tip:"先算乘法，再从左往右算加减。"});
+  return out;
+}
+
+function dailyEng(sem){
+  const units=(D.english&&D.english[sem]&&D.english[sem].units)||[];
+  const words=[], sents=[];
+  units.forEach(u=>u.items.forEach(it=>{
+    (it.words||[]).forEach(w=>words.push(w));
+    (it.sents||[]).forEach(sp=>sents.push(sp));
+  }));
+  if(!words.length) return [];
+  const dk=dayKey();
+  const w=shuffled(words,daySeed()+11), sp=shuffled(sents,daySeed()+17);
+  const out=[];
+  out.push({qid:"e-"+dk+"-1", idx:null, k:"英语", q:`写出英文：${w[0][1]}`, a:w[0][0],
+    tip:"先想读音，再一个字母一个字母拼出来。"});
+  if(sp.length) out.push({qid:"e-"+dk+"-2", idx:null, k:"英语", q:`这句英语怎么说：${sp[0][1]}`, a:sp[0][0],
+    tip:"句首大写，句末加标点。"});
+  if(w.length>1) out.push({qid:"e-"+dk+"-3", idx:null, k:"英语", q:`读出来，说中文：${w[1][0]}`, a:w[1][1],
+    tip:"读两遍再回答。"});
+  return out;
+}
+
+function dailyPicks(sem){
+  const seed=daySeed();
+  const take=(k,n)=>shuffled(poolOf(sem,k),seed+({字词:1,词语:4,句子:2,古诗课文:3,阅读:5}[k]||9)).slice(0,n);
+  let idxs=[].concat(take("字词",2), take("词语",1), take("古诗课文",1), take("句子",1), take("阅读",1));
+  if(idxs.length<6) idxs=idxs.concat(take("字词",6-idxs.length));
+  const out=idxs.map(i=>qObjFromQuiz(sem,i));
+  dailyMath().forEach(m=>out.push(m));
+  dailyEng(sem).forEach(e=>out.push(e));
+  return out;
+}
+
 function streakDays(){
   let n=0; const d=new Date();
   for(let i=0;i<400;i++){
@@ -1668,20 +1761,22 @@ function renderQuiz(){
 
   let html=`<div class="intro">先做 <b>今日 10 分钟</b>，再按题型补练；做错的题三天后会提醒重做。</div>`;
 
-  /* 今日任务 */
-  const picks=todayPicks(sem);
-  const okAll=picks.every(i=>state.quiz[sem+"-"+i]===1);
+  /* 今日任务：语文 6 + 数学 4 + 英语 3，约 10 分钟 */
+  const picks=dailyPicks(sem);
+  const okN=picks.filter(p=>state.quiz[p.qid]===1).length;
+  const okAll=okN===picks.length;
   state.daily=state.daily||{};
   if(okAll) state.daily[dayKey()]=true;
   const st=streakDays();
   if(state.qtype==="全部") html+=`<div class="today">
     <div class="today-h"><span class="today-t">今日 10 分钟</span>
       <span class="streak">${st>0?"已连续打卡 "+st+" 天":"还没打卡"}</span></div>
-    <p class="today-p">2 个词、1 句古诗、1 个句子。四道题都做对了就算今天打卡完成。</p>
-    <div class="today-prog"><span style="width:${Math.round(picks.filter(i=>state.quiz[sem+"-"+i]===1).length/picks.length*100)}%"></span></div>
+    <p class="today-p">语文 6 题 · 数学 4 题 · 英语 3 题，边做边核对答案，正好 10 分钟。全部做对就算今天打卡。</p>
+    <div class="today-prog"><span style="width:${Math.round(okN/picks.length*100)}%"></span></div>
+    <div class="today-note">已完成 ${okN} / ${picks.length} 题${okAll?"　✓ 今日打卡完成":""}</div>
   </div>`;
-  const pickSet=new Set(picks);
-  if(state.qtype==="全部"){ picks.forEach((i,n)=>{ html+=qCardHtml(sem,i,n+1); }); }
+  const pickSet=new Set(picks.filter(p=>p.idx!==null&&p.idx!==undefined).map(p=>p.idx));
+  if(state.qtype==="全部"){ picks.forEach((p,n)=>{ html+=qCardObj(p,n+1); }); }
 
   /* 必考清单 */
   html+=`<details class="tipbox"><summary>必考知识点 · 拿分要点（点开看）</summary><ul>`;
@@ -1969,7 +2064,7 @@ function renderWriting(){
 
 /* ============ 状态 ============ */
 const KEY_STATE = "g2z_state_v1";
-let state = {stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
+let state = {dictView:"unit",dictFilter:"all",stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
 try{ const s = JSON.parse(localStorage.getItem(KEY_STATE)||"{}"); if(s&&typeof s==="object") state = Object.assign(state,s);}catch(e){}
 state.done = state.done || {};
 function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){} }
@@ -2037,6 +2132,10 @@ function renderChinese(){
 }
 
 function renderSubject(kind){
+  if(kind==="english" && state.dictView==="dict"){
+    app.innerHTML = `<div class="seg"><button data-dv="unit">课本 Unit</button><button data-dv="dict" class="on">单词库 ${DICT.length}</button></div>` + dictHtml();
+    bindDict(); return;
+  }
   const sem = D[kind][state.sem];
   const tips = {
     math:"数学按 <b>沪教版新教材</b> 单元整理，每个小标题就是课本的一节，下面是要真正弄懂的那几句话。",
@@ -2044,7 +2143,9 @@ function renderSubject(kind){
   };
   let tip = tips[kind];
   if(kind==="english" && state.sem==="2b") tip += " 二下是下一学期内容，单元名按新教材编排，个别词块以开学拿到的课本为准。";
-  let html = `<div class="intro">${tip}</div>`;
+  let seg = "";
+  if(kind==="english") seg = `<div class="seg"><button data-dv="unit" class="on">课本 Unit</button><button data-dv="dict">单词库 ${DICT.length}</button></div>`;
+  let html = seg + `<div class="intro">${tip}</div>`;
   let found=0;
   sem.units.forEach(u=>{
     let items=""; let cnt=0;
@@ -2067,9 +2168,72 @@ function renderSubject(kind){
   app.querySelectorAll(".speakable").forEach(el=>{
     el.addEventListener("click",()=>say(el.dataset.say, el.dataset.lang, el));
   });
+  app.querySelectorAll("[data-dv]").forEach(b=>b.addEventListener("click",()=>{
+    state.dictView=b.dataset.dv; save(); render();
+  }));
+}
+
+function dictHtml(){
+  const q=(state.q||"").trim().toLowerCase();
+  const onlyUn = state.dictFilter==="un";
+  let done=0; DICT.forEach(d=>{ if(state.done["dict|"+d[0]]) done++; });
+  let html=`<div class="intro">小学六年最核心的 <b>${DICT.length}</b> 个词，分 ${DICT_GROUPS.length} 个主题。<b>高频</b>＝小升初真题常客，中频＝偶尔出现，拓展＝认识即可。点单词或例句都能听。</div>
+    <div class="dict-bar"><span>已掌握 <b>${done}</b> / ${DICT.length}</span>
+      <button class="btn small ghost" id="dictFilter">${onlyUn?"显示全部":"只看未掌握"}</button></div>
+    <div class="dchips">${DICT_GROUPS.map((g,i)=>`<button data-gi="${i}">${esc(g[0])}</button>`).join("")}</div>`;
+  let shown=0;
+  DICT_GROUPS.forEach(g=>{
+    const name=g[0], st=g[1], en=g[2], rows=[];
+    for(let i=st;i<en;i++){
+      const d=DICT[i];
+      const hit=!q || (d[0]+" "+d[1]+" "+d[3]+" "+d[4]).toLowerCase().indexOf(q)>=0;
+      if(!hit) continue;
+      const isDone=!!state.done["dict|"+d[0]];
+      if(onlyUn && isDone) continue;
+      rows.push([d,isDone]);
+    }
+    if(!rows.length) return;
+    shown+=rows.length;
+    html+=`<section class="unit"><div class="unit-h"><h3>${esc(name)}</h3><span>${rows.length} 个</span></div><div class="dgrid">`;
+    rows.forEach(r=>{
+      const d=r[0], isDone=r[1];
+      const lv=d[2]===3?`<i class="wtag lv3">高频</i>`:(d[2]===2?`<i class="wtag lv2">中频</i>`:`<i class="wtag lv1">拓展</i>`);
+      html+=`<div class="wrow${isDone?" on":""}">
+        <div class="wh"><b class="ww speakable" data-say="${esc(d[0])}" data-lang="en-US">${esc(d[0])}</b>
+          <span class="wz">${esc(d[1])}</span>${lv}
+          <button class="wtick${isDone?" on":""}" data-w="${esc(d[0])}" aria-label="标记已掌握"></button></div>
+        <div class="wdeg speakable" data-say="${esc(d[3])}" data-lang="en-US">${esc(d[3])}<span>${esc(d[4])}</span></div>
+      </div>`;
+    });
+    html+=`</div></section>`;
+  });
+  if(!shown) html+=`<div class="empty">没有匹配的词，换个关键词试试。</div>`;
+  return html;
+}
+
+function bindDict(){
+  app.querySelectorAll(".speakable").forEach(el=>el.addEventListener("click",()=>say(el.dataset.say, el.dataset.lang, el)));
+  app.querySelectorAll(".wtick").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    const w=b.dataset.w;
+    if(state.done["dict|"+w]) delete state.done["dict|"+w]; else state.done["dict|"+w]=1;
+    save(); render();
+  }));
+  app.querySelectorAll("[data-gi]").forEach(b=>b.addEventListener("click",()=>{
+    const t=document.getElementById("dg"+b.dataset.gi);
+    if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
+  }));
+  const f=document.getElementById("dictFilter");
+  if(f) f.addEventListener("click",()=>{ state.dictFilter=state.dictFilter==="un"?"all":"un"; save(); render(); });
+  app.querySelectorAll("[data-dv]").forEach(b=>b.addEventListener("click",()=>{
+    state.dictView=b.dataset.dv; save(); render();
+  }));
 }
 
 /* ---- 生字表：标记 / 笔顺 / 听写 ---- */
+const DICT_GROUPS=[["数字", 0, 17], ["颜色", 17, 29], ["动物", 29, 51], ["食物饮料", 51, 71], ["身体", 71, 85], ["家人朋友", 85, 97], ["学校", 97, 112], ["衣服", 112, 125], ["天气季节", 125, 139], ["时间", 139, 158], ["交通", 158, 167], ["职业", 167, 175], ["家与房间", 175, 187], ["运动与游戏", 187, 197], ["常用动作", 197, 227], ["常用形容词", 227, 249], ["代词与疑问词", 249, 270], ["方位与连接", 270, 279]];
+const DICT=[["one", "一", 3, "I have one apple.", "我有一个苹果。"], ["two", "二", 3, "Two and three is five.", "二加三等于五。"], ["three", "三", 3, "There are three birds.", "有三只鸟。"], ["four", "四", 3, "I have four books.", "我有四本书。"], ["five", "五", 3, "I am five years old.", "我五岁。"], ["six", "六", 3, "Six pencils are red.", "六支铅笔是红色的。"], ["seven", "七", 3, "A week has seven days.", "一周有七天。"], ["eight", "八", 3, "It is eight o'clock.", "现在八点。"], ["nine", "九", 3, "Nine students are here.", "九个学生在这里。"], ["ten", "十", 3, "I have ten fingers.", "我有十根手指。"], ["eleven", "十一", 2, "Eleven is after ten.", "十一在十后面。"], ["twelve", "十二", 2, "A year has twelve months.", "一年有十二个月。"], ["thirteen", "十三", 2, "Thirteen is my lucky number.", "十三是我的幸运数字。"], ["fifteen", "十五", 2, "There are fifteen boys.", "有十五个男孩。"], ["twenty", "二十", 2, "Twenty students are in my class.", "我班有二十个学生。"], ["thirty", "三十", 1, "My father is thirty years old.", "我爸爸三十岁。"], ["hundred", "百", 2, "One hundred is a big number.", "一百是个大数。"], ["red", "红色", 3, "The apple is red.", "苹果是红色的。"], ["yellow", "黄色", 3, "The sun is yellow.", "太阳是黄色的。"], ["blue", "蓝色", 3, "The sky is blue.", "天空是蓝色的。"], ["green", "绿色", 3, "The leaves are green.", "叶子是绿色的。"], ["black", "黑色", 3, "I have a black cat.", "我有一只黑猫。"], ["white", "白色", 3, "Snow is white.", "雪是白色的。"], ["orange", "橙色", 3, "My bag is orange.", "我的书包是橙色的。"], ["pink", "粉色", 2, "She likes the pink dress.", "她喜欢那条粉色裙子。"], ["brown", "棕色", 3, "The bear is brown.", "熊是棕色的。"], ["purple", "紫色", 2, "Grapes are purple.", "葡萄是紫色的。"], ["grey", "灰色", 1, "The elephant is grey.", "大象是灰色的。"], ["colour", "颜色", 2, "What colour is your bag?", "你的书包是什么颜色的？"], ["cat", "猫", 3, "The cat is sleeping.", "猫在睡觉。"], ["dog", "狗", 3, "My dog can run fast.", "我的狗跑得很快。"], ["bird", "鸟", 3, "A bird can fly.", "鸟会飞。"], ["fish", "鱼", 3, "The fish can swim.", "鱼会游泳。"], ["duck", "鸭子", 3, "The duck is in the water.", "鸭子在水中。"], ["pig", "猪", 3, "The pig is fat.", "猪很胖。"], ["cow", "奶牛", 3, "The cow gives us milk.", "奶牛给我们牛奶。"], ["sheep", "绵羊", 3, "The sheep is white.", "绵羊是白色的。"], ["horse", "马", 3, "The horse can run.", "马会跑。"], ["rabbit", "兔子", 3, "The rabbit has long ears.", "兔子有长耳朵。"], ["tiger", "老虎", 3, "The tiger is big and strong.", "老虎又大又壮。"], ["lion", "狮子", 2, "The lion has a big head.", "狮子有一个大头。"], ["monkey", "猴子", 3, "Monkeys like bananas.", "猴子喜欢香蕉。"], ["elephant", "大象", 3, "The elephant has a long nose.", "大象有长鼻子。"], ["panda", "熊猫", 3, "The panda eats bamboo.", "熊猫吃竹子。"], ["bear", "熊", 3, "The bear is brown.", "熊是棕色的。"], ["mouse", "老鼠", 2, "The cat runs after the mouse.", "猫追老鼠。"], ["snake", "蛇", 2, "The snake is very long.", "蛇很长。"], ["frog", "青蛙", 2, "The frog can jump high.", "青蛙跳得高。"], ["bee", "蜜蜂", 2, "The bee is on the flower.", "蜜蜂在花上。"], ["butterfly", "蝴蝶", 2, "The butterfly is beautiful.", "蝴蝶很漂亮。"], ["chicken", "小鸡", 3, "The chicken is small.", "小鸡很小。"], ["rice", "米饭", 3, "I eat rice for lunch.", "我午饭吃米饭。"], ["noodles", "面条", 3, "I like noodles very much.", "我很喜欢面条。"], ["bread", "面包", 3, "I have bread for breakfast.", "我早饭吃面包。"], ["egg", "鸡蛋", 3, "I eat an egg every morning.", "我每天早上吃一个鸡蛋。"], ["milk", "牛奶", 3, "I drink milk every day.", "我每天喝牛奶。"], ["water", "水", 3, "Please drink more water.", "请多喝水。"], ["juice", "果汁", 3, "I like orange juice.", "我喜欢橙汁。"], ["apple", "苹果", 3, "I eat an apple every day.", "我每天吃一个苹果。"], ["banana", "香蕉", 3, "The banana is yellow.", "香蕉是黄色的。"], ["orange", "橙子", 3, "This orange is sweet.", "这个橙子很甜。"], ["pear", "梨", 3, "The pear is juicy.", "梨多汁。"], ["grape", "葡萄", 3, "The grapes are purple.", "葡萄是紫色的。"], ["cake", "蛋糕", 3, "We have a birthday cake.", "我们有一个生日蛋糕。"], ["candy", "糖果", 2, "Do not eat too much candy.", "不要吃太多糖。"], ["cookie", "饼干", 2, "I want a cookie.", "我想要一块饼干。"], ["ice cream", "冰淇淋", 3, "I like ice cream in summer.", "夏天我喜欢吃冰淇淋。"], ["hamburger", "汉堡包", 1, "He eats a hamburger.", "他吃一个汉堡。"], ["breakfast", "早餐", 3, "I have breakfast at seven.", "我七点吃早饭。"], ["lunch", "午餐", 3, "We have lunch at school.", "我们在学校吃午饭。"], ["dinner", "晚餐", 3, "We have dinner at six.", "我们六点吃晚饭。"], ["head", "头", 3, "Touch your head.", "摸摸你的头。"], ["hair", "头发", 3, "Her hair is long.", "她的头发很长。"], ["eye", "眼睛", 3, "Close your eyes.", "闭上你的眼睛。"], ["ear", "耳朵", 3, "I have two ears.", "我有两只耳朵。"], ["nose", "鼻子", 3, "My nose can smell.", "我的鼻子能闻。"], ["mouth", "嘴", 3, "Open your mouth.", "张开你的嘴。"], ["face", "脸", 3, "Wash your face.", "洗洗你的脸。"], ["hand", "手", 3, "Wash your hands before meals.", "饭前洗手。"], ["arm", "手臂", 2, "Raise your arm.", "举起你的手臂。"], ["leg", "腿", 3, "My legs are long.", "我的腿很长。"], ["foot", "脚", 3, "My foot is small.", "我的脚很小。"], ["finger", "手指", 3, "I have ten fingers.", "我有十根手指。"], ["tooth", "牙齿", 3, "Brush your teeth every day.", "每天刷牙。"], ["body", "身体", 2, "My body is strong.", "我的身体很强壮。"], ["father", "爸爸", 3, "My father is a doctor.", "我爸爸是一名医生。"], ["mother", "妈妈", 3, "My mother is a teacher.", "我妈妈是一名老师。"], ["brother", "兄弟", 3, "I have a brother.", "我有一个兄弟。"], ["sister", "姐妹", 3, "My sister is six.", "我妹妹六岁。"], ["grandfather", "爷爷；外公", 3, "My grandfather is old.", "我爷爷年纪大了。"], ["grandmother", "奶奶；外婆", 3, "Grandmother tells me stories.", "奶奶给我讲故事。"], ["uncle", "叔叔；舅舅", 2, "My uncle lives in Beijing.", "我叔叔住在北京。"], ["aunt", "阿姨；姑姑", 2, "My aunt is a nurse.", "我阿姨是一名护士。"], ["cousin", "表兄弟姐妹", 1, "My cousin is my good friend.", "我的表弟是我的好朋友。"], ["baby", "宝宝", 2, "The baby is sleeping.", "宝宝在睡觉。"], ["family", "家庭", 3, "I love my family.", "我爱我的家。"], ["friend", "朋友", 3, "We are good friends.", "我们是好朋友。"], ["school", "学校", 3, "I go to school every day.", "我每天去上学。"], ["classroom", "教室", 3, "Our classroom is big.", "我们的教室很大。"], ["teacher", "老师", 3, "My teacher is kind.", "我的老师很和气。"], ["student", "学生", 3, "I am a student.", "我是一名学生。"], ["book", "书", 3, "This book is fun.", "这本书很有趣。"], ["pen", "钢笔", 3, "I have a new pen.", "我有一支新钢笔。"], ["pencil", "铅笔", 3, "Draw with your pencil.", "用铅笔画画。"], ["ruler", "尺子", 3, "Where is my ruler?", "我的尺子在哪里？"], ["eraser", "橡皮", 2, "I need an eraser.", "我需要一块橡皮。"], ["bag", "书包", 3, "My bag is heavy.", "我的书包很重。"], ["desk", "书桌", 3, "The book is on the desk.", "书在桌子上。"], ["chair", "椅子", 3, "Sit on the chair, please.", "请坐在椅子上。"], ["blackboard", "黑板", 2, "Look at the blackboard.", "看黑板。"], ["lesson", "课", 2, "We have four lessons today.", "我们今天有四节课。"], ["homework", "作业", 3, "I do my homework after school.", "放学后我做作业。"], ["shirt", "衬衫", 2, "My shirt is white.", "我的衬衫是白色的。"], ["T-shirt", "T恤衫", 2, "I like this T-shirt.", "我喜欢这件T恤。"], ["skirt", "短裙", 3, "Her skirt is pink.", "她的裙子是粉色的。"], ["dress", "连衣裙", 2, "The dress is beautiful.", "这条连衣裙很漂亮。"], ["coat", "外套", 3, "Put on your coat.", "穿上你的外套。"], ["jacket", "夹克", 1, "My jacket is blue.", "我的夹克是蓝色的。"], ["sweater", "毛衣", 2, "Wear a sweater. It is cold.", "穿件毛衣，天冷了。"], ["pants", "裤子", 2, "My pants are new.", "我的裤子是新的。"], ["shorts", "短裤", 2, "He wears shorts in summer.", "夏天他穿短裤。"], ["shoes", "鞋", 3, "My shoes are new.", "我的鞋是新的。"], ["socks", "袜子", 2, "Where are my socks?", "我的袜子在哪儿？"], ["hat", "帽子", 3, "Wear your hat.", "戴上你的帽子。"], ["cap", "鸭舌帽", 1, "This cap is for you.", "这顶帽子给你。"], ["spring", "春天", 3, "Spring is warm.", "春天温暖。"], ["summer", "夏天", 3, "Summer is hot.", "夏天很热。"], ["autumn", "秋天", 3, "Autumn is cool.", "秋天凉爽。"], ["winter", "冬天", 3, "Winter is cold.", "冬天很冷。"], ["sunny", "晴朗的", 3, "It is sunny today.", "今天是晴天。"], ["rainy", "下雨的", 3, "It is rainy. Take an umbrella.", "下雨了，带把伞。"], ["cloudy", "多云的", 2, "It is cloudy.", "今天多云。"], ["windy", "刮风的", 2, "It is windy today.", "今天风很大。"], ["snowy", "下雪的", 2, "It is snowy in winter.", "冬天会下雪。"], ["hot", "热的", 3, "It is hot in summer.", "夏天很热。"], ["cold", "冷的", 3, "It is cold in winter.", "冬天很冷。"], ["warm", "温暖的", 3, "The water is warm.", "水是温的。"], ["cool", "凉爽的", 2, "Autumn is cool.", "秋天凉爽。"], ["weather", "天气", 2, "How is the weather today?", "今天天气怎么样？"], ["morning", "早上", 3, "In the morning, I brush my teeth.", "早上我刷牙。"], ["afternoon", "下午", 3, "Good afternoon!", "下午好！"], ["evening", "傍晚", 3, "We have dinner in the evening.", "我们晚上吃晚饭。"], ["night", "夜晚", 3, "Good night, Mum.", "妈妈，晚安。"], ["today", "今天", 3, "Today is Monday.", "今天是星期一。"], ["tomorrow", "明天", 3, "See you tomorrow.", "明天见。"], ["yesterday", "昨天", 2, "Yesterday was Sunday.", "昨天是星期天。"], ["week", "星期；周", 2, "A week has seven days.", "一周有七天。"], ["day", "天", 3, "Have a nice day!", "祝你今天愉快！"], ["time", "时间", 3, "What time is it?", "几点了？"], ["early", "早", 2, "I get up early.", "我起得早。"], ["late", "晚；迟", 2, "Do not be late.", "别迟到。"], ["Monday", "星期一", 3, "We have English on Monday.", "我们星期一有英语课。"], ["Tuesday", "星期二", 2, "Today is Tuesday.", "今天是星期二。"], ["Wednesday", "星期三", 2, "Wednesday is the third day.", "星期三是一周的第三天。"], ["Thursday", "星期四", 1, "We have music on Thursday.", "我们星期四有音乐课。"], ["Friday", "星期五", 2, "Friday is my happy day.", "星期五是我开心的一天。"], ["Saturday", "星期六", 3, "I play on Saturday.", "星期六我玩。"], ["Sunday", "星期日", 3, "We visit grandmother on Sunday.", "星期天我们去看奶奶。"], ["bus", "公共汽车", 3, "I go to school by bus.", "我坐公交车上学。"], ["car", "小汽车", 3, "My father drives a car.", "我爸爸开车。"], ["bike", "自行车", 3, "I ride a bike.", "我骑自行车。"], ["train", "火车", 3, "The train is fast.", "火车很快。"], ["plane", "飞机", 3, "The plane is in the sky.", "飞机在天上。"], ["ship", "轮船", 2, "The ship is very big.", "轮船很大。"], ["boat", "小船", 2, "Let us row a boat.", "我们划船吧。"], ["taxi", "出租车", 2, "We take a taxi.", "我们坐出租车。"], ["subway", "地铁", 2, "I go to school by subway.", "我坐地铁上学。"], ["doctor", "医生", 3, "My mother is a doctor.", "我妈妈是一名医生。"], ["nurse", "护士", 2, "The nurse is kind.", "护士很和气。"], ["farmer", "农民", 2, "The farmer works hard.", "农民辛勤劳动。"], ["driver", "司机", 2, "My uncle is a driver.", "我叔叔是一名司机。"], ["cook", "厨师", 2, "The cook makes nice food.", "厨师做的饭很好吃。"], ["policeman", "警察", 2, "The policeman helps us.", "警察帮助我们。"], ["worker", "工人", 2, "My father is a worker.", "我爸爸是一名工人。"], ["singer", "歌手", 1, "She is a singer.", "她是一名歌手。"], ["home", "家", 3, "I go home at five.", "我五点回家。"], ["house", "房子", 2, "My house is big.", "我的房子很大。"], ["room", "房间", 3, "This is my room.", "这是我的房间。"], ["bed", "床", 3, "I go to bed at nine.", "我九点上床睡觉。"], ["door", "门", 3, "Open the door, please.", "请开门。"], ["window", "窗户", 3, "Close the window.", "关上窗户。"], ["table", "桌子", 3, "The plate is on the table.", "盘子在桌上。"], ["sofa", "沙发", 2, "The cat is on the sofa.", "猫在沙发上。"], ["lamp", "台灯", 2, "Turn on the lamp.", "打开台灯。"], ["box", "盒子", 3, "Put the book in the box.", "把书放进盒子里。"], ["kitchen", "厨房", 2, "Mum is in the kitchen.", "妈妈在厨房。"], ["TV", "电视", 2, "I watch TV after dinner.", "晚饭后我看电视。"], ["run", "跑", 3, "I can run fast.", "我跑得快。"], ["jump", "跳", 3, "The rabbit can jump.", "兔子会跳。"], ["swim", "游泳", 3, "I can swim.", "我会游泳。"], ["dance", "跳舞", 3, "She likes to dance.", "她喜欢跳舞。"], ["sing", "唱歌", 3, "Let us sing a song.", "我们唱首歌吧。"], ["football", "足球", 3, "Let us play football.", "我们踢足球吧。"], ["basketball", "篮球", 3, "I like basketball.", "我喜欢篮球。"], ["ping-pong", "乒乓球", 3, "We play ping-pong.", "我们打乒乓球。"], ["game", "游戏", 2, "This game is fun.", "这个游戏很有趣。"], ["kite", "风筝", 2, "Let us fly a kite.", "我们放风筝吧。"], ["go", "去", 3, "Let us go to school.", "我们去上学吧。"], ["come", "来", 3, "Come here, please.", "请过来。"], ["eat", "吃", 3, "I eat rice every day.", "我每天吃米饭。"], ["drink", "喝", 3, "Drink some water.", "喝点水。"], ["read", "读", 3, "I read books every night.", "我每晚读书。"], ["write", "写", 3, "Write your name here.", "在这里写你的名字。"], ["draw", "画", 3, "I can draw a picture.", "我会画画。"], ["have", "有", 3, "I have a new bag.", "我有一个新书包。"], ["want", "想要", 3, "I want some milk.", "我想要一些牛奶。"], ["like", "喜欢", 3, "I like apples.", "我喜欢苹果。"], ["can", "能；会", 3, "I can swim.", "我会游泳。"], ["help", "帮助", 3, "Can you help me?", "你能帮我吗？"], ["make", "做；制作", 3, "Let us make a card.", "我们做张卡片吧。"], ["take", "拿；带", 2, "Take your bag.", "拿上你的书包。"], ["give", "给", 2, "Give me the pen, please.", "请把笔给我。"], ["look", "看", 3, "Look at the bird.", "看那只鸟。"], ["see", "看见", 3, "I can see the moon.", "我能看见月亮。"], ["hear", "听见", 2, "I can hear a dog.", "我能听见狗叫。"], ["speak", "说", 2, "Speak English, please.", "请说英语。"], ["listen", "听", 3, "Listen to me.", "听我说。"], ["walk", "走", 3, "I walk to school.", "我走路去上学。"], ["sit", "坐", 3, "Sit down, please.", "请坐下。"], ["stand", "站", 2, "Stand up, please.", "请站起来。"], ["open", "打开", 3, "Open your book.", "打开你的书。"], ["close", "关上", 3, "Close the door.", "关上门。"], ["put", "放", 3, "Put it on the desk.", "把它放在桌上。"], ["get", "得到；到达", 2, "I get up at seven.", "我七点起床。"], ["love", "爱", 3, "I love my mum.", "我爱我妈妈。"], ["know", "知道", 2, "I know the answer.", "我知道答案。"], ["say", "说", 2, "Say it again, please.", "请再说一遍。"], ["big", "大的", 3, "The elephant is big.", "大象很大。"], ["small", "小的", 3, "The mouse is small.", "老鼠很小。"], ["long", "长的", 3, "The snake is long.", "蛇很长。"], ["short", "短的", 3, "My hair is short.", "我的头发很短。"], ["tall", "高的", 3, "My father is tall.", "我爸爸很高。"], ["new", "新的", 3, "I have a new book.", "我有一本新书。"], ["old", "旧的；老的", 3, "This is an old bike.", "这是一辆旧自行车。"], ["good", "好的", 3, "You are a good boy.", "你是个好孩子。"], ["bad", "坏的", 2, "The weather is bad.", "天气不好。"], ["happy", "开心的", 3, "I am happy today.", "我今天很开心。"], ["sad", "难过的", 3, "Do not be sad.", "别难过。"], ["fast", "快的", 3, "The train is fast.", "火车很快。"], ["slow", "慢的", 2, "The turtle is slow.", "乌龟很慢。"], ["easy", "容易的", 2, "This book is easy.", "这本书很容易。"], ["hard", "难的；硬的", 2, "The question is hard.", "这个问题很难。"], ["beautiful", "美丽的", 3, "The flower is beautiful.", "花很美。"], ["nice", "好的；友好的", 3, "Nice to meet you.", "很高兴见到你。"], ["clean", "干净的", 2, "My hands are clean.", "我的手很干净。"], ["dirty", "脏的", 2, "Your shoes are dirty.", "你的鞋很脏。"], ["young", "年轻的", 2, "My teacher is young.", "我的老师很年轻。"], ["strong", "强壮的", 2, "The horse is strong.", "马很强壮。"], ["kind", "和气的", 1, "She is very kind.", "她很和气。"], ["I", "我", 3, "I am a student.", "我是一名学生。"], ["you", "你；你们", 3, "You are my friend.", "你是我的朋友。"], ["he", "他", 3, "He is my brother.", "他是我兄弟。"], ["she", "她", 3, "She is my sister.", "她是我姐妹。"], ["it", "它", 3, "It is a cat.", "它是一只猫。"], ["we", "我们", 3, "We are classmates.", "我们是同学。"], ["they", "他们", 3, "They are teachers.", "他们是老师。"], ["my", "我的", 3, "This is my bag.", "这是我的书包。"], ["your", "你的", 3, "Where is your pen?", "你的笔在哪儿？"], ["his", "他的", 3, "His name is Tom.", "他叫汤姆。"], ["her", "她的", 3, "Her hair is long.", "她的头发很长。"], ["this", "这个", 3, "This is my desk.", "这是我的桌子。"], ["that", "那个", 3, "That is a bird.", "那是一只鸟。"], ["these", "这些", 2, "These are my books.", "这些是我的书。"], ["those", "那些", 2, "Those are trees.", "那些是树。"], ["what", "什么", 3, "What is this?", "这是什么？"], ["who", "谁", 3, "Who is he?", "他是谁？"], ["where", "哪里", 3, "Where is my bag?", "我的书包在哪里？"], ["when", "什么时候", 2, "When do you get up?", "你什么时候起床？"], ["how", "怎样", 3, "How are you?", "你好吗？"], ["why", "为什么", 2, "Why are you sad?", "你为什么难过？"], ["in", "在……里", 3, "The book is in the bag.", "书在书包里。"], ["on", "在……上", 3, "The cup is on the desk.", "杯子在桌上。"], ["under", "在……下", 3, "The cat is under the bed.", "猫在床下。"], ["behind", "在……后面", 2, "He is behind the door.", "他在门后。"], ["near", "在……附近", 2, "The school is near my home.", "学校在我家附近。"], ["with", "和……一起", 3, "I go with my mum.", "我和妈妈一起去。"], ["and", "和", 3, "I like apples and pears.", "我喜欢苹果和梨。"], ["but", "但是", 2, "It is small but nice.", "它很小但很好。"], ["or", "或者", 2, "Red or blue?", "红色还是蓝色？"]];
+
 const EMB={"get up": "audio/ac6ec1bb206e0.mp3", "wash my face": "audio/a23c34f67cdc6.mp3", "brush my teeth": "audio/a8e36131b6fe5.mp3", "get dressed": "audio/a56cb89752744.mp3", "have breakfast": "audio/a90b6b19584d7.mp3", "hurry up": "audio/a0f45cf405da2.mp3", "morning checklist": "audio/a1417bd34dcd0.mp3", "morning": "audio/ac7c3169c21f1.mp3", "Good morning!": "audio/ad56bf970b2bd.mp3", "Hurry up and get dressed.": "audio/a9d22ae143b63.mp3", "In the morning, what do you do? — I brush my teeth and then wash my face.": "audio/a4f766bb9c4c2.mp3", "room": "audio/afef2576d54db.mp3", "desk": "audio/ab506e098cf25.mp3", "box": "audio/a34be958a921e.mp3", "bed": "audio/a001cbc059a40.mp3", "brush": "audio/a68f6f171811b.mp3", "on": "audio/aed2b5c0139ce.mp3", "in": "audio/a13b5bfe96f3e.mp3", "under": "audio/a388fa2509025.mp3", "tidy": "audio/a3513bf8fe595.mp3", "Where is my brush? — It's on the desk.": "audio/a0c326e416879.mp3", "Let's tidy the room.": "audio/af6becd1aae10.mp3", "Put the book in the box.": "audio/a3ad53181cb6e.mp3", "on foot": "audio/af18b10e99f79.mp3", "by bus": "audio/ae266fd0e4734.mp3", "by car": "audio/ae0d5a8269733.mp3", "by bike": "audio/af89698d55ecc.mp3", "school": "audio/a7516c3b35580.mp3", "way": "audio/ac83b72dd0014.mp3", "How do you go to school? — I go to school on foot.": "audio/a9296b2484d8c.mp3", "I go to school by bus.": "audio/a95f45bf1658e.mp3", "Let's go!": "audio/a634efc070195.mp3", "run": "audio/aa53108f7543b.mp3", "jump": "audio/aba535ef5a9f7.mp3", "play ping-pong": "audio/a65f920da33b5.mp3", "play basketball": "audio/a8218001a8063.mp3", "play football": "audio/aa79f2d830786.mp3", "sports": "audio/a088495f30901.mp3", "I can run fast.": "audio/a58085180823e.mp3", "Let's play football.": "audio/ab986b0abce1b.mp3", "What sports do you like? — I like playing basketball.": "audio/aeb7a1995e228.mp3", "sky": "audio/a900bc885d755.mp3", "sun": "audio/aebd556e6dfc9.mp3", "moon": "audio/a6d4db5ff0c11.mp3", "star": "audio/a8ff953dd97c4.mp3", "cloud": "audio/aa1234b3161b4.mp3", "bright": "audio/a173309254d74.mp3", "night": "audio/a93a04b066fd8.mp3", "What can you see in the sky? — I can see the moon and stars.": "audio/a543a7097a22a.mp3", "The sun is bright.": "audio/a90054d814574.mp3", "Look at the clouds.": "audio/aa91869b2ddac.mp3", "sea": "audio/a804f743824c0.mp3", "fish": "audio/a83e4a96aed96.mp3", "shark": "audio/ada6776e7ec7e.mp3", "whale": "audio/a1ebfd5913ef4.mp3", "dolphin": "audio/a36cdf8b887a5.mp3", "swim": "audio/a539125fdf85b.mp3", "What can you see in the sea? — I can see a fish.": "audio/a028e4fac41d7.mp3", "The dolphin can swim.": "audio/a9dbca3c248c1.mp3", "Look at the big whale!": "audio/adfb93e430f07.mp3", "spring": "audio/a2a2d595e6ed9.mp3", "summer": "audio/a6b1628b016df.mp3", "autumn": "audio/a3a4b5f2f801a.mp3", "winter": "audio/af6432274349b.mp3", "warm": "audio/aa957a3153eb7.mp3", "hot": "audio/a27369b3bf448.mp3", "cool": "audio/ab1f4f9a523e3.mp3", "cold": "audio/a75e52a0ecfaf.mp3", "In spring, it is warm.": "audio/a6d72aebb18e3.mp3", "Which season do you like? — I like winter.": "audio/aeda340e31606.mp3", "Summer is hot.": "audio/ab67860eb9b9d.mp3", "fruit": "audio/ae0deff349b2c.mp3", "apple": "audio/a1f3870be274f.mp3", "pear": "audio/a8893dc16b1b2.mp3", "banana": "audio/a72b302bf297a.mp3", "grape": "audio/ab781cbb29054.mp3", "orange": "audio/afe01d67a002d.mp3", "sweet": "audio/ae549a200372d.mp3", "yummy": "audio/a13583b155536.mp3", "Do you like bananas? — Yes, I do. / No, I don't.": "audio/a9236da56e47c.mp3", "The grapes are sweet.": "audio/a4b32e12bb2ec.mp3", "I like fruit.": "audio/ac8b4ed0865df.mp3", "see": "audio/a1e8e42b87a65.mp3", "hear": "audio/a613d5e4f4cd6.mp3", "smell": "audio/ad938ad5cbe68.mp3", "taste": "audio/acad1c068cb62.mp3", "touch": "audio/ab96ba508e369.mp3", "eyes": "audio/aa310e7658420.mp3", "ears": "audio/a746c2b4e3673.mp3", "nose": "audio/a41d1de28e96d.mp3", "tongue": "audio/acc99541ff106.mp3", "hands": "audio/a6c8d61508321.mp3", "I see with my eyes.": "audio/a6beef62c55fc.mp3", "I can smell the flower.": "audio/a277d84aebe32.mp3", "How does it taste? — It's sweet.": "audio/a7b5b80df1aa6.mp3", "draw": "audio/a817491bc7777.mp3", "read": "audio/aecae13117d6f.mp3", "make": "audio/a099dafc678df.mp3", "picture": "audio/a5456fc54c74a.mp3", "book": "audio/a821f03288846.mp3", "special": "audio/a0bd6506986ec.mp3", "Look at me. My name is …": "audio/a67cc94aa943b.mp3", "I can draw a picture.": "audio/a6a8f198f88ea.mp3", "I love reading books.": "audio/af343cda8e936.mp3", "What makes you special?": "audio/aad36b0b7b471.mp3", "holiday": "audio/a79d8e340812f.mp3", "visit": "audio/a9de70f6546b2.mp3", "park": "audio/afb45615cea11.mp3", "beach": "audio/a7193529abbf9.mp3", "photo": "audio/a5ae0c1c8a526.mp3", "What do you do on holiday? — I visit my grandparents.": "audio/a6ffd742abc35.mp3", "We go to the park.": "audio/afe55a52eef54.mp3", "Take a photo, please.": "audio/a4818a08dff3a.mp3", "housework": "audio/af00d686b23d5.mp3", "sweep the floor": "audio/a284df6d51bb4.mp3", "clean the table": "audio/a42738e81463f.mp3", "wash the dishes": "audio/a70097fadbe21.mp3", "make the bed": "audio/ad7d6024f4082.mp3", "I can sweep the floor.": "audio/a53096392d6ca.mp3", "Can you help me? — Yes, I can.": "audio/a93430ff9a1ae.mp3", "Let me help you.": "audio/a04299e1415ca.mp3", "happy": "audio/a56ab24c15b72.mp3", "sad": "audio/a49f0bad29968.mp3", "angry": "audio/a6e6b4c3e0cf3.mp3", "tired": "audio/a287f44f35ecb.mp3", "scared": "audio/adf97e0778932.mp3", "feel": "audio/a88698b6a4506.mp3", "How do you feel? — I'm happy.": "audio/a606f296c234e.mp3", "Don't be sad.": "audio/a5e8155e20b32.mp3", "I'm tired.": "audio/abe691426f15d.mp3", "robot": "audio/a87b7cb79481f.mp3", "like": "audio/abe1ab1632e42.mp3", "walk": "audio/a46f963157601.mp3", "talk": "audio/a64b59718a47c.mp3", "can": "audio/a2c61ebff5a7f.mp3", "I like robots.": "audio/a96a1f39d5c64.mp3", "It can walk and talk.": "audio/adc44611fa3bb.mp3", "Look at my robot!": "audio/a523d169b1736.mp3", "friend": "audio/a3af00c6cad11.mp3", "play": "audio/aa3b34c0871dc.mp3", "share": "audio/a85e47ac07ac9.mp3", "help": "audio/a657f8b8da628.mp3", "together": "audio/adb3f3946ba27.mp3", "We are good friends.": "audio/a60864277edf8.mp3", "Let's play together.": "audio/a47d8276f9ed0.mp3", "Let's share.": "audio/a8dac34165519.mp3", "mother / mum": "audio/adbf3c68197a1.mp3", "love": "audio/ab5c0b187fe30.mp3", "card": "audio/a5dd2199ad683.mp3", "flower": "audio/a608f0b988db4.mp3", "I love my mum.": "audio/a49dbf700b193.mp3", "This card is for you, Mum.": "audio/ab4d8e85226cc.mp3", "I can help my mum.": "audio/ae6a52f64e185.mp3", "plant": "audio/a9ea0a36b3a20.mp3", "seed": "audio/afe4c0f30aa35.mp3", "water": "audio/a9460370bb0ca.mp3", "leaf / leaves": "audio/ac301a97bc991.mp3", "grow": "audio/a4d200fce73a8.mp3", "I water the plant every day.": "audio/a1324b6b94385.mp3", "The plant grows.": "audio/a6043563c7cc2.mp3", "Look at the leaves.": "audio/a10f79a36de82.mp3", "river": "audio/aa5b03048ebe3.mp3", "lake": "audio/a97d986e2afa2.mp3", "boat": "audio/add8fc45d87f9.mp3", "careful": "audio/a4623a63aa002.mp3", "Be careful near the water.": "audio/afd751ce2f19f.mp3", "Don't swim in the river.": "audio/a3d0d4db498e7.mp3", "Let's row the boat.": "audio/a2757233de301.mp3", "wash": "audio/a15c74daa224f.mp3", "soap": "audio/acbf4e0b79710.mp3", "before": "audio/a2f44417567bc.mp3", "meal": "audio/ad9ed7694f0cd.mp3", "Wash your hands before meals.": "audio/a4f91094291c6.mp3", "Use soap and water.": "audio/a3d004a1b0d84.mp3", "My hands are clean.": "audio/ad4ebc922afea.mp3", "good night": "audio/a56b611281be1.mp3", "sleep": "audio/ac9fab33e9458.mp3", "time": "audio/a07cc694b9b3f.mp3", "It's time for bed.": "audio/a4c332bae053d.mp3", "Good night, Mum.": "audio/ae3f32a170ddb.mp3", "I brush my teeth and go to bed.": "audio/ac024247bdd7f.mp3"};
 const ttsAudio = new Audio();
 ttsAudio.preload="auto";
