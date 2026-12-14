@@ -2195,7 +2195,7 @@ function dictHtml(){
     }
     if(!rows.length) return;
     shown+=rows.length;
-    html+=`<section class="unit"><div class="unit-h"><h3>${esc(name)}</h3><span>${rows.length} 个</span></div><div class="dgrid">`;
+    html+=`<section class="unit"><div class="unit-h"><h3>${esc(name)}</h3><span>${rows.length} 个</span></div><div class="wgrid">`;
     rows.forEach(r=>{
       const d=r[0], isDone=r[1];
       const lv=d[2]===3?`<i class="wtag lv3">高频</i>`:(d[2]===2?`<i class="wtag lv2">中频</i>`:`<i class="wtag lv1">拓展</i>`);
