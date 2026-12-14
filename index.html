@@ -1030,6 +1030,10 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
       <svg class="ic"><use href="#i-star"/></svg>
       <span class="txt"><b>夜间模式</b><i>晚上看手机不刺眼</i></span><span class="sw"></span>
     </button>
+    <button class="srow" id="resetStars">
+      <svg class="ic"><use href="#i-star"/></svg>
+      <span class="txt"><b>星星清零</b><i>称号从头开始算，做题记录不受影响</i></span>
+    </button>
     <p class="whint" style="margin-top:14px">内容按统编版语文（2025 秋）、沪教版数学（2025）、沪教版英语（五四制 2024）整理，个别篇目如与课本有出入请以课本为准。学习记录只存在这台设备上。</p>
   </div>
 </div>
@@ -1704,8 +1708,9 @@ function bindQuiz(){
     });
     card.querySelectorAll("[data-j]").forEach(b=>{
       b.addEventListener("click",()=>{
-        const val=b.dataset.j==="1"?1:0;
-        if(val===1 && state.quiz[qid]!==1) addStars(1,"答对一题");
+        const val=b.dataset.j==="1"?1:0, prev=state.quiz[qid];
+        state.starred=state.starred||{};
+        if(val===1 && prev!==1 && !state.starred[qid]){ state.starred[qid]=1; addStars(1,"答对一题"); }
         state.quiz[qid]=val;
         state.quizAt=state.quizAt||{};
         if(val===0) state.quizAt[qid]=Date.now(); else delete state.quizAt[qid];
@@ -2215,7 +2220,7 @@ function renderWriting(){
 
 /* ============ 状态 ============ */
 const KEY_STATE = "g2z_state_v1";
-let state = {dictView:"unit",dictFilter:"all",dictGroup:null,stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",rep:{},tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
+let state = {dictView:"unit",dictFilter:"all",dictGroup:null,stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",rep:{},starred:{},tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
 try{ const s = JSON.parse(localStorage.getItem(KEY_STATE)||"{}"); if(s&&typeof s==="object") state = Object.assign(state,s);}catch(e){}
 state.done = state.done || {};
 function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){} }
@@ -2228,6 +2233,13 @@ document.getElementById("fsBtn").addEventListener("click",()=>{
 document.getElementById("nightBtn").addEventListener("click",()=>{
   state.night=!state.night; save(); applyDisplay();
   toast(state.night?"夜间模式，睡前看眼睛不累":"已切回白天模式");
+});
+document.getElementById("resetStars").addEventListener("click",()=>{
+  const n=state.stars||0;
+  if(!confirm("把 "+n+" 颗星清零，称号从「小小新手」重新开始？\n做题记录、错题本、生字和单词的掌握情况都不受影响。")) return;
+  state.stars=0; state.starred={}; save();
+  if(window.updateKidBar) window.updateKidBar();
+  toast("星星已清零");
 });
 document.getElementById("starBadge").addEventListener("click",()=>{
   const st=state.stars||0, nx=nextTitle(st);
