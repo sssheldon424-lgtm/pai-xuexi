@@ -929,6 +929,7 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 .seg button.on{background:var(--accent);color:#fff}
 .dchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;margin:0 -2px;scrollbar-width:none}
 .dchips::-webkit-scrollbar{display:none}
+.dchips button.on{background:var(--accent);color:#fff}
 .dchips button{flex:none;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--surface);color:var(--ink2);box-shadow:var(--sh-card);white-space:nowrap}
 .dict-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:12.5px;color:var(--ink2)}
 .wgrid{display:grid;gap:7px}
@@ -2065,7 +2066,7 @@ function renderWriting(){
 
 /* ============ 状态 ============ */
 const KEY_STATE = "g2z_state_v1";
-let state = {dictView:"unit",dictFilter:"all",stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
+let state = {dictView:"unit",dictFilter:"all",dictGroup:null,stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
 try{ const s = JSON.parse(localStorage.getItem(KEY_STATE)||"{}"); if(s&&typeof s==="object") state = Object.assign(state,s);}catch(e){}
 state.done = state.done || {};
 function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){} }
@@ -2178,12 +2179,14 @@ function dictHtml(){
   const q=(state.q||"").trim().toLowerCase();
   const onlyUn = state.dictFilter==="un";
   let done=0; DICT.forEach(d=>{ if(state.done["dict|"+d[0]]) done++; });
+  const gselNow=(state.dictGroup===undefined||state.dictGroup===null)?null:state.dictGroup;
   let html=`<div class="intro">小学六年最核心的 <b>${DICT.length}</b> 个词，分 ${DICT_GROUPS.length} 个主题。<b>高频</b>＝小升初真题常客，中频＝偶尔出现，拓展＝认识即可。点单词或例句都能听。</div>
     <div class="dict-bar"><span>已掌握 <b>${done}</b> / ${DICT.length}</span>
       <button class="btn small ghost" id="dictFilter">${onlyUn?"显示全部":"只看未掌握"}</button></div>
-    <div class="dchips">${DICT_GROUPS.map((g,i)=>`<button data-gi="${i}">${esc(g[0])}</button>`).join("")}</div>`;
+    <div class="dchips"><button data-gi="all" class="${gselNow===null?"on":""}">全部</button>${DICT_GROUPS.map((g,i)=>`<button data-gi="${i}" class="${gselNow===i?"on":""}">${esc(g[0])}</button>`).join("")}</div>`;
   let shown=0;
-  DICT_GROUPS.forEach(g=>{
+  DICT_GROUPS.forEach((g,gi)=>{
+    if(gselNow!==null && gi!==gselNow) return;
     const name=g[0], st=g[1], en=g[2], rows=[];
     for(let i=st;i<en;i++){
       const d=DICT[i];
@@ -2221,8 +2224,10 @@ function bindDict(){
     save(); render();
   }));
   app.querySelectorAll("[data-gi]").forEach(b=>b.addEventListener("click",()=>{
-    const t=document.getElementById("dg"+b.dataset.gi);
-    if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
+    const v=b.dataset.gi;
+    if(v==="all"){ state.dictGroup=null; }
+    else{ const i=Number(v); state.dictGroup=(state.dictGroup===i)?null:i; }
+    save(); render(); window.scrollTo({top:0,behavior:"smooth"});
   }));
   const f=document.getElementById("dictFilter");
   if(f) f.addEventListener("click",()=>{ state.dictFilter=state.dictFilter==="un"?"all":"un"; save(); render(); });
