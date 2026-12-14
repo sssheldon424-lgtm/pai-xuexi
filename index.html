@@ -929,6 +929,30 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 .seg button.on{background:var(--accent);color:#fff}
 .dchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;margin:0 -2px;scrollbar-width:none}
 .dchips::-webkit-scrollbar{display:none}
+.replink{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border-radius:22px;padding:13px 16px;box-shadow:var(--sh-card);margin:14px 0 14px;text-align:left}
+.replink .txt{flex:1;min-width:0}
+.replink .txt b{display:block;font-size:14.5px;color:var(--ink)}
+.replink .txt i{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}
+.replink .arr{font-size:20px;color:var(--ink3);line-height:1}
+.rcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:4px 0 14px}
+.rbox{background:var(--surface);border-radius:20px;padding:14px 8px;text-align:center;box-shadow:var(--sh-card)}
+.rbox b{display:block;font-size:25px;line-height:1.15;color:var(--ink)}
+.rbox span{font-size:11px;color:var(--ink3)}
+.rchart{background:var(--surface);border-radius:var(--r-card);padding:15px 16px;box-shadow:var(--sh-card);margin:0 0 14px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.rhead b{font-size:14.5px;color:var(--ink)}
+.rhead span{font-size:11.5px;color:var(--ink3)}
+.rbars{display:flex;gap:6px;align-items:flex-end;height:112px}
+.rcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.rbar{width:100%;max-width:30px;background:var(--accent);border-radius:7px 7px 3px 3px;min-height:4px}
+.rbar.zero{background:var(--line)}
+.rcol i{font-style:normal;font-size:11px;color:var(--ink3)}
+.rrow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.rrow .rk{width:64px;flex:none;color:var(--ink2)}
+.rrow .rbar2{flex:1;height:7px;background:var(--line);border-radius:99px;overflow:hidden}
+.rrow .rbar2 span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.rrow .rv{width:58px;text-align:right;color:var(--ink3);font-size:12px}
+.rtip{background:var(--accent-soft);border-radius:18px;padding:13px 15px;font-size:13px;line-height:1.75;color:var(--ink)}
 .pasg{background:#F1F6FB;border-left:3px solid #9CC8E8;border-radius:8px;padding:9px 12px;margin:2px 0 10px;font-size:13.5px;line-height:1.75;color:#3d4b5c;white-space:pre-wrap}
 .dchips button.on{background:var(--accent);color:#fff}
 .dchips button{flex:none;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--surface);color:var(--ink2);box-shadow:var(--sh-card);white-space:nowrap}
@@ -1951,6 +1975,14 @@ function renderToday(){
     <div><div class="sc-t">${titleOf(st)}</div>
     <div class="sc-s">${nx?"再攒 "+(nx[0]-st)+" 颗星升「"+nx[1]+"」":"已经是最高称号了"}</div></div></div>`;
 
+  ensureRep();
+  const wkr=repWeek(), wkDoneN=wkr.reduce((a,b)=>a+b.n,0), wkRightN=wkr.reduce((a,b)=>a+b.r,0);
+  const wkRateTxt=wkDoneN?Math.round(wkRightN/wkDoneN*100)+"%":"—";
+  html+=`<button class="replink" data-go="report">
+    <svg class="ic" style="color:var(--accent)"><use href="#i-star"/></svg>
+    <span class="txt"><b>本周学习报告</b><i>连续 ${st} 天 · 本周做对 ${wkRightN} 题 · 正确率 ${wkRateTxt}</i></span>
+    <span class="arr">›</span></button>`;
+
   html+=`<div class="quick">
     <button class="qitem" data-go="chars"><svg class="ic"><use href="#i-cards"/></svg><span>生字过关</span></button>
     <button class="qitem" data-go="bank"><svg class="ic"><use href="#i-exam"/></svg><span>题库练习</span></button>
@@ -1981,7 +2013,7 @@ function renderToday(){
 
   app.innerHTML=html;
 
-  app.querySelectorAll(".qitem").forEach(b=>b.addEventListener("click",()=>{ if(window.__go) window.__go(b.dataset.go); }));
+  app.querySelectorAll(".qitem,.replink").forEach(b=>b.addEventListener("click",()=>{ if(window.__go) window.__go(b.dataset.go); }));
   app.querySelectorAll(".dplay").forEach(b=>b.addEventListener("click",()=>say(b.dataset.say,"zh-CN",b)));
   app.querySelectorAll(".dtick").forEach(b=>b.addEventListener("click",()=>{
     const row=b.closest(".drow"), id=row.dataset.id, rr=dayRead();
@@ -1993,6 +2025,99 @@ function renderToday(){
   const sr=document.getElementById("storyRead");
   if(sr) sr.addEventListener("click",()=>say(story.b,"zh-CN",sr));
   bindQuiz();
+}
+
+/* ============ 学习报告 ============ */
+function ensureRep(){
+  state.rep=state.rep||{};
+  const k=dayKey(), picks=dailyPicks(state.sem);
+  const r=picks.filter(p=>state.quiz[p.qid]===1).length;
+  const prev=state.rep[k]||{r:0,n:0};
+  state.rep[k]={n:picks.length, r:Math.max(r, prev.r||0)};
+}
+function repWeek(){
+  const out=[], now=Date.now();
+  for(let i=6;i>=0;i--){
+    const dd=new Date(now-i*86400000);
+    const k=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0");
+    const rec=state.rep[k]||{n:dailyPicks(state.sem).length,r:0};
+    out.push({k, w:"日一二三四五六"[dd.getDay()], n:rec.n||0, r:rec.r||0});
+  }
+  return out;
+}
+function quizTotals(){
+  let n=0,r=0;
+  Object.keys(state.quiz||{}).forEach(k=>{ const v=state.quiz[k]; if(v===1){n++;r++;} else if(v===0){n++;} });
+  return {n,r};
+}
+function renderReport(){
+  ensureRep();
+  const sem=state.sem, wk=repWeek();
+  const wkN=wk.reduce((a,b)=>a+b.n,0), wkR=wk.reduce((a,b)=>a+b.r,0);
+  const wkRate=wkN?Math.round(wkR/wkN*100):0;
+  const st=streakDays(), tot=quizTotals();
+  const totRate=tot.n?Math.round(tot.r/tot.n*100):0;
+
+  const stat={};
+  QUIZ[sem].forEach((q,i)=>{
+    const v=state.quiz[sem+"-"+i];
+    if(v===undefined||!q.k) return;
+    stat[q.k]=stat[q.k]||{n:0,r:0}; stat[q.k].n++; if(v===1) stat[q.k].r++;
+  });
+  const rows=Object.keys(stat).map(k=>({k,n:stat[k].n,r:stat[k].r,rate:stat[k].n?stat[k].r/stat[k].n:0})).sort((a,b)=>a.rate-b.rate);
+
+  const wordDone=DICT.filter(d=>state.done["dict|"+d[0]]).length;
+  const charsAll=(CHARS[sem]||[]).reduce((a,x)=>a+x[1].split("").filter(Boolean).length,0);
+  const charDone=Object.keys(state.done).filter(k=>{const p=k.split("|");return p.length===4&&p[0]===sem;}).length;
+  const maxR=Math.max(6, ...wk.map(d=>d.r));
+
+  let tip;
+  const weak=rows.filter(x=>x.n>=2&&x.rate<0.8)[0];
+  if(weak) tip=`最弱的是<b>${esc(weak.k)}</b>（做对 ${Math.round(weak.rate*100)}%）。到「题库练习」里只勾这一题型，连做 3 道再回来看。`;
+  else if(st<3) tip=`连续打卡才 ${st} 天，先把今天的 11 道题做完——坚持到 7 天，正确率一般会明显往上走。`;
+  else if(rows.length&&rows[0].rate>=0.9) tip="各题型都在 90% 以上了，可以试着把「只看未掌握」的单词清一批，或者把错题本做空。";
+  else tip="整体状态不错。每天做完题后花 1 分钟看错题解析，比多刷 10 道题管用。";
+
+  let html=`<div class="intro">数据只存在这台设备上，不上传。<b>本周</b>指最近 7 天。</div>`;
+  html+=`<div class="rcards">
+    <div class="rbox"><b>${st}</b><span>连续打卡（天）</span></div>
+    <div class="rbox"><b>${wkR}</b><span>本周做对（题）</span></div>
+    <div class="rbox"><b>${wkRate}%</b><span>本周正确率</span></div>
+  </div>`;
+
+  html+=`<div class="rchart"><div class="rhead"><b>近 7 天做对题数</b><span>每天满分 ${dailyPicks(sem).length} 题</span></div>
+    <div class="rbars">`;
+  wk.forEach(d=>{
+    const h=Math.round(d.r/maxR*100);
+    html+=`<div class="rcol" title="${d.k}：做对 ${d.r} 题"><div class="rbar ${d.r?"":"zero"}" style="height:${Math.max(4,h)}%"></div><i>${d.w}</i></div>`;
+  });
+  html+=`</div></div>`;
+
+  html+=`<div class="rchart"><div class="rhead"><b>累计</b><span>从开始使用算起</span></div>
+    <div class="rrow"><span class="rk">做过题目</span><span class="rbar2"><span style="width:100%"></span></span><span class="rv">${tot.n} 道</span></div>
+    <div class="rrow"><span class="rk">总正确率</span><span class="rbar2"><span style="width:${totRate}%"></span></span><span class="rv">${totRate}%</span></div>
+    <div class="rrow"><span class="rk">单词掌握</span><span class="rbar2"><span style="width:${Math.round(wordDone/DICT.length*100)}%"></span></span><span class="rv">${wordDone}/${DICT.length}</span></div>
+    <div class="rrow"><span class="rk">生字掌握</span><span class="rbar2"><span style="width:${charsAll?Math.round(charDone/charsAll*100):0}%"></span></span><span class="rv">${charDone}/${charsAll}</span></div>
+  </div>`;
+
+  html+=`<div class="rchart"><div class="rhead"><b>题型强弱</b><span>按已做过的题统计</span></div>`;
+  if(rows.length){
+    rows.forEach(x=>{
+      const pct=Math.round(x.rate*100);
+      const col=pct<60?"#c0533f":(pct<80?"#c98a5a":"#5f8a56");
+      html+=`<div class="rrow"><span class="rk">${esc(x.k)}</span><span class="rbar2"><span style="width:${pct}%;background:${col}"></span></span><span class="rv">${pct}%</span></div>`;
+    });
+  }else{
+    html+=`<div class="empty">还没有做题记录，先去做今天的题目。</div>`;
+  }
+  html+=`</div>`;
+
+  html+=`<div class="rtip">${tip}</div>`;
+  html+=`<button class="btn ghost" id="repBack" style="margin-top:16px;width:100%">返回今天</button>`;
+
+  app.innerHTML=html;
+  const rb=document.getElementById("repBack");
+  if(rb) rb.addEventListener("click",()=>{ if(window.__go) window.__go("today"); });
 }
 
 /* ============ 写话工坊 ============ */
@@ -2090,7 +2215,7 @@ function renderWriting(){
 
 /* ============ 状态 ============ */
 const KEY_STATE = "g2z_state_v1";
-let state = {dictView:"unit",dictFilter:"all",dictGroup:null,stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
+let state = {dictView:"unit",dictFilter:"all",dictGroup:null,stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",rep:{},tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
 try{ const s = JSON.parse(localStorage.getItem(KEY_STATE)||"{}"); if(s&&typeof s==="object") state = Object.assign(state,s);}catch(e){}
 state.done = state.done || {};
 function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){} }
@@ -2860,6 +2985,7 @@ function render(){
   if(state.tab==="today") renderToday();
   else if(state.tab==="chinese") renderChinese();
   else if(state.tab==="bank") renderBank();
+  else if(state.tab==="report") renderReport();
   else if(state.tab==="writing") renderWriting();
   else if(state.tab==="math") renderSubject("math");
   else if(state.tab==="english") renderSubject("english");
@@ -2909,7 +3035,7 @@ render();
 (function(){
   window.setAccent=function(){};
   document.documentElement.style.removeProperty("--accent");
-  const TITLE={today:"今天",chinese:"语文",bank:"题库练习",writing:"写话",math:"数学",english:"英语",chars:"生字表"};
+  const TITLE={today:"今天",chinese:"语文",bank:"题库练习",report:"学习报告",writing:"写话",math:"数学",english:"英语",chars:"生字表"};
   const HEADSET={chinese:1,math:1,english:1,chars:1,bank:1};
   const MORE_TABS={writing:1,math:1,english:1,bank:1};
   const abTitle=document.getElementById("abTitle");
@@ -2925,7 +3051,7 @@ render();
     pageHead.classList.toggle("on",!!HEADSET[t]);
     tabbar.querySelectorAll("button[data-tab]").forEach(b=>{
       const k=b.dataset.tab;
-      b.classList.toggle("on", k===t || (k==="more" && !!MORE_TABS[t]));
+      b.classList.toggle("on", k===t || (k==="more" && !!MORE_TABS[t]) || (k==="today" && t==="report"));
     });
     document.querySelectorAll(".sem button").forEach(b=>b.classList.toggle("on",b.dataset.sem===state.sem));
     const n=state.stars||0;
