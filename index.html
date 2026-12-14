@@ -919,7 +919,7 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 @media (min-width:620px){
   #appbar{max-width:720px;margin-left:auto;margin-right:auto}
   #app{max-width:720px;margin-left:auto;margin-right:auto;padding-left:10px;padding-right:10px}
-  .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100% - 24px))}
+  .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(440px,calc(100% - 24px))}
   .wgrid{grid-template-columns:1fr 1fr;gap:8px}
 }
 
@@ -977,7 +977,6 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
 <nav class="tabbar" id="tabbar">
   <button data-tab="today" class="on"><svg class="ic"><use href="#i-home"/></svg><span>今天</span></button>
   <button data-tab="chinese"><svg class="ic"><use href="#i-book"/></svg><span>语文</span></button>
-  <button data-tab="quiz"><svg class="ic"><use href="#i-exam"/></svg><span>精练</span></button>
   <button data-tab="chars"><svg class="ic"><use href="#i-cards"/></svg><span>生字</span></button>
   <button data-tab="more" id="moreBtn"><svg class="ic"><use href="#i-more"/></svg><span>更多</span></button>
 </nav>
@@ -985,6 +984,7 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
 <div class="sheetwrap" id="moreWrap">
   <div class="sheet">
     <h3>更多</h3>
+    <button class="srow" data-go="bank"><svg class="ic"><use href="#i-exam"/></svg><span class="txt"><b>题库练习</b><i>按题型补练 · 错题本</i></span></button>
     <button class="srow" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span class="txt"><b>写话工坊</b><i>四个公式 ＋ 好词库</i></span></button>
     <button class="srow" data-go="math"><svg class="ic"><use href="#i-math"/></svg><span class="txt"><b>数学</b><i>沪教版 · 每节要弄懂的那几句话</i></span></button>
     <button class="srow" data-go="english"><svg class="ic"><use href="#i-globe"/></svg><span class="txt"><b>英语</b><i>10 个 Unit · 单词句子能点着听</i></span></button>
@@ -1759,7 +1759,6 @@ function dailyPicks(sem){
   let idxs=[].concat(take("字词",2), take("词语",1), take("古诗课文",1), take("句子",1), rg);
   if(idxs.length<6) idxs=idxs.concat(take("字词",6-idxs.length));
   const out=idxs.map(i=>qObjFromQuiz(sem,i));
-  dailyMath().forEach(m=>out.push(m));
   dailyEng(sem).forEach(e=>out.push(e));
   return out;
 }
@@ -1774,33 +1773,34 @@ function streakDays(){
   return n;
 }
 
-function renderQuiz(){
-  const sem=state.sem, list=QUIZ[sem], tips=QUIZ_TIPS[sem];
-  const wrongIdx=[]; let done=0, right=0;
-  list.forEach((q,i)=>{const v=state.quiz[sem+"-"+i]; if(v!==undefined){done++; if(v===1)right++;} if(v===0) wrongIdx.push(i);});
-  if(!state.qtype) state.qtype="全部";
-
-  let html=`<div class="intro">先做 <b>今日 10 分钟</b>，再按题型补练；做错的题三天后会提醒重做。</div>`;
-
-  /* 今日任务：语文 6 + 数学 4 + 英语 3，约 10 分钟 */
+function dailyTenHtml(){
+  const sem=state.sem;
   const picks=dailyPicks(sem);
   const okN=picks.filter(p=>state.quiz[p.qid]===1).length;
   const okAll=okN===picks.length;
   state.daily=state.daily||{};
   if(okAll) state.daily[dayKey()]=true;
   const nCn=picks.filter(p=>["字词","词语","句子","古诗课文","阅读"].indexOf(p.k)>=0).length;
-  const nMa=picks.filter(p=>p.k==="数学").length;
   const nEn=picks.filter(p=>p.k==="英语").length;
   const st=streakDays();
-  if(state.qtype==="全部") html+=`<div class="today">
-    <div class="today-h"><span class="today-t">今日 10 分钟</span>
+  let h=`<div class="today">
+    <div class="today-h"><span class="today-t">每日十分钟</span>
       <span class="streak">${st>0?"已连续打卡 "+st+" 天":"还没打卡"}</span></div>
-    <p class="today-p">语文 ${nCn} 题 · 数学 ${nMa} 题 · 英语 ${nEn} 题，边做边核对答案，约 10 分钟。全部做对就算今天打卡。</p>
+    <p class="today-p">语文 ${nCn} 题 · 英语 ${nEn} 题，边做边核对答案，约 10 分钟。全部做对就算今天打卡。</p>
     <div class="today-prog"><span style="width:${Math.round(okN/picks.length*100)}%"></span></div>
     <div class="today-note">已完成 ${okN} / ${picks.length} 题${okAll?"　✓ 今日打卡完成":""}</div>
   </div>`;
-  const pickSet=new Set(picks.filter(p=>p.idx!==null&&p.idx!==undefined).map(p=>p.idx));
-  if(state.qtype==="全部"){ picks.forEach((p,n)=>{ html+=qCardObj(p,n+1); }); }
+  picks.forEach((p,n)=>{ h+=qCardObj(p,n+1); });
+  return h;
+}
+
+function renderBank(){
+  const sem=state.sem, list=QUIZ[sem], tips=QUIZ_TIPS[sem];
+  const wrongIdx=[]; let done=0, right=0;
+  list.forEach((q,i)=>{const v=state.quiz[sem+"-"+i]; if(v!==undefined){done++; if(v===1)right++;} if(v===0) wrongIdx.push(i);});
+  if(!state.qtype) state.qtype="全部";
+
+  let html=`<div class="intro">按题型补练，一次只练一类；做错的题三天后会提醒重做。</div>`;
 
   /* 必考清单 */
   html+=`<details class="tipbox"><summary>必考知识点 · 拿分要点（点开看）</summary><ul>`;
@@ -1860,10 +1860,9 @@ function renderQuiz(){
   html+=`</div>`;
 
   let n=0;
-  if(state.qtype==="全部") html+=`<div class="sec-t">全部题目（今日四题已在上方）</div>`;
+  if(state.qtype==="全部") html+=`<div class="sec-t">全部题目（${list.length} 道）</div>`;
   list.forEach((q,i)=>{
     const v=state.quiz[sem+"-"+i];
-    if(state.qtype==="全部"&&pickSet.has(i)) return;
     if(state.qtype==="错题"){ if(v!==0) return; }
     else if(state.qtype!=="全部" && q.k!==state.qtype) return;
     else if(q.k===undefined) return;
@@ -1875,12 +1874,12 @@ function renderQuiz(){
   app.innerHTML=html;
   bindQuiz();
   const gw=document.getElementById("goWeak");
-  if(gw) gw.addEventListener("click",()=>{ state.qtype=gw.dataset.qt; save(); renderQuiz(); });
-  app.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{state.qtype=c.dataset.qt;save();renderQuiz();window.scrollTo({top:0,behavior:"smooth"});}));
+  if(gw) gw.addEventListener("click",()=>{ state.qtype=gw.dataset.qt; save(); renderBank(); });
+  app.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{state.qtype=c.dataset.qt;save();renderBank();window.scrollTo({top:0,behavior:"smooth"});}));
   const cw=document.getElementById("clrWrong");
   if(cw) cw.addEventListener("click",()=>{
     Object.keys(state.quiz).forEach(k=>{ if(k.startsWith(sem+"-")&&state.quiz[k]===0) delete state.quiz[k]; });
-    save(); renderQuiz();
+    save(); renderBank();
   });
 }
 
@@ -1954,10 +1953,12 @@ function renderToday(){
 
   html+=`<div class="quick">
     <button class="qitem" data-go="chars"><svg class="ic"><use href="#i-cards"/></svg><span>生字过关</span></button>
-    <button class="qitem" data-go="quiz"><svg class="ic"><use href="#i-exam"/></svg><span>今日精练</span></button>
+    <button class="qitem" data-go="bank"><svg class="ic"><use href="#i-exam"/></svg><span>题库练习</span></button>
     <button class="qitem" data-go="english"><svg class="ic"><use href="#i-speaker"/></svg><span>英语跟读</span></button>
     <button class="qitem" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span>写话</span></button>
   </div>`;
+
+  html+=`<div style="margin:20px 0 10px"></div>`+dailyTenHtml();
 
   html+=`<section class="unit"><div class="unit-h inline"><h3>晨读卡</h3><span>${doneN}/${items.length}　3 分钟</span></div>
     <div class="card-block"><div class="daily">`;
@@ -1991,6 +1992,7 @@ function renderToday(){
   if(sa) sa.addEventListener("click",()=>document.getElementById("storyA").classList.toggle("hidden"));
   const sr=document.getElementById("storyRead");
   if(sr) sr.addEventListener("click",()=>say(story.b,"zh-CN",sr));
+  bindQuiz();
 }
 
 /* ============ 写话工坊 ============ */
@@ -2113,7 +2115,7 @@ qInput.value = state.q || "";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 function setAccent(){
-  const map={today:"--yw",chinese:"--yw",quiz:"--yw",writing:"--yw",math:"--sx",english:"--yy",chars:"--sz"};
+  const map={today:"--yw",chinese:"--yw",bank:"--yw",writing:"--yw",math:"--sx",english:"--yy",chars:"--sz"};
   document.documentElement.style.setProperty("--accent", "var("+(map[state.tab]||"--yw")+")");
 }
 
@@ -2857,7 +2859,7 @@ function render(){
   setAccent(); applyDisplay();
   if(state.tab==="today") renderToday();
   else if(state.tab==="chinese") renderChinese();
-  else if(state.tab==="quiz") renderQuiz();
+  else if(state.tab==="bank") renderBank();
   else if(state.tab==="writing") renderWriting();
   else if(state.tab==="math") renderSubject("math");
   else if(state.tab==="english") renderSubject("english");
@@ -2907,9 +2909,9 @@ render();
 (function(){
   window.setAccent=function(){};
   document.documentElement.style.removeProperty("--accent");
-  const TITLE={today:"今天",chinese:"语文",quiz:"语文精练",writing:"写话",math:"数学",english:"英语",chars:"生字表"};
-  const HEADSET={chinese:1,math:1,english:1,chars:1,quiz:1};
-  const MORE_TABS={writing:1,math:1,english:1};
+  const TITLE={today:"今天",chinese:"语文",bank:"题库练习",writing:"写话",math:"数学",english:"英语",chars:"生字表"};
+  const HEADSET={chinese:1,math:1,english:1,chars:1,bank:1};
+  const MORE_TABS={writing:1,math:1,english:1,bank:1};
   const abTitle=document.getElementById("abTitle");
   const pageHead=document.getElementById("pageHead");
   const tabbar=document.getElementById("tabbar");
