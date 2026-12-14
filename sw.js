@@ -1,0 +1,105 @@
+/* 派学习 · Service Worker —— 首次打开后整站离线可用 */
+const V = "pai-v1";
+const CORE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./audio-list.json",
+  "./assets/icon-180.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/icon-maskable-512.png",
+  "./assets/fonts/MiSans-Regular.woff2",
+  "./assets/fonts/MiSans-Medium.woff2",
+  "./assets/fonts/MiSans-Semibold.woff2",
+  "./assets/fonts/MiSans-Demibold.woff2",
+  "./assets/fonts/MiSans-Bold.woff2"
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(V);
+    await Promise.allSettled(CORE.map((u) => c.add(new Request(u, { cache: "reload" }))));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== V).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    warmAudio(); // 后台把 181 段音频也存下来
+  })());
+});
+
+/* 后台静默预取音频：并发 4 个，失败不重试，不阻塞任何交互 */
+async function warmAudio() {
+  try {
+    const c = await caches.open(V);
+    const res = await c.match("./audio-list.json");
+    if (!res) return;
+    const list = await res.json();
+    const todo = [];
+    for (const f of list) {
+      const url = new URL("./" + f, self.registration.scope).href;
+      if (!(await c.match(url))) todo.push(url);
+    }
+    let i = 0;
+    const worker = async () => {
+      while (i < todo.length) {
+        const url = todo[i++];
+        try {
+          const r = await fetch(url);
+          if (r && r.ok) await c.put(url, r);
+        } catch (_) {}
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  } catch (_) {}
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // 外部资源不接管
+
+  // 打开/刷新页面：优先网络（保证更新），断网回落到缓存
+  if (req.mode === "navigate") {
+    e.respondWith((async () => {
+      const c = await caches.open(V);
+      try {
+        const fresh = await fetch(req);
+        if (fresh && fresh.ok) {
+          c.put("./index.html", fresh.clone());
+          c.put("./", fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        return (await c.match("./index.html")) ||
+               (await c.match("./")) ||
+               (await c.match(req)) ||
+               new Response("离线中，请先联网打开一次", {
+                 status: 503,
+                 headers: { "Content-Type": "text/plain; charset=utf-8" }
+               });
+      }
+    })());
+    return;
+  }
+
+  // 其余同源静态资源：缓存优先
+  e.respondWith((async () => {
+    const c = await caches.open(V);
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.status === 200 && res.type === "basic") c.put(req, res.clone());
+      return res;
+    } catch (_) {
+      return hit || new Response("", { status: 504 });
+    }
+  })());
+});

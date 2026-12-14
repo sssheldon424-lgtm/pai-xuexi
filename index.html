@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>派学习 · 语数英</title>
+<meta name="theme-color" content="#CFE7FB">
+<meta name="application-name" content="派学习">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="派学习">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#F2F0EB;
+  --bg2:#EAE7E0;
+  --surface:#FFFFFF;
+  --ink:#1C1B19;
+  --ink2:#6E6B66;
+  --ink3:#A5A19A;
+  --line:rgba(28,27,25,.08);
+  --accent:#D2541F;
+  --accent-ink:#B34315;
+  --accent-soft:#FBEBE3;
+  --ok:#2E6A50;
+  --ok-soft:#E7F0EA;
+  --gold:#C79A3C;
+  --r-card:18px;
+  --r-ctl:12px;
+  --sh-card:0 1px 2px rgba(58,44,30,.045),0 7px 18px -10px rgba(58,44,30,.10),0 22px 44px -30px rgba(58,44,30,.16);
+  --sh-float:0 2px 6px rgba(58,44,30,.06),0 18px 42px -14px rgba(58,44,30,.20),0 46px 90px -46px rgba(58,44,30,.26);
+  --font-ui:"MiSans",-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --font-disp:var(--font-ui);
+  --font-mono:ui-monospace,"SF Mono","Roboto Mono",monospace;
+  --tabh:56px;
+}
+body.night{
+  --bg:#151412;--bg2:#1D1B18;--surface:#211F1C;
+  --ink:#F1EDE7;--ink2:#A9A49B;--ink3:#7B756C;
+  --line:rgba(255,255,255,.09);
+  --accent:#E8703A;--accent-ink:#F08A5A;--accent-soft:#33211A;
+  --ok:#6FBF95;--ok-soft:#1E2A24;--gold:#D9B463;
+  --sh-card:0 1px 0 rgba(255,255,255,.04),0 10px 30px -18px rgba(0,0,0,.9);
+  --sh-float:0 2px 0 rgba(255,255,255,.05),0 24px 60px -20px rgba(0,0,0,.85);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font-ui);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));
+  overscroll-behavior-y:none;
+}
+body.fs-l{font-size:16.5px}
+body.fs-l .card,body.fs-l .qcard{font-size:16.5px}
+img{max-width:100%}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.hidden{display:none!important}
+.ic{width:22px;height:22px;display:block;flex:none}
+svg.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- 顶部栏 ---------- */
+.appbar{
+  position:sticky;top:0;z-index:60;
+  height:52px;display:flex;align-items:center;gap:8px;
+  padding:0 14px;padding-top:env(safe-area-inset-top,0px);
+  background:var(--bg);
+  border-bottom:1px solid transparent;transition:border-color .2s,background .2s;
+}
+.appbar.solid{border-bottom-color:var(--line)}
+.abtitle{font-family:var(--font-disp);font-size:21px;font-weight:600;letter-spacing:.02em;line-height:1;
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  transition:opacity .18s}
+.abright{display:flex;align-items:center;gap:8px;flex:none}
+.starpill{
+  display:flex;align-items:center;gap:5px;height:30px;padding:0 11px 0 9px;
+  border-radius:999px;background:var(--surface);box-shadow:var(--sh-card);
+  font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink);
+  transition:transform .14s ease;
+}
+.starpill .ic{width:15px;height:15px;color:var(--gold)}
+.starpill:active{transform:scale(.94)}
+.iconbtn{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;color:var(--ink2);
+  transition:transform .14s,background .16s}
+.iconbtn .ic{width:21px;height:21px}
+.iconbtn:active{transform:scale(.9);background:var(--bg2)}
+
+/* ---------- 页头（分段控件 + 搜索） ---------- */
+.pagehead{padding:2px 16px 10px;display:none}
+.pagehead.on{display:block}
+.segmented{display:flex;gap:3px;padding:3px;background:var(--bg2);border-radius:11px}
+.segmented button{
+  flex:1;height:32px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--ink2);
+  transition:background .18s,color .18s,box-shadow .18s;
+}
+.segmented button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(40,30,20,.10),0 3px 10px -6px rgba(40,30,20,.20)}
+.searchfield{
+  margin-top:10px;display:flex;align-items:center;gap:7px;height:36px;padding:0 11px;
+  background:var(--bg2);border-radius:10px;color:var(--ink3);
+}
+.searchfield .ic{width:16px;height:16px}
+.searchfield input{
+  flex:1;border:0;background:none;outline:none;font-size:14.5px;color:var(--ink);font-family:inherit;
+  min-width:0;
+}
+.searchfield input::placeholder{color:var(--ink3)}
+
+/* ---------- 内容容器 ---------- */
+#app{padding:0 16px 24px;min-height:60vh}
+.screen{padding:0 16px}
+.screen.in{animation:scrIn .22s cubic-bezier(.32,.72,0,1)}
+@keyframes scrIn{from{opacity:.4;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* ---------- 通用排版 ---------- */
+.intro{
+  font-size:13.5px;line-height:1.72;color:var(--ink2);
+  padding:0 2px 14px;
+}
+.intro b{color:var(--ink);font-weight:600}
+.unit{margin:0 0 20px}
+.unit-h{display:flex;align-items:baseline;gap:8px;padding:0 2px 9px}
+.unit-h h3{
+  margin:0;font-family:var(--font-disp);font-size:16px;font-weight:600;letter-spacing:.01em;color:var(--ink);
+}
+.unit-h span{font-size:11.5px;color:var(--ink3);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.grid{display:flex;flex-direction:column;gap:10px}
+
+/* ---------- 课文卡 ---------- */
+.card{
+  position:relative;background:var(--surface);border-radius:var(--r-card);
+  padding:15px 16px 14px;box-shadow:var(--sh-card);
+  transition:transform .16s cubic-bezier(.32,.72,0,1),opacity .2s;
+}
+.card:active{transform:scale(.988)}
+.card.done{opacity:.72}
+.card.done .card-h h4{color:var(--ink2)}
+.card-h{display:flex;align-items:baseline;gap:8px;padding-right:34px}
+.card-h h4{margin:0;font-size:16px;font-weight:650;line-height:1.4;letter-spacing:.005em}
+.no{
+  font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--accent);
+  background:var(--accent-soft);padding:2px 6px;border-radius:5px;flex:none;line-height:1.5;
+  letter-spacing:.02em;
+}
+.core{margin:7px 0 0;font-size:14px;line-height:1.68;color:var(--ink2)}
+.pts{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.pts li{
+  position:relative;padding-left:13px;font-size:13.5px;line-height:1.66;color:var(--ink);
+}
+.pts li::before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--ink3)}
+.err{
+  margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--accent-soft);
+  font-size:12.5px;line-height:1.6;color:var(--accent-ink);
+}
+.err b{font-weight:650}
+.write{margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.write .lab{font-size:11px;color:var(--ink3);letter-spacing:.04em;margin-right:2px}
+.write i{
+  font-style:normal;font-size:14px;font-weight:500;
+  width:27px;height:27px;display:grid;place-items:center;border-radius:7px;
+  background:var(--bg2);color:var(--ink);
+}
+.tick{
+  position:absolute;top:13px;right:14px;width:24px;height:24px;border-radius:50%;
+  border:1.5px solid var(--line);display:grid;place-items:center;
+  font-size:12px;color:transparent;transition:all .18s;background:transparent;
+}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tick:active{transform:scale(.88)}
+
+/* ---------- 统计/进度 ---------- */
+.meter{
+  margin:4px 2px 0;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px;
+}
+.meter b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:650}
+.empty{
+  text-align:center;color:var(--ink3);font-size:13.5px;padding:48px 0;
+}
+
+/* ---------- 精练 ---------- */
+.sec-t{font-family:var(--font-disp);font-size:17px;font-weight:600;margin:2px 0 10px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.segbtn{
+  flex:none;height:31px;padding:0 13px;border-radius:999px;background:var(--surface);
+  font-size:13px;font-weight:550;color:var(--ink2);box-shadow:var(--sh-card);
+  transition:all .16s;white-space:nowrap;
+}
+.segbtn.on{background:var(--ink);color:var(--bg);box-shadow:0 6px 16px -8px rgba(28,27,25,.6)}
+.qcard{
+  background:var(--surface);border-radius:var(--r-card);padding:15px 16px;
+  box-shadow:var(--sh-card);margin-bottom:10px;position:relative;
+}
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.qnum{
+  font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--ink3);
+  letter-spacing:.04em;
+}
+.qk{
+  font-size:10.5px;padding:2px 7px;border-radius:5px;background:var(--bg2);color:var(--ink2);
+  font-weight:600;letter-spacing:.02em;
+}
+.qtext{font-size:15.5px;line-height:1.7;font-weight:550;margin:0 0 4px}
+.qtipl{
+  margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--ink2);
+  padding-top:9px;border-top:1px solid var(--line);
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  font-size:13px;padding:5px 11px;border-radius:9px;background:var(--bg2);color:var(--ink);
+  transition:transform .14s;
+}
+.chip:active{transform:scale(.95)}
+.qr{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* ---------- 生字 ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.charbox{background:var(--surface);border-radius:var(--r-card);padding:14px 14px 12px;box-shadow:var(--sh-card);margin-bottom:12px}
+.dh{font-size:13.5px;font-weight:650;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.ch{
+  position:relative;aspect-ratio:1;border-radius:12px;background:var(--bg2);
+  display:grid;place-items:center;font-family:var(--font-disp);font-size:27px;line-height:1;
+  transition:transform .14s,background .18s,color .18s;
+}
+.ch:active{transform:scale(.93)}
+.ch.done{background:var(--ok-soft);color:var(--ok)}
+.ch.half{background:var(--accent-soft);color:var(--accent-ink)}
+.gdots{position:absolute;right:5px;bottom:4px;font-size:7px;letter-spacing:1px;color:var(--ink3);line-height:1}
+.ch.done .gdots{color:var(--ok)}
+.ch.half .gdots{color:var(--accent)}
+
+/* ---------- 今天 ---------- */
+.hero{padding:6px 2px 18px}
+.hero .day{font-family:var(--font-disp);font-size:33px;font-weight:600;line-height:1.15;letter-spacing:.01em}
+.hero .sub{font-size:13px;color:var(--ink2);margin-top:7px;letter-spacing:.02em}
+.starcard{
+  background:var(--surface);border-radius:var(--r-card);padding:16px;box-shadow:var(--sh-card);
+  display:flex;align-items:center;gap:16px;margin-bottom:18px;
+}
+.ring{
+  width:62px;height:62px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--gold) var(--p,0%),var(--bg2) 0);
+}
+.ring::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--surface)}
+.ring b{position:relative;z-index:1;font-size:17px;font-variant-numeric:tabular-nums;font-weight:700}
+.sc-t{font-size:14px;font-weight:650}
+.sc-s{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.55}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:20px}
+.qitem{
+  background:var(--surface);border-radius:14px;padding:11px 4px 9px;text-align:center;
+  box-shadow:var(--sh-card);transition:transform .15s;
+}
+.qitem:active{transform:scale(.95)}
+.qitem .ic{width:22px;height:22px;margin:0 auto 5px;color:var(--accent)}
+.qitem span{display:block;font-size:11.5px;color:var(--ink2);letter-spacing:.02em}
+.card-block{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden;margin-bottom:18px}
+.daily{padding:4px 0}
+.drow{display:flex;align-items:center;gap:11px;padding:11px 15px;border-bottom:1px solid var(--line)}
+.drow:last-child{border-bottom:0}
+.drow.ok{opacity:.55}
+.dplay{
+  width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;flex:none;font-size:15px;transition:transform .14s;
+}
+.dplay:active{transform:scale(.9)}
+.dtxt{flex:1;min-width:0}
+.dtxt b{display:block;font-size:15.5px;font-weight:600;line-height:1.5}
+.dtxt span{display:block;font-size:11.5px;color:var(--ink3);margin-top:1px}
+.dtick{
+  width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);
+  display:grid;place-items:center;font-size:12px;color:var(--ink3);flex:none;transition:all .18s;
+}
+.drow.ok .dtick{background:var(--ok);border-color:var(--ok);color:#fff}
+.done-tip{padding:10px 15px 13px;font-size:12px;color:var(--ink3)}
+.story{padding:15px 16px 16px}
+.story h4{margin:0 0 8px;font-family:var(--font-disp);font-size:16px;font-weight:600}
+.story p{margin:0;font-size:14.5px;line-height:1.8;color:var(--ink)}
+.sq{margin-top:12px;padding:11px 12px;border-radius:10px;background:var(--bg2);font-size:13px;line-height:1.65;color:var(--ink2)}
+.sq b{color:var(--ink);font-weight:650}
+.sa{margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ok)}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:36px;padding:0 15px;border-radius:var(--r-ctl);
+  background:var(--accent);color:#fff;font-size:14px;font-weight:600;
+  box-shadow:0 6px 16px -8px rgba(210,84,31,.7);
+  transition:transform .14s,opacity .16s;
+}
+.btn:active{transform:scale(.96);opacity:.9}
+.btn.small{height:32px;padding:0 13px;font-size:13px}
+.btn.ghost{background:var(--bg2);color:var(--ink);box-shadow:none}
+.btn.ghost:active{background:var(--line)}
+.btn.done{background:var(--ok)}
+
+/* ---------- 三关 / 弹层 ---------- */
+#gate{
+  position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;
+  background:rgba(24,20,16,.42);backdrop-filter:blur(3px);
+}
+#gate.on{display:flex}
+#gbox,.modal-box{
+  width:100%;max-height:88vh;overflow:auto;background:var(--bg);
+  border-radius:24px 24px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -2px 0 rgba(255,255,255,.05),0 -20px 60px rgba(0,0,0,.28);
+  animation:sheetUp .32s cubic-bezier(.32,.72,0,1);
+}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+#gbox::before,.modal-box::before{
+  content:"";display:block;width:36px;height:4px;border-radius:99px;background:var(--line);
+  margin:2px auto 12px;
+}
+.modal{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;
+  background:rgba(24,20,16,.42);backdrop-filter:blur(3px);
+}
+.modal-h{display:flex;align-items:center;justify-content:space-between;padding:2px 0 10px}
+.modal-h h3,.modal-h span:first-child{font-family:var(--font-disp);font-size:18px;font-weight:600}
+.modal-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.gh{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink2);padding-bottom:8px}
+.gsteps{display:flex;gap:6px;padding-bottom:14px}
+.gstep{flex:1;height:3px;border-radius:99px;background:var(--line);transition:background .2s}
+.gstep.ok{background:var(--ok)}
+.gstep.on{background:var(--accent)}
+.gq{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+.gbig{
+  font-family:var(--font-disp);font-size:64px;text-align:center;line-height:1.2;margin:6px 0 4px;
+  color:var(--ink);
+}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 6px}
+.gopt{
+  height:62px;border-radius:14px;background:var(--surface);box-shadow:var(--sh-card);
+  font-family:var(--font-disp);font-size:25px;transition:transform .14s,background .16s,color .16s;
+}
+.gopt.small{height:50px;font-size:17px;font-family:var(--font-ui);font-weight:600}
+.gopt:active{transform:scale(.96)}
+.gopt.right{background:var(--ok);color:#fff}
+.gopt.bad{background:var(--accent);color:#fff}
+.gtip{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:8px}
+.gfoot{display:flex;gap:9px;margin-top:14px}
+
+/* ---------- 听写条 ---------- */
+#dictbar{
+  position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + 10px + env(safe-area-inset-bottom,0px));
+  z-index:150;background:var(--surface);border-radius:20px;padding:15px 16px calc(14px);
+  box-shadow:var(--sh-float);
+  transform:translateY(140%);opacity:0;transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .2s;
+}
+#dictbar.on{transform:none;opacity:1}
+.dh b{font-size:13.5px}
+.dh span{font-size:11.5px;color:var(--ink3)}
+#dictbar .dbig{
+  font-family:var(--font-disp);font-size:29px;text-align:center;margin:6px 0 3px;letter-spacing:.02em;
+}
+#dictbar .dsub{font-size:12px;color:var(--ink3);text-align:center}
+.ddots{display:flex;gap:4px;justify-content:center;margin:10px 0}
+.ddot{width:5px;height:5px;border-radius:99px;background:var(--line);transition:all .2s}
+.ddot.d{background:var(--ok)}
+.ddot.n{background:var(--accent);width:14px}
+.dbtns{display:flex;gap:8px;margin-top:12px}
+.dbtns .btn{flex:1}
+body.dictopen #app{padding-bottom:190px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,14px);z-index:300;
+  max-width:80vw;padding:10px 16px;border-radius:999px;
+  background:rgba(28,27,25,.92);color:#fff;font-size:13px;text-align:center;
+  backdrop-filter:blur(10px);opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .28s cubic-bezier(.32,.72,0,1);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 底部标签栏 ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  border-top:1px solid var(--line);
+}
+.tabbar button{
+  flex:1;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--ink3);transition:color .18s;
+}
+.tabbar .ic{width:23px;height:23px;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.tabbar span{font-size:10px;letter-spacing:.03em;font-weight:550}
+.tabbar button.on{color:var(--accent)}
+.tabbar button.on .ic{transform:translateY(-1px) scale(1.06)}
+.tabbar button:active .ic{transform:scale(.9)}
+
+/* ---------- 底部面板（更多 / 设置） ---------- */
+.sheetwrap{
+  position:fixed;inset:0;z-index:210;display:flex;align-items:flex-end;
+  background:rgba(24,20,16,.38);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.sheetwrap.on{opacity:1;pointer-events:auto}
+.sheet{
+  width:100%;background:var(--bg);border-radius:24px 24px 0 0;
+  padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(100%);transition:transform .34s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 -24px 70px rgba(0,0,0,.26);
+}
+.sheetwrap.on .sheet{transform:none}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 12px}
+.sheet h3{margin:0 0 12px;font-family:var(--font-disp);font-size:18px;font-weight:600}
+.srow{
+  display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;background:var(--surface);
+  border-radius:14px;margin-bottom:8px;box-shadow:var(--sh-card);text-align:left;
+  transition:transform .14s;
+}
+.srow:active{transform:scale(.985)}
+.srow .ic{width:21px;height:21px;color:var(--accent)}
+.srow .txt{flex:1;min-width:0}
+.srow .txt b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
+.srow .txt i{font-style:normal;font-size:11.5px;color:var(--ink3);line-height:1.4}
+.srow .val{font-size:12.5px;color:var(--ink3)}
+.sw{
+  width:44px;height:26px;border-radius:99px;background:var(--bg2);position:relative;flex:none;
+  transition:background .2s;
+}
+.sw::after{
+  content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.32,.72,0,1);
+}
+.srow.on .sw{background:var(--ok)}
+.srow.on .sw::after{transform:translateX(18px)}
+.sheet .sem button{
+  flex:1;height:34px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--ink2);
+}
+.sheet .sem button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-card)}
+
+/* ---------- 写话 ---------- */
+.wcard{background:var(--surface);border-radius:var(--r-card);padding:15px 16px;box-shadow:var(--sh-card);margin-bottom:10px}
+.wcard h4{margin:0 0 6px;font-size:15.5px;font-weight:650}
+.wname{font-family:var(--font-disp);font-size:17px;font-weight:600;margin-bottom:4px}
+.wgroup{margin-bottom:14px}
+.wlist{display:flex;flex-wrap:wrap;gap:6px}
+.wcell{font-size:13.5px;padding:5px 10px;border-radius:9px;background:var(--surface);box-shadow:var(--sh-card)}
+.wchip{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
+.wcount{font-size:11.5px;color:var(--ink3);margin-left:auto;font-variant-numeric:tabular-nums}
+.whint{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:6px}
+.wtext{
+  width:100%;min-height:110px;border:0;outline:none;resize:vertical;background:var(--bg2);
+  border-radius:12px;padding:11px 12px;font-family:inherit;font-size:14.5px;line-height:1.75;color:var(--ink);
+}
+.wfoot{display:flex;align-items:center;gap:10px;margin-top:9px}
+.wsaved{font-size:11.5px;color:var(--ok)}
+.demo{font-size:13.5px;line-height:1.8;background:var(--ok-soft);color:var(--ink);border-radius:10px;padding:11px 12px;margin-top:9px}
+.reveal{font-size:12.5px;color:var(--accent);margin-top:8px;display:inline-block}
+
+/* ---------- 杂项 ---------- */
+.speakable,.word,.sents,.spk{transition:color .18s,background .18s}
+.word{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border-radius:9px;padding:5px 10px;font-size:14px;margin:0 6px 6px 0}
+.sents{display:block;font-size:14.5px;line-height:1.7;padding:9px 11px;border-radius:10px;background:var(--bg2);margin-bottom:7px}
+.spk{width:20px;height:20px;display:inline-grid;place-items:center;color:var(--accent);font-size:12px;flex:none}
+.saying{outline:2px solid var(--accent);outline-offset:1px}
+.blind{filter:blur(5px);transition:filter .2s}
+.stroke-wrap{background:var(--surface);border-radius:var(--r-card);padding:12px;box-shadow:var(--sh-card);margin:10px 0}
+.today-t{font-family:var(--font-disp);font-size:20px;font-weight:600}
+.today{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px;margin-bottom:14px}
+.rev,.streak{font-size:12.5px;color:var(--ink3)}
+.share{display:none}
+footer{padding:8px 18px 40px;font-size:11.5px;line-height:1.8;color:var(--ink3);text-align:center}
+#app.in{animation:scrIn .22s cubic-bezier(.32,.72,0,1)}
+.aa{width:21px;font-family:var(--font-disp);font-size:15px;color:var(--accent);text-align:center;flex:none}
+
+
+/* ---- 修正与补充 ---- */
+.write i{width:auto;min-width:27px;padding:0 5px;white-space:nowrap}
+.grid .item{background:var(--surface);border-radius:16px;padding:15px 16px;box-shadow:var(--sh-card)}
+.grid .item h5{margin:0 0 8px;font-size:15px;font-weight:650;letter-spacing:.005em}
+.grid .item h5 em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--ink3);margin-left:7px}
+.grid .item ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.75;color:var(--ink)}
+.grid .item ul li{margin:3px 0}
+.qcard .btn.reveal{background:var(--bg2);color:var(--ink);box-shadow:none;height:30px;padding:0 13px;font-size:12.5px;border-radius:999px;margin-top:10px;font-weight:600}
+.today{background:var(--surface);border-radius:var(--r-card);padding:15px 16px 16px;box-shadow:var(--sh-card);margin-bottom:12px}
+.today-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.today-t{font-family:var(--font-disp);font-size:18px;font-weight:600}
+.today-p{margin:7px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.today-prog{height:4px;border-radius:99px;background:var(--bg2);margin-top:12px;overflow:hidden}
+.today-prog span{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.charbox .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.charbox .name{font-size:13px;font-weight:650;color:var(--ink2)}
+.toolbar .btn{height:32px;font-size:13px}
+.toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.toolbar .seg{padding-bottom:0}
+.toolbar>div:last-child{display:flex;gap:8px}
+.tabbar{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+@supports not (background: color-mix(in srgb, red 50%, blue)){.tabbar{background:var(--bg)}}
+.reveal{font-size:12.5px;color:var(--accent);margin-top:8px;display:inline-block;font-weight:600}
+.spk .ic{width:14px;height:14px}
+.dplay .ic{width:16px;height:16px}
+.word .spk,.sents .spk{color:var(--accent);opacity:.8}
+.word b{font-weight:650}
+.sents>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.sents>div:last-child{border-bottom:0}
+.sents span{color:var(--ink2);font-size:13px}
+.sents{background:var(--surface);border-radius:14px;padding:6px 13px;margin-top:8px;box-shadow:var(--sh-card)}
+
+/* ---- 第二轮修正 ---- */
+.tabbar{background:var(--bg);box-shadow:0 -1px 0 var(--line),0 -10px 26px -20px rgba(40,30,20,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+.unit-h{flex-direction:column;align-items:flex-start;gap:1px;padding:0 2px 10px}
+.unit-h span{font-size:11.5px}
+.charbox .row{display:block}
+.charbox .name{margin-bottom:10px}
+.toolbar{flex-direction:row;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar .seg{width:100%;flex:none}
+.toolbar .btn{flex:1;min-width:0;height:34px;font-size:13px;padding:0 6px;white-space:nowrap}
+.intro{font-size:13px;line-height:1.7}
+.demo b{display:block;font-size:11px;letter-spacing:.06em;color:var(--ok);margin-bottom:3px;font-weight:650}
+/* 可展开课文卡 */
+.card{cursor:pointer}
+.card-h{padding-right:36px}
+.card-h::after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;
+  border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);
+  transform:rotate(45deg);transition:transform .22s cubic-bezier(.32,.72,0,1);opacity:.9}
+.card .card-body{max-height:0;overflow:hidden;opacity:0;transition:max-height .34s cubic-bezier(.32,.72,0,1),opacity .22s}
+.card.open .card-body{max-height:1200px;opacity:1}
+.card.open .card-h::after{transform:rotate(-135deg);top:21px}
+.tick{right:42px}
+.card .pts{margin-top:9px}
+.unit-h.inline{flex-direction:row;align-items:baseline;gap:8px}
+/* ===== 「有数」风格 App 皮肤：荧光柠檬绿 + 纯白大圆角 + 黑粗体 ===== */
+:root{
+  --bg:#F4F4F4;
+  --surface:#FFFFFF;
+  --ink:#1A1A1A;
+  --ink2:#7A7A7A;
+  --ink3:#B0B0B0;
+  --line:rgba(26,26,26,.07);
+  --accent:#C9F26E;          /* 荧光柠檬绿 */
+  --accent-deep:#B8EC4C;
+  --accent-soft:#EFFAD9;
+  --accent-dark:#3E6B18;     /* 绿底上的字 */
+  --ok:#4CAF50;
+  --ok-soft:#EAF5E4;
+  --gold:#F0C94A;
+  --r-card:28px;
+  --r-shell:34px;
+  --r-ctl:14px;
+  --sh-card:0 2px 14px rgba(26,26,26,.035),0 12px 34px -22px rgba(26,26,26,.08);
+  --sh-float:0 8px 30px rgba(26,26,26,.16),0 30px 70px -30px rgba(26,26,26,.25);
+  --font-ui:"MiSans",-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --font-disp:var(--font-ui);
+  --font-mono:ui-monospace,"SF Mono","Roboto Mono",monospace;
+  --tabh:64px;
+}
+body.night{
+  --bg:#141414;--surface:#212121;
+  --ink:#F3F3F3;--ink2:#9E9E9E;--ink3:#6E6E6E;
+  --line:rgba(255,255,255,.10);
+  --accent:#C9F26E;--accent-deep:#B8EC4C;--accent-soft:#2C3519;
+  --accent-dark:#DDF5B0;
+  --sh-card:0 2px 12px rgba(0,0,0,.5),0 16px 40px -20px rgba(0,0,0,.8);
+}
+body{background:var(--bg);font-size:15px;line-height:1.55}
+button{font-weight:600}
+.ic{width:24px;height:24px}
+
+/* 顶部：荧光绿渐变头图 */
+.appbar{
+  position:sticky;top:0;z-index:60;
+  height:auto;min-height:64px;display:flex;align-items:center;gap:12px;
+  padding:14px 20px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));
+  background:transparent;border:0;
+}
+.appbar.solid{background:var(--bg);border-bottom:1px solid var(--line)}
+.abtitle{
+  font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.1;flex:1;
+  font-family:var(--font-ui);
+}
+.abright{gap:14px;align-items:center}
+.iconbtn{
+  width:34px;height:34px;border-radius:50%;background:transparent;color:var(--ink);
+}
+.iconbtn .ic{width:26px;height:26px;stroke-width:2}
+.starpill{
+  background:var(--ink);color:var(--accent);
+  height:36px;padding:0 14px 0 12px;border-radius:999px;font-size:14px;font-weight:800;
+  box-shadow:none;gap:6px;
+}
+.starpill .ic{width:16px;height:16px;color:var(--accent)}
+.starpill b{font-size:14px}
+body::before{
+  content:"";position:fixed;top:0;left:0;right:0;height:340px;z-index:-1;
+  background:
+    radial-gradient(120% 90% at 8% 0%,#C9F26E 0%,rgba(201,242,110,.6) 38%,rgba(201,242,110,0) 72%),
+    radial-gradient(80% 70% at 95% 0%,rgba(201,242,110,.45) 0%,rgba(201,242,110,0) 70%),
+    var(--bg);
+}
+body.night::before{opacity:.12}
+
+/* 页头：学期胶囊 + 搜索 */
+.pagehead{padding:4px 20px 14px}
+.segmented{
+  background:var(--surface);border-radius:999px;padding:5px;gap:5px;box-shadow:var(--sh-card);
+}
+.segmented button{
+  height:40px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink2);
+}
+.segmented button.on{background:var(--accent);color:var(--ink);box-shadow:none}
+.searchfield{
+  height:44px;border-radius:999px;background:var(--surface);padding:0 16px;gap:10px;
+  box-shadow:var(--sh-card);color:var(--ink3);
+}
+.searchfield .ic{width:18px;height:18px}
+.searchfield input{font-size:15px;font-weight:500}
+
+/* 内容 */
+#app{padding:0 20px 28px}
+.intro{font-size:13px;line-height:1.7;color:var(--ink2);padding:0 4px 14px}
+.intro b{color:var(--ink);font-weight:700}
+
+/* 卡片 */
+.card,.qcard,.charbox,.wcard,.today,.starcard,.card-block,.grid .item{
+  background:var(--surface);border-radius:var(--r-card);box-shadow:var(--sh-card);
+}
+.card{padding:20px 20px 16px}
+.card-h{padding-right:0;gap:10px;align-items:center}
+.card-h h4{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.no{
+  background:var(--accent-soft);color:var(--accent-dark);
+  font-family:var(--font-ui);font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;
+}
+.core{font-size:14px;line-height:1.65;color:var(--ink2);margin-top:6px}
+.pts{margin-top:10px}
+.pts li{font-size:14px;line-height:1.65;padding-left:14px}
+.pts li::before{width:5px;height:5px;background:var(--ink3);top:9px}
+.err{background:var(--accent-soft);color:var(--accent-dark);border-radius:16px;padding:12px 14px;font-size:13px}
+.write i{
+  background:var(--bg);border-radius:12px;font-size:16px;font-weight:600;height:32px;min-width:32px;
+}
+.write .lab{font-size:12px;font-weight:700}
+.tick{
+  top:18px;right:18px;width:26px;height:26px;border:2px solid var(--ink3);border-radius:50%;
+  font-size:13px;font-weight:900;
+}
+.tick.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.card-h::after{right:20px;top:20px;width:9px;height:9px;border-right-width:2.5px;border-bottom-width:2.5px}
+.card.open .card-h::after{top:26px}
+.card .card-body{max-height:0}
+.card.open .card-body{max-height:1200px}
+
+/* 单元标题 */
+.unit{margin-bottom:22px}
+.unit-h{flex-direction:row;align-items:baseline;gap:10px;padding:0 4px 12px}
+.unit-h h3{font-size:19px;font-weight:800;letter-spacing:-.01em;font-family:var(--font-ui)}
+.unit-h span{font-size:12px;color:var(--ink2);font-weight:500}
+
+/* 按钮 */
+.btn{
+  height:44px;border-radius:999px;padding:0 20px;font-size:15px;font-weight:800;
+  background:var(--ink);color:#fff;box-shadow:none;
+}
+.btn.small{height:34px;padding:0 15px;font-size:13px}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:var(--sh-card)}
+.btn.done{background:var(--accent);color:var(--ink)}
+.toolbar{gap:10px}
+.toolbar .btn{height:38px;font-size:13px;border-radius:999px}
+
+/* 胶囊筛选 */
+.seg{gap:10px;padding:2px 0 12px}
+.segbtn{
+  height:40px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:700;
+  background:var(--surface);color:var(--ink2);box-shadow:var(--sh-card);
+}
+.segbtn.on{background:var(--ink);color:#fff;box-shadow:none}
+
+/* 精练 */
+.qcard{padding:20px;margin-bottom:14px}
+.qk{background:var(--accent-soft);color:var(--accent-dark);font-size:12px;font-weight:800;border-radius:8px;padding:3px 9px}
+.qnum{font-size:12px;font-weight:700;color:var(--ink3)}
+.qtext{font-size:17px;font-weight:700;line-height:1.6}
+.qtipl{border-top:1px dashed var(--line);font-size:13px}
+.qcard .btn.reveal{background:var(--accent);color:var(--ink);height:36px;padding:0 18px;font-size:14px;border-radius:999px;font-weight:800}
+.chip{background:var(--bg);border-radius:999px;font-weight:600;padding:7px 14px}
+
+/* 今天 */
+.hero{padding:2px 4px 20px}
+.hero .day{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.hero .sub{font-size:14px;color:var(--ink2);font-weight:500;margin-top:8px}
+.starcard{padding:22px;border-radius:var(--r-shell);gap:18px}
+.ring{width:74px;height:74px;background:conic-gradient(var(--accent-deep) var(--p,0%),var(--bg) 0)}
+.ring::after{inset:6px;background:var(--surface)}
+.ring b{font-size:22px;font-weight:800}
+.sc-t{font-size:18px;font-weight:800}
+.sc-s{font-size:13px;color:var(--ink2);margin-top:5px}
+.quick{gap:12px;margin-bottom:22px}
+.qitem{border-radius:24px;padding:16px 4px 13px}
+.qitem .ic{width:26px;height:26px;color:var(--ink);margin-bottom:7px}
+.qitem span{font-size:12px;font-weight:700;color:var(--ink)}
+.drow{padding:14px 18px;gap:14px}
+.dplay{width:38px;height:38px;background:var(--accent);color:var(--ink)}
+.dtxt b{font-size:17px;font-weight:800}
+.dtxt span{font-size:12px;color:var(--ink2)}
+.dtick{width:28px;height:28px;border:2px solid var(--ink3);border-radius:50%;font-weight:900;color:var(--ink3)}
+.drow.ok .dtick{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.done-tip{font-size:12px;padding:12px 18px 16px;color:var(--ink2)}
+.story{padding:20px}
+.story h4{font-size:20px;font-weight:800;margin-bottom:10px}
+.story p{font-size:15px;line-height:1.85}
+.sq{background:var(--bg);border-radius:18px;padding:14px 16px;font-size:14px}
+.reveal{color:var(--ink);font-weight:800;font-size:13px;background:var(--accent);border-radius:999px;padding:6px 14px;margin-left:8px}
+
+/* 生字 */
+.charbox{padding:18px}
+.charbox .name{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:12px}
+.chars{gap:10px;grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}
+.ch{background:var(--bg);border-radius:18px;font-family:var(--font-ui);font-weight:700;font-size:26px}
+.ch.done{background:var(--accent);color:var(--ink)}
+.ch.half{background:var(--accent-soft);color:var(--accent-dark)}
+.gdots{color:var(--ink3)}
+.ch.done .gdots{color:var(--ink)}
+.meter{font-weight:600;color:var(--ink2)}
+.meter b{color:var(--ink);font-weight:800}
+
+/* 数学/英语 */
+.grid .item{padding:20px}
+.grid .item h5{font-size:17px;font-weight:800}
+.grid .item ul{font-size:14px}
+.word{background:var(--bg);border-radius:14px;padding:9px 14px;font-weight:700}
+.sents{background:var(--surface);border-radius:var(--r-card);padding:10px 18px;box-shadow:var(--sh-card)}
+.sents span{color:var(--ink2)}
+.demo{background:var(--accent-soft);border-radius:18px;padding:14px 16px}
+.demo b{color:var(--accent-dark);font-weight:800}
+.wcell{border-radius:14px;font-weight:600}
+.wchip{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;font-weight:700}
+.wtext{background:var(--bg);border-radius:18px}
+
+/* 底部白色圆角标签栏 */
+.tabbar{
+  left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  height:var(--tabh);
+  background:var(--surface);border:0;border-radius:999px;
+  box-shadow:var(--sh-float);
+  display:flex;align-items:center;padding:0 10px;
+}
+.tabbar button{height:var(--tabh);gap:2px;color:var(--ink3)}
+.tabbar .ic{width:25px;height:25px}
+.tabbar span{font-size:11px;font-weight:700}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on .ic{transform:none}
+.tabbar button.on{background:var(--bg);border-radius:999px;margin:8px 0;position:relative}
+.tabbar button.on span{color:var(--ink)}
+.tabbar #moreBtn{
+  flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--accent);
+  margin:0 0 0 6px;box-shadow:0 10px 24px -8px rgba(26,26,26,.5);
+}
+.tabbar #moreBtn .ic{width:26px;height:26px}
+.tabbar #moreBtn span{display:none}
+body{padding-bottom:calc(var(--tabh) + 26px + env(safe-area-inset-bottom,0px))}
+
+/* 底部面板：全屏感 */
+.sheetwrap,.modal,#gate{background:rgba(26,26,26,.35)}
+.sheet,.modal-box,#gbox{
+  background:var(--bg);border-radius:32px 32px 0 0;padding:10px 22px calc(24px + env(safe-area-inset-bottom,0px));
+}
+.sheet h3,.modal-h h3,.modal-h span:first-child{font-size:24px;font-weight:800;font-family:var(--font-ui)}
+.sheet::before,.modal-box::before,#gbox::before{width:40px;height:5px;background:var(--ink3);opacity:.4}
+.srow{border-radius:24px;padding:16px 18px;background:var(--surface);box-shadow:var(--sh-card)}
+.srow .ic{width:26px;height:26px;color:var(--ink)}
+.srow .txt b{font-size:17px;font-weight:800}
+.srow .txt i{font-size:12px;color:var(--ink2)}
+.srow.on .sw{background:var(--accent)}
+.srow.on .sw::after{background:var(--ink)}
+.sw{width:50px;height:30px;background:var(--bg);border-radius:999px}
+.sw::after{width:24px;height:24px;top:3px;left:3px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.srow.on .sw::after{transform:translateX(20px)}
+
+/* 三关 */
+.gq{font-size:16px;font-weight:700;color:var(--ink)}
+.gbig{font-family:var(--font-ui);font-weight:800;font-size:70px}
+.gopt{background:var(--surface);border-radius:24px;height:74px;font-family:var(--font-ui);font-weight:800;font-size:30px}
+.gopt.small{height:56px;font-size:18px;font-family:var(--font-ui);font-weight:700}
+.gopt.right{background:var(--accent);color:var(--ink)}
+.gopt.bad{background:var(--ink);color:#fff}
+.gstep{height:5px;background:var(--line);border-radius:999px}
+.gstep.on{background:var(--accent-deep)}
+.gstep.ok{background:var(--accent)}
+.gh{font-size:14px;font-weight:700;color:var(--ink2)}
+.gtip{font-size:13px;color:var(--ink2)}
+
+/* 听写条 */
+#dictbar{background:var(--surface);border-radius:28px;box-shadow:var(--sh-float);padding:20px}
+#dictbar .dbig{font-family:var(--font-ui);font-weight:800;font-size:32px}
+.ddot.n{background:var(--accent-deep)}
+.ddot.d{background:var(--ink)}
+
+/* toast */
+#toast{background:var(--ink);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:12px 20px}
+
+/* 首页进度条 */
+.today-prog{background:var(--bg);height:8px;border-radius:999px}
+.today-prog span{background:var(--accent-deep)}
+.today-t{font-family:var(--font-ui);font-weight:800;font-size:22px}
+.today-p{font-size:14px;color:var(--ink2)}
+.streak{font-weight:700;color:var(--ink2)}
+
+/* 衬线覆盖全部去掉 */
+.unit-h h3,.modal-h h3,.sheet h3,.abtitle,.today-t,.sc-t,.story h4,.wname,.charbox .name{font-family:var(--font-ui)}
+
+/* 有数风格 · 精修 */
+.tick{top:22px;right:64px;width:22px;height:22px;border-width:2px}
+.tabbar{gap:6px;padding:0 8px 0 14px}
+.tabbar button{flex:1 1 0;min-width:0}
+.tabbar button.on{margin:8px 0}
+.tabbar #moreBtn{flex:0 0 60px;min-width:60px;height:60px;border-radius:50%;margin:0 0 0 4px}
+.qcard .qhead{gap:10px}
+.card-h h4{font-size:18px}
+.core{max-width:none}
+
+/* 夜间反转修正 */
+body.night .starpill{background:#2B2B2B;color:var(--accent)}
+body.night .tabbar #moreBtn{background:#2B2B2B;color:var(--accent);box-shadow:0 10px 24px -8px rgba(0,0,0,.8)}
+body.night .tabbar button.on{background:#2B2B2B}
+body.night #toast{background:var(--accent);color:#1A1A1A}
+body.night .btn{background:#2B2B2B;color:#F3F3F3}
+body.night .btn.ghost{background:#2B2B2B}
+body.night .segbtn.on{background:#2B2B2B;color:var(--accent)}
+body.night .ring::after{background:var(--surface)}
+body.night .qitem .ic{color:var(--ink)}
+body.night .dplay{color:#1A1A1A}
+body.night .appbar::after{content:none}
+
+/* ===== MiSans 字体（随包内置，离线可用） ===== */
+@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Semibold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Demibold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Bold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+
+/* ===== 派学习 · 品牌蓝（#1396F6） ===== */
+:root{
+  --bg:#F3F5F7;
+  --accent:#1396F6;
+  --accent-deep:#0B86E6;
+  --accent-soft:#E3F1FD;
+  --accent-dark:#0B6FC0;
+  --ok:#1396F6;
+  --ok-soft:#E3F1FD;
+}
+body.night{
+  --bg:#101418;--surface:#1B2127;
+  --accent:#4DB4FF;--accent-deep:#4DB4FF;--accent-soft:#15283A;
+  --accent-dark:#9CD4FF;
+}
+body::before{
+  background:
+    radial-gradient(120% 90% at 8% 0%,#BFE3FC 0%,rgba(191,227,252,.65) 38%,rgba(191,227,252,0) 72%),
+    radial-gradient(80% 70% at 95% 0%,rgba(191,227,252,.6) 0%,rgba(191,227,252,0) 70%),
+    var(--bg);
+}
+body.night::before{opacity:.10}
+.starpill{background:var(--accent);color:#fff}
+.starpill .ic{color:#fff}
+.tabbar #moreBtn{background:var(--accent);color:#fff}
+.segmented button.on{background:var(--accent);color:#fff}
+.dplay{background:var(--accent);color:#fff}
+.drow.ok .dtick{background:var(--accent);border-color:var(--accent);color:#fff}
+.tick.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ch.done{background:var(--accent);color:#fff}
+.ch.done .gdots{color:#fff}
+.gopt.right{background:var(--accent);color:#fff}
+.gstep.on{background:var(--accent)}
+.gstep.ok{background:var(--accent)}
+.ring{background:conic-gradient(var(--accent) var(--p,0%),var(--bg) 0)}
+.qcard .btn.reveal{background:var(--accent);color:#fff}
+.reveal{background:var(--accent);color:#fff}
+.btn.done{background:var(--accent);color:#fff}
+.today-prog span{background:var(--accent)}
+.ddot.n{background:var(--accent)}
+.srow.on .sw{background:var(--accent)}
+.srow.on .sw::after{background:#fff}
+body.night .starpill{background:#1E2B36;color:var(--accent)}
+body.night .starpill .ic{color:var(--accent)}
+body.night .tabbar #moreBtn{background:#1E2B36;color:var(--accent)}
+body.night .segbtn.on{background:#1E2B36;color:var(--accent)}
+body.night #toast{background:var(--accent);color:#08202F}
+body.night .dplay{color:#08202F}
+body.night .tick.on,body.night .drow.ok .dtick,body.night .ch.done{color:#08202F}
+body.night .ch.done .gdots{color:#08202F}
+body.night .gopt.right{color:#08202F}
+
+/* ===== 全面屏安全区（--sat/--sab 由原生按 dp 注入，此处再做上限兜底） ===== */
+:root{
+  --sat:0px;--sab:0px;
+  --topin:min(max(var(--sat,0px),env(safe-area-inset-top,0px)),72px);
+  --botin:min(max(var(--sab,0px),env(safe-area-inset-bottom,0px)),56px);
+}
+body::before{height:calc(340px + var(--topin))}
+.appbar{padding-top:calc(10px + var(--topin))}
+body.night .appbar{padding-top:calc(10px + var(--topin))}
+/* 滚动后不要糊成一块白：半透明 + 背景模糊，让顶部渐变透上来 */
+.appbar.solid{
+  background:rgba(243,245,247,.5);
+  -webkit-backdrop-filter:saturate(1.25) blur(22px);
+  backdrop-filter:saturate(1.25) blur(22px);
+  border-bottom-color:transparent;
+}
+body.night .appbar.solid{
+  background:rgba(16,20,24,.62);
+  -webkit-backdrop-filter:saturate(1.1) blur(22px);
+  backdrop-filter:saturate(1.1) blur(22px);
+  border-bottom-color:transparent;
+}
+.tabbar{bottom:calc(12px + var(--botin))}
+body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
+.sheet,.modal-box,#gbox{padding-bottom:calc(24px + var(--botin))}
+#dictbar{bottom:calc(var(--tabh) + 24px + var(--botin))}
+
+/* ===== iPad / 宽屏版心：手机不变，宽屏收窄居中 ===== */
+@media (min-width:620px){
+  #appbar{max-width:720px;margin-left:auto;margin-right:auto}
+  #app{max-width:720px;margin-left:auto;margin-right:auto;padding-left:10px;padding-right:10px}
+  .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100% - 24px))}
+}
+</style>
+</head>
+
+<body>
+<svg class="defs"  aria-hidden="true"><symbol id="i-home" viewBox="0 0 256 256"><path fill="currentColor" d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol><symbol id="i-book" viewBox="0 0 256 256"><path fill="currentColor" d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></symbol><symbol id="i-exam" viewBox="0 0 256 256"><path fill="currentColor" d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></symbol><symbol id="i-cards" viewBox="0 0 256 256"><path fill="currentColor" d="M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z"/></symbol><symbol id="i-more" viewBox="0 0 256 256"><path fill="currentColor" d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></symbol><symbol id="i-gear" viewBox="0 0 256 256"><path fill="currentColor" d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></symbol><symbol id="i-star" viewBox="0 0 256 256"><path fill="currentColor" d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-31.08a8,8,0,0,0-8.34,0L68.18,216c-.15.11-.2.14-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.1a8,8,0,0,0,6.72-4.83L128,33.91c.06-.14.1-.27.29-.27s.23.13.29.27l26.65,59.11a8,8,0,0,0,6.72,4.83l63.92,5.1c.15,0,.23,0,.33.29S224,102.63,223.84,102.73Z"/></symbol><symbol id="i-search" viewBox="0 0 256 256"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol><symbol id="i-pencil" viewBox="0 0 256 256"><path fill="currentColor" d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></symbol><symbol id="i-math" viewBox="0 0 256 256"><path fill="currentColor" d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM72,152h48a8,8,0,0,1,0,16H72a8,8,0,0,1,0-16ZM72,96h40v-8a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16h-8v8a8,8,0,0,1-16,0v-8H72a8,8,0,0,1,0-16Zm96,24a8,8,0,0,1-8-8V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16h-8v16A8,8,0,0,1,168,120Zm0,72a8,8,0,0,1-8-8V168h-8a8,8,0,0,1,0-16h8V136a8,8,0,0,1,16,0v16h8a8,8,0,0,1,0,16h-8v16A8,8,0,0,1,168,192Z"/></symbol><symbol id="i-globe" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/></symbol><symbol id="i-ear" viewBox="0 0 256 256"><path fill="currentColor" d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63Z"/></symbol><symbol id="i-speaker" viewBox="0 0 256 256"><path fill="currentColor" d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.9,79.9,0,0,1,248,128Z"/></symbol><symbol id="i-text" viewBox="0 0 256 256"><path fill="currentColor" d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM72,104h56v72a8,8,0,0,0,16,0V104h56a8,8,0,0,0,0-16H72a8,8,0,0,0,0,16Z"/></symbol><symbol id="i-moon" viewBox="0 0 256 256"><path fill="currentColor" d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol><symbol id="i-check" viewBox="0 0 256 256"><path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol></svg>
+
+<header class="appbar" id="appbar">
+  <div class="abtitle" id="abTitle">今天</div>
+  <div class="abright">
+    <button class="starpill" id="starBadge" aria-label="我的星星"><svg class="ic"><use href="#i-star"/></svg><b id="starNum">0</b></button>
+    <button class="iconbtn" id="gearBtn" aria-label="设置"><svg class="ic"><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+
+<div class="pagehead" id="pageHead">
+  <div class="segmented sem">
+    <button data-sem="2a" class="on">二年级上册</button>
+    <button data-sem="2b">二年级下册</button>
+  </div>
+  <label class="searchfield"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="搜索课文、生字、单词"></label>
+</div>
+
+<main id="app"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="today" class="on"><svg class="ic"><use href="#i-home"/></svg><span>今天</span></button>
+  <button data-tab="chinese"><svg class="ic"><use href="#i-book"/></svg><span>语文</span></button>
+  <button data-tab="quiz"><svg class="ic"><use href="#i-exam"/></svg><span>精练</span></button>
+  <button data-tab="chars"><svg class="ic"><use href="#i-cards"/></svg><span>生字</span></button>
+  <button data-tab="more" id="moreBtn"><svg class="ic"><use href="#i-more"/></svg><span>更多</span></button>
+</nav>
+
+<div class="sheetwrap" id="moreWrap">
+  <div class="sheet">
+    <h3>更多</h3>
+    <button class="srow" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span class="txt"><b>写话工坊</b><i>四个公式 ＋ 好词库</i></span></button>
+    <button class="srow" data-go="math"><svg class="ic"><use href="#i-math"/></svg><span class="txt"><b>数学</b><i>沪教版 · 每节要弄懂的那几句话</i></span></button>
+    <button class="srow" data-go="english"><svg class="ic"><use href="#i-globe"/></svg><span class="txt"><b>英语</b><i>10 个 Unit · 单词句子能点着听</i></span></button>
+  </div>
+</div>
+
+<div class="sheetwrap" id="setWrap">
+  <div class="sheet">
+    <h3>我的</h3>
+    <div class="srow" style="align-items:center">
+      <svg class="ic"><use href="#i-star"/></svg>
+      <span class="txt"><b><span id="starTitle">小小新手</span></b><i><span id="starNum2">0</span> 颗星 · 过一关＋1，全过＋2</i></span>
+    </div>
+    <button class="srow" id="fsBtn">
+      <svg class="ic"><use href="#i-ear"/></svg>
+      <span class="txt"><b>大字号</b><i>字号再大一点，看着不累</i></span><span class="sw"></span>
+    </button>
+    <button class="srow" id="nightBtn">
+      <svg class="ic"><use href="#i-star"/></svg>
+      <span class="txt"><b>夜间模式</b><i>晚上看手机不刺眼</i></span><span class="sw"></span>
+    </button>
+    <p class="whint" style="margin-top:14px">内容按统编版语文（2025 秋）、沪教版数学（2025）、沪教版英语（五四制 2024）整理，个别篇目如与课本有出入请以课本为准。学习记录只存在这台设备上。</p>
+  </div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const D = {
+chinese:{
+ "2a":{units:[
+  {t:"第一单元 · 大自然的秘密",sub:"课文 1—3",lessons:[
+   {id:"yw2a-1",no:"1",t:"小蝌蚪找妈妈",
+    core:"小蝌蚪在鲤鱼妈妈和乌龟的提示下找到妈妈，自己也长成了青蛙。",
+    pts:["青蛙的生长顺序：长出后腿 → 长出前腿 → 尾巴变短 → 尾巴不见了（先长后腿，别记反）","鲤鱼妈妈说“四条腿、宽嘴巴”，乌龟说“头顶上有两只大眼睛、披着绿衣裳”，两次提示各说对一半","动词用得准：迎上去、追上去、游过去"],
+    err:["“迎上去”是面对面过去，“追上去”是从后面赶，常考选词","“宽”上面是宝盖头，下面不是“贝”"],
+    w:"两条哪宽那短孩成"},
+   {id:"yw2a-2",no:"2",t:"我是什么",
+    core:"用第一人称“我”介绍水的各种变化，会变身也会做好事、做坏事。",
+    pts:["变化链：水 → 汽 → 云（白云、乌云、朝霞、晚霞）→ 雨、雹子、雪 → 回到地面","“小水滴聚在一起落下来”叫雨，“变成小硬球打下来”叫雹子，“变成小花朵飘下来”叫雪","“温和”和“暴躁”是一对反义词"],
+    err:["“落、打、飘”三个动词对应雨、雹、雪，不能互换","“傍晚”的“傍”是单人旁，不是“旁”"],
+    w:"升连起海洋许作办法"},
+   {id:"yw2a-3",no:"3",t:"植物妈妈有办法",
+    core:"诗歌。蒲公英靠风、苍耳靠动物、豌豆靠太阳晒，各有传播种子的办法。",
+    pts:["三种办法要能对应：蒲公英—风吹；苍耳—挂住动物皮毛；豌豆—太阳晒裂豆荚","“孩子”都指种子，“长大”“告别妈妈”是把植物当人写（拟人）","课后题：仿说“____妈妈有个好办法，她……”"],
+    err:["“她、他、它”不要混用：植物和动物用“它”，女性用“她”","“知识”的“识”在这里读轻声"],
+    w:"如已经别轻发胆肚更识"}
+  ]},
+  {t:"第二单元 · 识字（生活与自然）",sub:"识字 1—4",lessons:[
+   {id:"yw2a-s1",no:"识1",t:"场景歌",
+    core:"用一串数量词，把海边、田园、公园、校园的场景说成一幅幅画。",
+    pts:["数量词要搭配对：一只海鸥、一片沙滩、一艘军舰、一条帆船","一畦秧苗、一块稻田、一方鱼塘、一座花园","一道小溪、一孔石桥、一丛翠竹、一群飞鸟；一面队旗、一把铜号、一队“红领巾”"],
+    err:["“一孔石桥”“一方鱼塘”“一畦秧苗”是固定搭配，考试常填空","“红领巾”加引号，指的是少先队员，不是真的领巾"],
+    w:"处块座园群队领"},
+   {id:"yw2a-s2",no:"识2",t:"树之歌",
+    core:"一首儿歌，把十几种树的样子和脾气写清楚。",
+    pts:["杨树高、榕树壮、梧桐叶像手掌、枫树秋天叶儿红","松柏四季披绿装，木棉喜暖在南方，桦树耐寒守北疆","银杏、水杉被称为“活化石”；桂花开花满院香"],
+    err:["“壮”是“丬”旁，别写成“状”","木字旁的字大多和树木有关，可作为归类依据"],
+    w:"树之杨松柏化金桂"},
+   {id:"yw2a-s3",no:"识3",t:"拍手歌",
+    core:"拍手游戏里认识动物，懂得人和动物是好朋友。",
+    pts:["写到的动物：孔雀、锦鸡、雄鹰、大雁、老虎、黄鹂、百灵、熊猫","“天空雁群会写字”“丛林深处有猛虎”，句式整齐，适合拍手读","主题：保护动物，人和动物是朋友"],
+    err:["“深处”的“深”是三点水","注意“隹”和“鸟”两个偏旁，多和鸟有关"],
+    w:"拍世界彩丛休朋友保护"},
+   {id:"yw2a-s4",no:"识4",t:"田家四季歌",
+    core:"按春夏秋冬写农家一年到头的农事和心情。",
+    pts:["春：播种、采桑养蚕；夏：插秧、耕田；秋：稻谷上场、谷像黄金粒粒香；冬：雪后穿上棉衣","“早起勤耕作，归来戴月光”，写农民的辛苦","“戴月光”是拟人化的说法，指天黑了才回家"],
+    err:["“戴”和“带”别混：戴月光、戴帽子用“戴”","“肥”是月字旁，和身体有关"],
+    w:"季肥农事谷体虽辛苦初"}
+  ]},
+  {t:"第三单元 · 儿童生活",sub:"课文 4—6",lessons:[
+   {id:"yw2a-4",no:"4",t:"彩虹",
+    core:"雨停了，天上出现一道彩虹，“我”把它当成桥，想象自己走上去帮家人做事。",
+    pts:["三个想象一一对应：拿水壶到彩虹上浇花；拿镜子照着妈妈梳头；把彩虹当成秋千让哥哥荡","“提、洒、照、系”都是动作词，要读准写对","“如果……不就……”是孩子气的假设，读的时候要有想象的语气"],
+    err:["“提”是提手旁，和手的动作有关；“洒”是三点水","读好问句：“爸爸，你那把浇花用的水壶呢？”"]},
+   {id:"yw2a-5",no:"5",t:"去外婆家",
+    core:"小时候“我”最大的乐趣就是去外婆家：那里有好吃的、好玩的、好看的，外婆家真有趣。",
+    pts:["结构是总分总：开头“最大的乐趣就是去外婆家”，中间分别写好吃的（山楂、柿子、毛栗子）、好玩的（小山雀）、好看的（杜鹃花和野花），结尾“外婆家真有趣！”","开头和结尾互相呼应，“乐趣”“有趣”都写出喜爱","“有……有……还有……”的排比句，可以仿说"],
+    err:["“婆”是女字旁，和女性长辈有关；“喂”是口字旁，和嘴巴有关","多音字：曲 qǔ（小曲）／qū（弯曲）；给 gěi（给我）／jǐ（给予）"]},
+   {id:"yw2a-6",no:"6",t:"数星星的孩子",
+    core:"张衡小时候爱数星星，奶奶说星星数不清，爷爷告诉他北斗七星绕着北极星转，他长大后成了天文学家。",
+    pts:["两次对话推动故事：奶奶说“数不清”，爷爷说“北斗七星总是绕着北极星转”","张衡仰着头、一颗一颗地数，说明他爱观察、有耐心","“数”是多音字：数（shǔ）星星、数（shù）学"],
+    err:["“您”是对长辈的尊称，不要写成“你”","“勺”是独体字，里面只有一点，别写成“勾”"]}
+  ]},
+  {t:"第四单元 · 家乡与祖国",sub:"课文 7—10",lessons:[
+   {id:"yw2a-7",no:"7",t:"古诗二首（登鹳雀楼 · 望庐山瀑布）",
+    core:"《登鹳雀楼》讲站得高看得远，《望庐山瀑布》写瀑布的壮观。",
+    pts:["《登鹳雀楼》王之涣：白日依山尽，黄河入海流。欲穷千里目，更上一层楼。","《望庐山瀑布》李白：日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。","“更上一层楼”常用来鼓励人不断进步；“三千尺”“落九天”是夸张"],
+    err:["要求背诵并默写，注意“依、炉、疑”的写法","“疑是银河落九天”是想象，不是真的银河"],
+    w:"绝灭舟独阴似野低"},
+   {id:"yw2a-8",no:"8",t:"黄山奇石",
+    core:"黄山石头的“奇”：名字奇、样子奇、想象奇。",
+    pts:["四块有名的奇石：仙桃石、猴子观海、仙人指路、金鸡叫天都","写法：先给石头起名字，再写它“好像”什么样子","“尤其”“著名”这类词要体会程度"],
+    err:["四块石头的名字和位置要能对上","“披”是提手旁，写“披着”"],
+    w:"仙顶巨位闪狗形状"},
+   {id:"yw2a-9",no:"9",t:"日月潭",
+    core:"台湾最大的湖，名字由“日潭”“月潭”合成，清晨和中午各有各的美。",
+    pts:["名字由来：湖中央的光华岛把湖分成两半，北边像太阳叫日潭，南边像月亮叫月潭","清晨：湖面上飘着薄薄的雾，天边的晨星和山上的点点灯光隐隐约约地倒映在湖水中","中午：太阳高照，整个日月潭的美景和周围的建筑都清晰地展现在眼前"],
+    err:["“隐隐约约”和“清晰”是一对反义，对应清晨和中午","“巨”的笔顺：横、横折、横、竖折"],
+    w:"湖区胜岛弯现就外"},
+   {id:"yw2a-10",no:"10",t:"葡萄沟",
+    core:"新疆吐鲁番的葡萄沟，葡萄多、颜色多、老乡热情。",
+    pts:["葡萄：一大串一大串挂在绿叶底下，有红的、白的、紫的、暗红的、淡绿的","老乡：只要说一声，就会摘下最甜的葡萄让你吃个够","葡萄干：在山坡上的晾房里，利用流动的热空气把水分蒸发掉"],
+    err:["“好客”读 hào，不读 hǎo；“水分”读 fèn","“五光十色”是写葡萄颜色的关键词"],
+    w:"份枝客城市孔钉味"}
+  ]},
+  {t:"第五单元 · 想问题的方法",sub:"课文 11—13",lessons:[
+   {id:"yw2a-11",no:"11",t:"坐井观天",
+    core:"青蛙认为天只有井口大，因为它一直待在井里。",
+    pts:["三次对话：天有多大 → 天无边无际 → 你不信就跳出来看","青蛙说“天不过井口那么大”，小鸟说“天无边无际，大得很哪”","寓意：看问题不能只看眼前，要开阔眼界"],
+    err:["“无边无际”形容非常大，要会造句","“渴”和“喝”偏旁不同：渴是三点水（缺水），喝是口字旁"],
+    w:"观呀答话抬能信"},
+   {id:"yw2a-12",no:"12",t:"寒号鸟",
+    core:"勤劳的喜鹊早早做窝，懒惰的寒号鸟一直拖，最后冻死了。",
+    pts:["对比写法：喜鹊一早飞出去做窝；寒号鸟只知道玩、睡","寒号鸟的口头禅：“得过且过”“明天就做窝”","寓意：做事不能拖，今天的事今天做"],
+    err:["“却”是“去”字旁加“卩”","天气变化句要读出层次：秋风起 → 天冷了 → 寒冬腊月"],
+    w:"阵做冻第像冷冰亮"},
+   {id:"yw2a-13",no:"13",t:"我要的是葫芦",
+    core:"种葫芦的人只要葫芦不管叶子，蚜虫吃光叶子，葫芦也落了。",
+    pts:["事物之间有联系：叶子被虫吃 → 不能制造养分 → 葫芦掉落","那个人说“我要的是葫芦”，错在不懂联系","寓意：不能只顾结果，不管过程"],
+    err:["“盯”是目字旁，表示看；“邻”是右耳旁","“自言自语”“奇怪”是这课的重点词"],
+    w:"种棵以次想邻居吧奇怪"}
+  ]},
+  {t:"第六单元 · 人物故事",sub:"课文 14—17",lessons:[
+   {id:"yw2a-14",no:"14",t:"八角楼上",
+    core:"课文按时间顺序写八角楼上的灯：夜深了灯还亮着，写出在艰苦条件下坚持工作的情景。",
+    pts:["“每当夜幕降临”“寒冬腊月”交代了时间，也写出条件的艰苦","“凝视”“沉思”“拨了拨灯芯”这些细节写出专心、节约","“星星之火”既指小小的灯光，也比喻慢慢壮大的力量，要能说出两层意思"],
+    err:["“楼”是木字旁；“代”的右边是“弋”，不要写成“戈”","“视”是示字旁，和“看”有关"]},
+   {id:"yw2a-15",no:"15",t:"朱德的扁担",
+    core:"朱德和战士们一起下山挑粮，大家把他的扁担藏起来，他又找来一根。",
+    pts:["背景：井冈山时期，山高路陡，粮食要下山挑","“朱德的扁担”上写着“朱德记”三个字，是他自己写的","体现官兵一致、同甘共苦"],
+    err:["“扁担”的“担”读轻声 dàn","“志”是“士”+“心”"],
+    w:"同志军敌常非每战士戴"},
+   {id:"yw2a-16",no:"16",t:"难忘的泼水节",
+    core:"周总理和傣族人民一起过泼水节，是“幸福难忘”的一天。",
+    pts:["1961 年，周总理在西双版纳和傣族人民过泼水节","周总理的穿着：对襟白褂、咖啡色长裤、水红色头巾","场面：敲起象脚鼓、撒花瓣、泼水祝福"],
+    err:["“泼”是三点水；“度”是“广”+“廿”+“又”","“凤凰花”是傣乡的标志景物"],
+    w:"难忘民因理串裤令"},
+   {id:"yw2a-17",no:"17",t:"刘胡兰",
+    core:"课文讲一位十五岁的女英雄面对敌人的收买和威胁坚贞不屈、最后英勇牺牲的故事。",
+    pts:["敌人先“收买”再“威胁”，她的回答始终是“不知道”“就是不知道”","“生的伟大，死的光荣”是对她的评价，要会背会写","通过人物的语言表现坚定勇敢，朗读时语气要硬"],
+    err:["“员”上面是“口”，下面是“贝”","“声”上面是“士”，不是“土”"]}
+  ]},
+  {t:"第七单元 · 想象",sub:"课文 18—20",lessons:[
+   {id:"yw2a-18",no:"18",t:"古诗二首（江雪 · 敕勒歌）",
+    core:"两首古诗：一首写大雪中独自垂钓的渔翁，寂静清冷；一首写草原辽阔、水草丰美、牛羊成群。",
+    pts:["唐诗《江雪》柳宗元：千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。","北朝民歌《敕勒歌》：敕勒川，阴山下。天似穹庐，笼盖四野。天苍苍，野茫茫，风吹草低见牛羊。","“绝、灭、孤、独”写出没有人烟的寂静；“苍苍、茫茫”写出草原的辽阔"],
+    err:["“见”在这里读 xiàn，同“现”，是出现的意思","《江雪》前两句写“没有”，后两句写“只有”，对比着读才读出味道"]},
+   {id:"yw2a-19",no:"19",t:"雾在哪里",
+    core:"雾像个调皮的孩子，把大海、天空、海岸、城市一个个藏起来。",
+    pts:["结构反复：雾说“我要把……藏起来”，然后“无论是……还是……都看不见了”","被藏的次序：大海 → 天空 → 太阳 → 海岸 → 城市","最后雾想把自己藏起来，结果自己散了"],
+    err:["“无论……还是……都……”是这课的重点句式，要会仿写","“岸”下面是“干”，别写成“千”"],
+    w:"论船猫切该散步失"},
+   {id:"yw2a-20",no:"20",t:"雪孩子",
+    core:"雪孩子为了救小白兔冲进火里，化成水汽飞上天，变成了一朵云。",
+    pts:["雪孩子的变化：雪孩子 → 化成水 → 变成水汽 → 天上的白云","“又累又渴”“连忙”写出救人的急切","小白兔得救了，雪孩子却不见了——这是一个温暖又有点伤心的结尾"],
+    err:["雪孩子融化的科学道理要能说清：遇热化成水，再蒸发成水汽","“扔”“妹”偏旁不同：提手旁 / 女字旁"],
+    w:"要伙伴歌得闭忙谁汽"}
+  ]},
+  {t:"第八单元 · 怎样相处",sub:"课文 21—23",lessons:[
+   {id:"yw2a-21",no:"21",t:"称赞",
+    core:"小刺猬称赞小獾做的板凳一个比一个好，小獾有了自信；小獾也称赞小刺猬的苹果，两个人互相称赞，都很快乐。",
+    pts:["称赞的话要具体：“你真能干”“板凳做得一个比一个好”，不是说空话","小獾的心情变化：有点泄气 → 有了自信 → 越做越好","结尾点明道理：称赞能给人自信和快乐"],
+    err:["“赞”下面是“贝”；“称”左边是“禾”","“做得一个比一个好”里的“得”不能写成“的”"]},
+   {id:"yw2a-22",no:"22",t:"纸船和风筝",
+    core:"松鼠和小熊用纸船和风筝做朋友，吵架后都想和好。",
+    pts:["纸船（松鼠→小熊，漂到山下）和风筝（小熊→松鼠，飘到山顶）是两条线索","吵架后松鼠一直扎风筝、放纸船，等着和好","结尾松鼠先放纸船，小熊看见后也放了风筝"],
+    err:["“飘”是风字旁（在空中），“漂”是三点水（在水上），常考辨析","“祝你快乐”“祝你幸福”是课文原句"],
+    w:"纸抓线吵但受句哭"},
+   {id:"yw2a-23",no:"23",t:"快乐的小河",
+    core:"小河一路向大海流去，路上碰到大山、石块也不害怕，和朋友互相帮助，一路唱着歌向前。",
+    pts:["按“出发—遇到困难—得到帮助—继续向前”的顺序读故事","小河的“快乐”来自勇敢不退缩，也来自有朋友一起走","“哗哗”“淙淙”这类拟声词写出流水的声音"],
+    err:["“游”右边不要漏写点和横折钩","“爱”中间是“冖”，下面是“友”，不是“又”"]}
+  ]}
+ ]},
+ "2b":{units:[
+  {t:"第一单元 · 春天",sub:"课文 1—4",lessons:[
+   {id:"yw2b-1",no:"1",t:"古诗二首（村居 · 咏柳）",
+    core:"《村居》写春天孩子放风筝，《咏柳》把柳树写成碧玉打扮的美人。",
+    pts:["《村居》高鼎：草长莺飞二月天，拂堤杨柳醉春烟。儿童散学归来早，忙趁东风放纸鸢。","《咏柳》贺知章：碧玉妆成一树高，万条垂下绿丝绦。不知细叶谁裁出，二月春风似剪刀。","“二月春风似剪刀”把春风比作剪刀，是比喻"],
+    err:["“绿丝绦”指柳条；“妆”是“丬”+“女”","两首都要背诵默写"],
+    w:"窗含岭泊吴净莲映"},
+   {id:"yw2b-2",no:"2",t:"找春天",
+    core:"孩子们脱掉棉袄去找春天，从草木虫鸟身上找到了春天。",
+    pts:["四个比喻：小草是春天的眉毛，野花是春天的眼睛，嫩芽是春天的音符，小溪是春天的琴声","动作词：脱掉、冲出、奔向、寻找","结尾“我们看到了她，我们听到了她，我们闻到了她，我们触到了她”"],
+    err:["“眉毛、眼睛、音符、琴声”的对应关系常考填空","“姑娘”都是女字旁"],
+    w:"冲寻眉吐闻柳荡桃"},
+   {id:"yw2b-3",no:"3",t:"开满鲜花的小路",
+    core:"长颈鹿大叔寄来一包花籽，撒在路上开出一路鲜花，大家都快乐。",
+    pts:["情节：鼹鼠收到包裹 → 花籽漏在路上 → 春天开满鲜花 → 大家都来赏花","“美好的礼物”指花籽，也指分享带来的快乐","人物多：鼹鼠、长颈鹿大叔、松鼠太太、刺猬太太、狐狸太太"],
+    err:["“绚丽多彩”“五颜六色”都是写花颜色的词","“邮递员”的“递”是走之旁"],
+    w:"鲜原叔通巧惊礼"},
+   {id:"yw2b-4",no:"4",t:"邓小平爷爷植树",
+    core:"1985 年植树节，81 岁的邓小平在天坛公园种下一棵树。",
+    pts:["动作顺序：挑选树苗 → 移入树坑 → 挥锹填土 → 扶正树苗","“只见他手握铁锹，兴致勃勃地挖着树坑”，写出认真和高兴","如今那棵柏树成了天坛一景"],
+    err:["“植”是木字旁；“龄”是齿字旁","“兴致勃勃”要会用来形容做事有劲头"],
+    w:"邓植格引注满"}
+  ]},
+  {t:"第二单元 · 关爱",sub:"课文 5—7",lessons:[
+   {id:"yw2b-5",no:"5",t:"雷锋叔叔，你在哪里",
+    core:"沿着小溪、顺着小路寻找雷锋，发现哪里需要爱心，哪里就有雷锋。",
+    pts:["诗歌形式：一问一答，“雷锋叔叔，你在哪里？”“小溪说……”","两个画面：抱着迷路的孩子冒雨走、背着年迈的大娘踏着荆棘","主旨句：哪里需要献出爱心，雷锋叔叔就出现在哪里"],
+    err:["“泥泞”“荆棘”是难读词，注意音","“温暖”的“暖”是日字旁"],
+    w:"雷锋昨背洒汗温暖"},
+   {id:"yw2b-6",no:"6",t:"千人糕",
+    core:"一块普通的米糕，要经过成千上万人的劳动才能做成。",
+    pts:["制作链：种稻子 → 收割 → 加工成米粉 → 加糖（种甘蔗、熬糖）→ 蒸熟 → 包装 → 运输 → 销售","爸爸用“千人糕”教育孩子珍惜劳动成果","“千人”不是正好一千人，是很多人"],
+    err:["“糕”是米字旁；“甘蔗”的“蔗”是草字头","要能说出“为什么叫千人糕”"],
+    w:"桌尝买具甘汁甜菜劳应"},
+   {id:"yw2b-7",no:"7",t:"我不是最弱小的",
+    core:"下雨天，一家人把雨衣让给比自己更弱小的人，萨沙最后把雨衣盖在蔷薇花上，妈妈说“你不是最弱小的”。",
+    pts:["让雨衣的顺序：爸爸 → 妈妈 → 托利亚 → 萨沙，一层层让给更弱小的","萨沙的动作和语言说明他学会了保护弱小","“弱小”和“强大”是一对反义词"],
+    err:["“弱”左边是两个“弓”加两点，容易写错","“我还是最弱小的吗？”是反问句，要读出不服气的语气"]}
+  ]},
+  {t:"第三单元 · 识字（传统文化）",sub:"识字 1—4",lessons:[
+   {id:"yw2b-s1",no:"识1",t:"神州谣",
+    core:"用韵文赞中华：山川美、民族多、盼统一。",
+    pts:["“我神州，称中华，山川美，可入画”","黄河奔、长江涌、长城长、珠峰耸——四个动词要对应准","“台湾岛，隔海峡，与大陆，是一家”"],
+    err:["“奔、涌、长、耸”四个字各配一个景物，常考连线","“族”是方字旁；“齐”上面是“文”"],
+    w:"神州华各族情谊齐"},
+   {id:"yw2b-s2",no:"识2",t:"传统节日",
+    core:"按时间顺序介绍七个传统节日和习俗。",
+    pts:["春节（贴窗花、放鞭炮）→ 元宵（看花灯）→ 清明（扫墓）→ 端午（赛龙舟、吃粽子、插艾）→ 七夕 → 中秋（吃月饼）→ 重阳（登高、赏菊）","时间词：春节到、元宵节、清明节、转眼又是新春到","“转眼”表示时间过得快"],
+    err:["节日与习俗要一一对应，容易混的是端午和重阳","“艾”读 ài；“舟”是船"],
+    w:"传统贴街扫龙艾全团真"},
+   {id:"yw2b-s3",no:"识3",t:"“贝”的故事",
+    core:"古人用贝壳当钱，所以“贝”字旁的字大多和钱财有关。",
+    pts:["“贝”的演变：甲骨文像贝壳 → 现在的“贝”","贝字旁的字：赚、赔、购、贫、货、财、账","“贝”还表示珍贵：宝贝"],
+    err:["“与”的笔顺：横、竖折折钩、横","能举出 3 个以上贝字旁的字"],
+    w:"甲骨觉品钱币与财"},
+   {id:"yw2b-s4",no:"识4",t:"中国美食",
+    core:"报菜名，认识中国菜的烹饪方法和火字旁、四点底。",
+    pts:["烹饪方法：煎、烤、煮、蒸、炸、炖、炒、烧、拌、爆","火字旁和四点底（灬）的字多和火有关：炒、烤、烧、蒸、煎、煮","菜品：凉拌菠菜、香煎豆腐、红烧茄子、烤鸭、水煮鱼、葱爆羊肉、小鸡炖蘑菇"],
+    err:["“灬”是“火”的变形，不是“水”","“烧”和“浇”别混"],
+    w:"食茄烤鸭煮鸡蛋饭"}
+  ]},
+  {t:"第四单元 · 童话世界",sub:"课文 8—10",lessons:[
+   {id:"yw2b-8",no:"8",t:"彩色的梦",
+    core:"用彩色铅笔画梦：草坪绿了、野花红了、天空蓝了。",
+    pts:["“我有一大把彩色的梦，有的长，有的圆，有的硬”——指彩色铅笔","“大块的草坪，绿了；大朵的野花，红了；大片的天空，蓝了”","“蓝——得——透——明！”破折号表示声音延长"],
+    err:["“坪”是提土旁；“般”是舟字旁","要能仿写一节：脚尖滑过的地方……"],
+    w:"梦硬铅盒森结苹精灵流"},
+   {id:"yw2b-9",no:"9",t:"一匹出色的马",
+    core:"回家的路上妹妹喊累，爸爸给她一根柳枝当“马”，她高兴地跑回了家。",
+    pts:["“一匹出色的马”其实是一根又长又细的柳枝","爸爸妈妈的智慧：不抱她，而是让她自己跑起来","景物：春天的傍晚，河水碧绿，田野葱葱绿绿"],
+    err:["题目是比喻，别理解成真的马","“恋恋不舍”是这课的重点词"],
+    w:"匹妹波纹恋舍求奔"},
+   {id:"yw2b-10",no:"10",t:"枫树上的喜鹊",
+    core:"“我”喜欢站在枫树下看喜鹊一家，把它们想象成阿姨和弟弟。",
+    pts:["反复出现的句子：“我真高兴”","把喜鹊的叫声想象成说话：“鹊！鹊！鹊鹊鹊！”","喜鹊阿姨教弟弟唱歌、做游戏、学拼音字母"],
+    err:["“教”是多音字：jiāo（教书）、jiào（教师）","“伞”是“人”字头，写时注意"],
+    w:"旁阿姨弟便教拼音"}
+  ]},
+  {t:"第五单元 · 道理",sub:"课文 11—13",lessons:[
+   {id:"yw2b-11",no:"11",t:"寓言二则（亡羊补牢 · 揠苗助长）",
+    core:"两个寓言，一个讲及时补救，一个讲不能违反规律。",
+    pts:["《亡羊补牢》：羊丢了 → 不听劝不修羊圈 → 又丢一只 → 修好羊圈，再没丢过","《揠苗助长》：农夫把禾苗往上拔 → 苗都枯死了","寓意：出了问题及时补救还不晚；做事不能违反规律、急于求成"],
+    err:["“亡”是“丢失”，“牢”是“羊圈”，不是“死亡”“监牢”","“筋疲力尽”“巴望”是重点词"],
+    w:"亡补牢劝丢助坏死"},
+   {id:"yw2b-12",no:"12",t:"画杨桃",
+    core:"“我”把杨桃画成五角星，被同学笑，老师让大家坐到“我”的位置上看。",
+    pts:["同一个杨桃，从正面看是五角星形，从侧面看是椭圆形","老师的话：看的角度不同，看到的样子就不一样","道理：实事求是，不要急着笑别人"],
+    err:["“晌”是日字旁，指晌午","“教诲”“和颜悦色”是这课的重点词"],
+    w:"室排而实候班哈举"},
+   {id:"yw2b-13",no:"13",t:"小马过河",
+    core:"小马要过河，老牛说浅、松鼠说深，妈妈让它自己去试。",
+    pts:["不同说法：老牛说“刚没过小腿”，松鼠说“昨天还淹死过伙伴”","妈妈的办法：光听别人说不行，要自己去试一试","结果：河水既不像老牛说的那么浅，也不像松鼠说的那么深"],
+    err:["“麦”下面是“夂”不是“攵”","“难为情”“连蹦带跳”是重点词"],
+    w:"愿意麦伯刻突然掉"}
+  ]},
+  {t:"第六单元 · 大自然",sub:"课文 14—17",lessons:[
+   {id:"yw2b-14",no:"14",t:"古诗二首（晓出净慈寺送林子方 · 绝句）",
+    core:"一首写西湖六月荷花，一首写成都草堂前的春景。",
+    pts:["杨万里：毕竟西湖六月中，风光不与四时同。接天莲叶无穷碧，映日荷花别样红。","杜甫：两个黄鹂鸣翠柳，一行白鹭上青天。窗含西岭千秋雪，门泊东吴万里船。","“无穷碧”“别样红”写色彩的浓烈"],
+    err:["“毕竟”是“终究”的意思","要求背诵默写，注意“莲、荷、岭、吴”"],
+    w:"窗含岭泊吴净莲映"},
+   {id:"yw2b-15",no:"15",t:"雷雨",
+    core:"按雷雨前、雷雨中、雷雨后的顺序写夏天的一场雨。",
+    pts:["雷雨前：乌云压下来、树叶一动不动、蝉一声不叫、大风、蜘蛛垂下","雷雨中：雨越下越大，树、房子都看不清了","雷雨后：太阳出来、彩虹挂在天空、蝉叫了、蜘蛛又坐在网上"],
+    err:["“压”“垂”“挂”三个动词各配什么，常考","“垂”是“千”+“艹”+“二”? 注意笔顺，共 8 画"],
+    w:"乌黑沉压响新迎扑"},
+   {id:"yw2b-16",no:"16",t:"要是你在野外迷了路",
+    core:"介绍四种天然的指南针：太阳、北极星、大树、沟渠里的积雪。",
+    pts:["中午的太阳在南边，树影指北方","北极星永远高挂在北方","枝叶稠的一面是南方，稀的一面是北方","沟渠里的积雪化得快的一面是北方"],
+    err:["“稠—稀”是一对反义；“积雪化得快的是北方”容易记反","“针”“导”的偏旁：金字旁 / 寸字底"],
+    w:"指南针帮忠导永夜特积"},
+   {id:"yw2b-17",no:"17",t:"太空生活趣事多",
+    core:"在太空中睡觉、喝水、走路、洗澡都和地球上不一样。",
+    pts:["睡觉：绑在睡袋里，不然会飘起来","喝水：用带吸管的饮水袋，水不会流出来","走路：穿带钩的鞋，钩住格子地板","洗澡：用密封浴桶，水会飘起来"],
+    err:["四件趣事要能一一说清“为什么”","“宇宙”都是宝盖头；“浴”是三点水"],
+    w:"航宇宙或浴桶"}
+  ]},
+  {t:"第七单元 · 改变",sub:"课文 18—21",lessons:[
+   {id:"yw2b-18",no:"18",t:"大象的耳朵",
+    core:"大象听别人说耳朵耷拉着有毛病，就把耳朵竖起来，结果虫子飞进去。",
+    pts:["小兔、小羊、小鹿、小马、小老鼠都说大象的耳朵有毛病","大象把耳朵竖起来后，虫子飞进去吵得头痛","道理：人家是人家，我是我——适合自己的才是最好的"],
+    err:["“扇”是多音字：shān（扇风）、shàn（扇子）","“耷拉”读 dā la"],
+    w:"扇慢遇定病睡根痛"},
+   {id:"yw2b-19",no:"19",t:"蜘蛛开店",
+    core:"蜘蛛三次开店，招牌一换再换，顾客一个比一个大。",
+    pts:["三次开店：卖口罩（河马来）→ 卖围巾（长颈鹿来）→ 卖袜子（蜈蚣来）","每次都想“还是卖……吧”，因为织起来简单","结尾蜘蛛吓得跑回网上"],
+    err:["三次开店卖的什么、谁来了，常考表格题","“商”下面是“冏”不是“回”"],
+    w:"店决需付夫终期"},
+   {id:"yw2b-20",no:"20",t:"青蛙卖泥塘",
+    core:"青蛙想卖掉泥塘，听了大家的建议一次次改造，最后舍不得卖了。",
+    pts:["老牛说要种草、野鸭说要引水、小鸟说要栽树、蝴蝶说要种花、小兔说要修路、小猴说要盖房","改造后：有树有花有草有水，还有房子和路","道理：劳动能创造美好的环境"],
+    err:["谁提了什么建议要能对上","“搬”“倒”都是提手旁；“籽”是米字旁"],
+    w:"蛙卖搬倒泉砍破泳"},
+   {id:"yw2b-21",no:"21",t:"小毛虫",
+    core:"小毛虫又笨又丑，但它尽心竭力织茧，最后变成美丽的蝴蝶。",
+    pts:["对比：别的昆虫唱、跳、跑，小毛虫只能挪动","小毛虫的想法：每个人都有自己该做的事情","变化：小毛虫 → 茧 → 蝴蝶（尽心竭力，耐心等待）"],
+    err:["“仿佛”的“佛”读 fú","“尽心竭力”是这课的核心词"],
+    w:"仿佛并任何纺织迟"}
+  ]},
+  {t:"第八单元 · 世界之初",sub:"课文 22—24",lessons:[
+   {id:"yw2b-22",no:"22",t:"羿射九日",
+    core:"十个太阳把大地烤焦，羿射下九个，留下一个，大地恢复生机。",
+    pts:["起因：十个太阳轮流值日，后来一起出来，禾苗枯焦、河水干涸","经过：羿翻过九十九座高山、蹚过九十九条大河，拉弓射日","结果：留下最后一个太阳，万物复苏"],
+    err:["神话的“起因—经过—结果”要能复述","“艰”“炎”的写法：艮字底 / 火火相叠"],
+    w:"射最始换值弓炎此"},
+   {id:"yw2b-23",no:"23",t:"黄帝的传说",
+    core:"传说黄帝带领人们造车、造船、做衣裳，教大家种庄稼，被尊为中华民族的“人文初祖”。",
+    pts:["“传说”是口耳相传的故事，不等于真实的历史记载","遇到困难—想办法—解决，是这类传说故事的常见结构","中国人常称自己为“炎黄子孙”，炎指炎帝，黄指黄帝"],
+    err:["“祖”是示字旁，和祭祀、祖先有关","“召”上面是“刀”，下面是“口”"]},
+   {id:"yw2a-24",no:"24",t:"大禹治水",
+    core:"鲧用堵的办法失败，禹用疏导的办法成功，三过家门而不入。",
+    pts:["治水办法对比：鲧—筑坝挡水（失败）；禹—开通河道，把水引入大海（成功）","“三过家门而不入”说明他一心为公","“洪水、灾难、淹没、冲毁”是这课的重点词"],
+    err:["“灾难”的“难”读 nàn；“淹没”的“没”读 mò","“被”是衣字旁加“皮”，注意部件"],
+    w:"治洪姓带必须仍继续业"}
+  ]}
+ ]}
+},
+
+math:{
+ "2a":{units:[
+  {t:"第一单元 · 100 以内数的加减法（二）",sub:"计算是本学期地基",items:[
+   {h:"不退位减法",d:"例：58－26。相同数位对齐，从个位减起，个位 8－6=2，十位 5－2=3，得 32。"},
+   {h:"退位减法",d:"例：52－27。个位 2 不够减 7，从十位退 1 当 10，12－7=5，十位 5 退 1 变 4，4－2=2，得 25。"},
+   {h:"加与减的关系",d:"和－一个加数＝另一个加数；被减数－差＝减数。用来验算和填方框。"},
+   {h:"讲讲算算：比多比少",d:"求“多多少/少多少”用减法；已知小数和相差数求大数用加法；已知大数和相差数求小数用减法。"}
+  ],err:["退位后十位忘记减 1，是最常见的错","竖式不对齐数位，把个位和十位加在一起","“比……多”不等于一定用加法，要看求的是谁"]},
+  {t:"第二单元 · 欢乐购物街",sub:"人民币与购物",items:[
+   {h:"认识人民币",d:"纸币：1 元、5 元、10 元、20 元、50 元、100 元；硬币：1 元、5 角、1 角。1 元＝10 角，1 角＝10 分。"},
+   {h:"换钱与付钱",d:"1 张 10 元可以换 10 张 1 元，也可以换 2 张 5 元；付钱方式可以多样，但要算对总数。"},
+   {h:"购物中的计算",d:"买几样东西一共多少钱用加法；付的钱减掉用的钱就是找回的钱。"}
+  ],err:["元、角、分混着算时先统一单位，如 5 元 3 角＝53 角","找零题写成“付的钱＋商品钱”，方向反了"]},
+  {t:"第三单元 · 表内乘法",sub:"本学期最重要的内容",items:[
+   {h:"乘法的意义",d:"求几个相同加数的和，用乘法更简便。3＋3＋3＋3＝3×4，读作“3 乘 4”。"},
+   {h:"乘法口诀",d:"依次学 5 的乘法、2/4/8 的乘法、7 的乘法、3/6/9 的乘法，最后合成“九九”乘法口诀表。"},
+   {h:"一句口诀两个算式",d:"如“三四十二”可以写 3×4＝12，也可以写 4×3＝12（两个乘数相同的除外，如“四四十六”）。"},
+   {h:"倍与看图列式",d:"“3 的 4 倍”就是 4 个 3，用 3×4；看图时要先数“几个几”，再写乘法算式。"},
+   {h:"乘加、乘减",d:"5 个 3 加 3 个 3 等于 8 个 3；5 个 3 减 3 个 3 等于 2 个 3。先算乘法，再算加减。"}
+  ],err:["把加法算式直接写成乘法时数错“几个几”","口诀背串，如把“六七四十二”说成“六七四十五”","乘加乘减题先算加减，运算顺序错"]},
+  {t:"第四单元 · 我的学校我的家",sub:"方向与位置",items:[
+   {h:"东南西北",d:"地图上一般是“上北下南、左西右东”。太阳升起的方向是东，落下是西。"},
+   {h:"用方向说位置",d:"“学校在教学楼的南面”“我的房间在客厅的东面”，要能看懂简单的平面图。"},
+   {h:"相对方向",d:"两个人面对面时，方向相反：我面向东，对面的人面向西。"}
+  ],err:["平面图不按“上北下南”读，方向全错","说“A 在 B 的北面”时说成“B 在 A 的北面”"]},
+  {t:"第五单元 · 分类",sub:"按标准整理",items:[
+   {h:"按一个标准分类",d:"可以按颜色、形状、用途、大小等分。同一堆东西，标准不同，分法不同。"},
+   {h:"逐层分类",d:"先按一个标准分，再在每一类里按另一个标准继续分，如先分颜色，再分形状。"},
+   {h:"分类结果整理",d:"把分类结果用表格记录，能一眼看出哪类多、哪类少。分类标准要写清楚。"}
+  ],err:["同一个东西被分到两类里（标准不统一）","只分类不记录，说不清结果"]},
+  {t:"第六单元 · 数学广场",sub:"思维拓展",items:[
+   {h:"找规律",d:"图形规律看“几个一组、怎么重复”；数列规律看相邻两个数差几或乘几。"},
+   {h:"幻方",d:"每行、每列、每条对角线上的数相加，和都相等。先找已知最多的一行求和，再填空。"}
+  ],err:["规律题只找一个循环就下结论，要多验证一组","幻方只算行不算列"]}
+ ]},
+ "2b":{units:[
+  {t:"第一单元 · 表内除法",sub:"乘法的“反向”",items:[
+   {h:"平均分",d:"每份分得同样多，叫平均分。如 12 颗糖平均分给 4 人，每人 3 颗。"},
+   {h:"除法的意义",d:"12÷4＝3，读作“12 除以 4 等于 3”。两种含义：分成 4 份每份几个；每份 3 个能分几份。"},
+   {h:"用乘法口诀求商",d:"想乘算除。算 24÷6，就想“几六二十四”，得 4。"},
+   {h:"余数",d:"分不完剩下的部分叫余数，余数必须比除数小。25÷4＝6……1。"},
+   {h:"有余数除法的计算",d:"先想“几乘几最接近且不超过被除数”，再算差。检查：商×除数＋余数＝被除数。"}
+  ],err:["余数比除数大，说明商小了","把“12÷4”读成“12 除 4”","应用题分不清是“求每份数”还是“求份数”"]},
+  {t:"第二单元 · 万以内的数",sub:"认识更大的数",items:[
+   {h:"千以内数的认识",d:"10 个一百是一千。数位顺序：个位、十位、百位、千位。"},
+   {h:"数的组成与读写",d:"如 305 读作三百零五，由 3 个百和 5 个一组成；中间有 0 要读“零”，末尾的 0 不读。"},
+   {h:"数位表上的游戏",d:"同一个数字在不同数位上表示的大小不同：5 在百位是 500，在十位是 50。"},
+   {h:"相邻的数、整十数、整百数",d:"比一个数多 1／少 1 是相邻的数；整十数、整百数用来估算和口算。"},
+   {h:"万以内数的认识与比较",d:"10 个一千是一万。比大小先比位数，位数多的数大；位数相同从最高位比。"}
+  ],err:["读数时中间的 0 漏读或多读","比大小时先看个位，顺序错"]},
+  {t:"第三单元 · 时间在哪里",sub:"时、分、秒",items:[
+   {h:"认识钟面",d:"钟面上有 12 个大格、60 个小格；短针是时针，长针是分针，细长快走的是秒针。"},
+   {h:"读时刻",d:"时针过几就是几时，分针指几就用几×5 得分。如时针在 3 和 4 之间、分针指 6，是 3 时 30 分。"},
+   {h:"时分秒的关系",d:"1 时＝60 分，1 分＝60 秒。半时＝30 分。"},
+   {h:"经过时间与安排时间",d:"经过时间＝结束时刻－开始时刻；安排事情要分清先后和长短。"}
+  ],err:["时针快到下一个数时，误读成下一个整时","把 1 时 20 分算成 80 分以外的结果（应为 80 分）"]},
+  {t:"第四单元 · 两位数与三位数的加减法",sub:"竖式计算",items:[
+   {h:"两、三位数加减法口算",d:"整十、整百数相加减可以口算：320＋400＝720。"},
+   {h:"三位数加法",d:"相同数位对齐，从个位加起，哪一位满十向前一位进 1。连续进位要记住加上进位的 1。"},
+   {h:"三位数减法",d:"从个位减起，哪一位不够减从前一位退 1 当 10。连续退位要格外小心。"},
+   {h:"估算",d:"把数看成接近的整十、整百数再算，用来判断结果“够不够”“大约多少”。"}
+  ],err:["进位、退位的小 1 忘记加或减","横式答案漏写或抄错","估算题写成精确计算"]},
+  {t:"第五单元 · 数学广场",sub:"思维拓展",items:[
+   {h:"周期问题",d:"先找出“几个一组”的规律，再用除法：总数÷每组个数，看余数定位。余 0 就是每组的最后一个。"},
+   {h:"搭配",d:"2 件上衣配 3 条裤子，一共有 2×3＝6 种搭配。用有序枚举或连线法，别漏别重。"}
+  ],err:["周期问题余数算错导致定位错","搭配时只算一半，没有一一配对"]}
+ ]}
+},
+
+english:{
+ "2a":{units:[
+  {t:"Unit 1 · My morning",sub:"早晨的活动",items:[
+   {h:"核心词汇与短语",words:[["get up","起床"],["wash my face","洗脸"],["brush my teeth","刷牙"],["get dressed","穿衣服"],["have breakfast","吃早饭"],["hurry up","快点；赶快"],["morning checklist","早晨清单"],["morning","早上"]],
+    sents:[["Good morning!","早上好"],["Hurry up and get dressed.","快点穿衣服"],["In the morning, what do you do? — I brush my teeth and then wash my face.","你早上做什么？——刷牙，然后洗脸"]]}
+  ],err:["动作短语别漏掉 my／your：brush my teeth，不是 brush teeth","Hurry up 后面接 and＋动词原形：Hurry up and get dressed","先说 brush my teeth 再说 wash my face，顺序按课本对话来"]},
+  {t:"Unit 2 · My room",sub:"房间与方位",items:[
+   {h:"核心词汇与短语",words:[["room","房间"],["desk","书桌"],["box","盒子"],["bed","床"],["brush","画笔；刷子"],["on","在……上面"],["in","在……里面"],["under","在……下面"],["tidy","整理"]],
+    sents:[["Where is my brush? — It's on the desk.","我的画笔在哪？——在桌上"],["Let's tidy the room.","我们来整理房间吧"],["Put the book in the box.","把书放进盒子里"]]}
+  ],err:["in／on／under 三个方位词是本单元最常考的点","回答位置用 It's…，不要说 It on the desk"]},
+  {t:"Unit 3 · On the way",sub:"上学路上",items:[
+   {h:"核心词汇与短语",words:[["on foot","步行"],["by bus","乘公共汽车"],["by car","乘小汽车"],["by bike","骑自行车"],["school","学校"],["way","路；方式"]],
+    sents:[["How do you go to school? — I go to school on foot.","你怎么去上学？——走路去"],["I go to school by bus.","我坐公交车上学"],["Let's go!","我们走吧"]]}
+  ],err:["by 后面直接跟交通工具，不加 a／the：by bus","步行是 on foot，不能说 by foot"]},
+  {t:"Unit 4 · Playing sports",sub:"运动",items:[
+   {h:"核心词汇与短语",words:[["run","跑"],["jump","跳"],["play ping-pong","打乒乓球"],["play basketball","打篮球"],["play football","踢足球"],["sports","运动"]],
+    sents:[["I can run fast.","我能跑得很快"],["Let's play football.","我们去踢足球吧"],["What sports do you like? — I like playing basketball.","你喜欢什么运动？——打篮球"]]}
+  ],err:["球类运动前不加 the：play football、play basketball","play 后面的动词要用 -ing：like playing"]},
+  {t:"Unit 5 · In the sky",sub:"天空",items:[
+   {h:"核心词汇与短语",words:[["sky","天空"],["sun","太阳"],["moon","月亮"],["star","星星"],["cloud","云"],["bright","明亮的"],["night","夜晚"]],
+    sents:[["What can you see in the sky? — I can see the moon and stars.","你在天上能看到什么？——月亮和星星"],["The sun is bright.","太阳很亮"],["Look at the clouds.","看那些云"]]}
+  ],err:["sun、moon 前一般加 the：the sun、the moon","star、cloud 可数，说多个要加 s"]},
+  {t:"Unit 6 · In the sea",sub:"海洋",items:[
+   {h:"核心词汇与短语",words:[["sea","海"],["fish","鱼"],["shark","鲨鱼"],["whale","鲸"],["dolphin","海豚"],["swim","游泳"]],
+    sents:[["What can you see in the sea? — I can see a fish.","海里能看到什么？——一条鱼"],["The dolphin can swim.","海豚会游泳"],["Look at the big whale!","看那条大鲸鱼！"]]}
+  ],err:["fish 单复数同形：a fish，two fish","in the sea 是“在海里”，不是 on the sea"]},
+  {t:"Unit 7 · Seasons",sub:"四季",items:[
+   {h:"核心词汇与短语",words:[["spring","春天"],["summer","夏天"],["autumn","秋天"],["winter","冬天"],["warm","温暖的"],["hot","热的"],["cool","凉爽的"],["cold","冷的"]],
+    sents:[["In spring, it is warm.","春天很暖和"],["Which season do you like? — I like winter.","你喜欢哪个季节？——冬天"],["Summer is hot.","夏天很热"]]}
+  ],err:["季节前用 in：in spring，不加 the","autumn 在美式英语里也说 fall，课本用 autumn"]},
+  {t:"Unit 8 · Yummy fruit",sub:"水果",items:[
+   {h:"核心词汇与短语",words:[["fruit","水果"],["apple","苹果"],["pear","梨"],["banana","香蕉"],["grape","葡萄"],["orange","橙子"],["sweet","甜的"],["yummy","好吃的"]],
+    sents:[["Do you like bananas? — Yes, I do. / No, I don't.","你喜欢香蕉吗？——喜欢／不喜欢"],["The grapes are sweet.","葡萄很甜"],["I like fruit.","我喜欢水果"]]}
+  ],err:["fruit 泛指“水果”时不可数，说几种水果要用 fruits 或直接说名字","Do you like…? 的回答用 Yes, I do.／No, I don't."]},
+  {t:"Unit 9 · The five senses",sub:"五种感官",items:[
+   {h:"核心词汇与短语",words:[["see","看见"],["hear","听见"],["smell","闻"],["taste","尝"],["touch","摸"],["eyes","眼睛"],["ears","耳朵"],["nose","鼻子"],["tongue","舌头"],["hands","手"]],
+    sents:[["I see with my eyes.","我用眼睛看"],["I can smell the flower.","我能闻到花香"],["How does it taste? — It's sweet.","它尝起来怎么样？——甜的"]]}
+  ],err:["“用……做”用 with：see with my eyes","eyes、ears、hands 常用复数"]},
+  {t:"Unit 10 · This is me",sub:"介绍自己",items:[
+   {h:"核心词汇与短语",words:[["draw","画"],["read","读"],["make","制作"],["run","跑"],["jump","跳"],["picture","图画"],["book","书"],["special","特别的"]],
+    sents:[["Look at me. My name is …","看我，我的名字是……"],["I can draw a picture.","我会画画"],["I love reading books.","我喜欢读书"],["What makes you special?","你有什么特别的地方？"]]}
+  ],err:["can 后面跟动词原形：I can draw","love 后面跟动词要加 -ing：I love reading／drawing"]}
+ ]},
+ "2b":{units:[
+  {t:"Unit 1 · Holidays",sub:"假期活动",items:[
+   {h:"核心词汇与句型",words:[["holiday","假期"],["visit","拜访"],["park","公园"],["beach","海滩"],["photo","照片"]],
+    sents:[["What do you do on holiday? — I visit my grandparents.","假期你做什么？——去看望爷爷奶奶"],["We go to the park.","我们去公园"],["Take a photo, please.","请拍张照"]]}
+  ],err:["on holiday 表示“在假期”，不加 the"]},
+  {t:"Unit 2 · Housework",sub:"家务劳动",items:[
+   {h:"核心词汇与句型",words:[["housework","家务"],["sweep the floor","扫地"],["clean the table","擦桌子"],["wash the dishes","洗碗"],["make the bed","整理床铺"]],
+    sents:[["I can sweep the floor.","我会扫地"],["Can you help me? — Yes, I can.","你能帮我吗？——可以"],["Let me help you.","让我帮你"]]}
+  ],err:["动词短语要带 the：sweep the floor，不能说 sweep floor"]},
+  {t:"Unit 3 · Feelings",sub:"情绪感受",items:[
+   {h:"核心词汇与句型",words:[["happy","开心的"],["sad","难过的"],["angry","生气的"],["tired","累的"],["scared","害怕的"],["feel","感觉"]],
+    sents:[["How do you feel? — I'm happy.","你感觉怎么样？——我很开心"],["Don't be sad.","别难过"],["I'm tired.","我累了"]]}
+  ],err:["问感受用 How do you feel?，不用 What do you feel"]},
+  {t:"Unit 4 · I like robots",sub:"喜欢的东西",items:[
+   {h:"核心词汇与句型",words:[["robot","机器人"],["like","喜欢"],["walk","走"],["talk","说话"],["can","能；会"]],
+    sents:[["I like robots.","我喜欢机器人"],["It can walk and talk.","它会走路、会说话"],["Look at my robot!","看我的机器人！"]]}
+  ],err:["it 指物，he／she 指人，说机器人用 it"]},
+  {t:"Unit 5 · Friends",sub:"朋友",items:[
+   {h:"核心词汇与句型",words:[["friend","朋友"],["play","玩"],["share","分享"],["help","帮助"],["together","一起"]],
+    sents:[["We are good friends.","我们是好朋友"],["Let's play together.","我们一起玩吧"],["Let's share.","我们分享吧"]]}
+  ],err:["Let's 后面跟动词原形：Let's play"]},
+  {t:"Unit 6 · Mothers",sub:"妈妈",items:[
+   {h:"核心词汇与句型",words:[["mother / mum","妈妈"],["love","爱"],["card","卡片"],["flower","花"],["help","帮忙"]],
+    sents:[["I love my mum.","我爱妈妈"],["This card is for you, Mum.","这张卡片给你，妈妈"],["I can help my mum.","我能帮妈妈做事"]]}
+  ],err:["for you 表示“给你”，不要说 give you card"]},
+  {t:"Unit 7 · Plants",sub:"植物",items:[
+   {h:"核心词汇与句型",words:[["plant","植物；种"],["seed","种子"],["water","水；浇水"],["leaf / leaves","叶子（复数）"],["flower","花"],["grow","生长"]],
+    sents:[["I water the plant every day.","我每天给植物浇水"],["The plant grows.","植物在生长"],["Look at the leaves.","看这些叶子"]]}
+  ],err:["leaf 的复数是 leaves，特殊变化"]},
+  {t:"Unit 8 · Near the water",sub:"水边",items:[
+   {h:"核心词汇与句型",words:[["water","水"],["river","河"],["lake","湖"],["boat","小船"],["swim","游泳"],["careful","小心的"]],
+    sents:[["Be careful near the water.","在水边要小心"],["Don't swim in the river.","不要在河里游泳"],["Let's row the boat.","我们划船吧"]]}
+  ],err:["Don't 后面跟动词原形：Don't swim"]},
+  {t:"Unit 9 · Wash my hands",sub:"洗手习惯",items:[
+   {h:"核心词汇与句型",words:[["wash","洗"],["hands","手"],["soap","肥皂"],["water","水"],["before","在……之前"],["meal","一餐"]],
+    sents:[["Wash your hands before meals.","饭前要洗手"],["Use soap and water.","用肥皂和水"],["My hands are clean.","我的手很干净"]]}
+  ],err:["before meals 表示“饭前”，meal 要用复数"]},
+  {t:"Unit 10 · Good night",sub:"睡前作息",items:[
+   {h:"核心词汇与句型",words:[["good night","晚安"],["bed","床"],["sleep","睡觉"],["brush my teeth","刷牙"],["time","时间"]],
+    sents:[["It's time for bed.","该睡觉了"],["Good night, Mum.","晚安，妈妈"],["I brush my teeth and go to bed.","我刷牙然后上床睡觉"]]}
+  ],err:["It's time for + 名词；It's time to + 动词，两种别混"]}
+ ]}
+}
+};
+
+/* 会写字：按课汇总 */
+const CHARS = {
+ "2a":[
+  ["1 小蝌蚪找妈妈","两条哪宽那短孩成"],
+  ["2 我是什么","升连起海洋许作办法"],
+  ["3 植物妈妈有办法","如已经别轻发胆肚更识"],
+  ["识1 场景歌","处块座园群队领"],
+  ["识2 树之歌","树之杨松柏化金桂"],
+  ["识3 拍手歌","拍世界彩丛休朋友保护"],
+  ["识4 田家四季歌","季肥农事谷体虽辛苦初"],
+  ["4 彩虹","丽提吗圆哥秋挂啊"],
+  ["5 去外婆家","宝活些总给诉曲名香"],
+  ["6 数星星的孩子","数晚奶您爷很变勺张汉"],
+  ["7 古诗二首","依尽穷层照炉烟川直银"],
+  ["8 黄山奇石","仙顶巨位闪狗形状"],
+  ["9 日月潭","湖区胜岛弯现就外"],
+  ["10 葡萄沟","份枝客城市孔钉味"],
+  ["11 坐井观天","观呀答话抬能信"],
+  ["12 寒号鸟","阵做冻第像冷冰亮"],
+  ["13 我要的是葫芦","种棵以次想邻居吧奇怪"],
+  ["14 八角楼上","楼代穿视利路"],
+  ["15 朱德的扁担","同志军敌常非每战士戴"],
+  ["16 难忘的泼水节","难忘民因理串裤令"],
+  ["17 刘胡兰","反村由于员被声岁消息"],
+  ["18 古诗二首","绝灭舟独阴似野低"],
+  ["19 雾在哪里","论船猫切该散步失"],
+  ["20 雪孩子","要伙伴歌得闭忙谁汽"],
+  ["21 称赞","拿仔极送椅怎拉收接"],
+  ["22 纸船和风筝","纸抓线吵但受句哭"],
+  ["23 快乐的小河","游戏爱呢跳咱"]
+ ],
+ "2b":[
+  ["1 古诗二首","诗碧妆绿丝剪童归"],
+  ["2 找春天","冲寻眉吐闻柳荡桃"],
+  ["3 开满鲜花的小路","鲜原叔通巧惊礼"],
+  ["4 邓小平爷爷植树","邓植格引注满"],
+  ["5 雷锋叔叔，你在哪里","雷锋昨背洒汗温暖"],
+  ["6 千人糕","桌尝买具甘汁甜菜劳应"],
+  ["7 我不是最弱小的","弱周末母吸芬芳递勇敢"],
+  ["识1 神州谣","神州华各族情谊齐"],
+  ["识2 传统节日","传统贴街扫龙艾全团真"],
+  ["识3 “贝”的故事","甲骨觉品钱币与财"],
+  ["识4 中国美食","食茄烤鸭煮鸡蛋饭"],
+  ["8 彩色的梦","梦硬铅盒森结苹精灵流"],
+  ["9 一匹出色的马","匹妹波纹恋舍求奔"],
+  ["10 枫树上的喜鹊","旁阿姨弟便教拼音"],
+  ["11 寓言二则","亡补牢劝丢助坏死"],
+  ["12 画杨桃","室排而实候班哈举"],
+  ["13 小马过河","愿意麦伯刻突然掉"],
+  ["14 古诗二首","窗含岭泊吴净莲映"],
+  ["15 雷雨","乌黑沉压响新迎扑"],
+  ["16 要是你在野外迷了路","指南针帮忠导永夜特积"],
+  ["17 太空生活趣事多","航宇宙或浴桶"],
+  ["18 大象的耳朵","扇慢遇定病睡根痛"],
+  ["19 蜘蛛开店","店决需付夫终期"],
+  ["20 青蛙卖泥塘","蛙卖搬倒泉砍破泳"],
+  ["21 小毛虫","仿佛并任何纺织迟"],
+  ["22 羿射九日","射最始换值弓炎此"],
+  ["23 黄帝的传说","忽件启召众完却供"],
+  ["24 大禹治水","治洪姓带必须仍继续业"]
+ ]
+};
+
+/* ============ 语文精练：必考清单 + 题库 ============ */
+const QUIZ={
+"2a":[
+ {k:"字词",q:"看拼音写词语：hǎi yáng",a:"海洋",tip:"“洋”是三点水，右边一个“羊”；“海”也是三点水。"},
+ {k:"字词",q:"看拼音写词语：bàng wǎn",a:"傍晚",tip:"“傍”是单人旁，不是“旁”。傍晚＝天快黑的时候。"},
+ {k:"字词",q:"看拼音写词语：zhī shi",a:"知识",tip:"“识”在这里读轻声 shi，不读 shí。"},
+ {k:"字词",q:"看拼音写词语：wú biān wú jì",a:"无边无际",tip:"“际”是走之旁。这个词出自《坐井观天》，形容非常大、看不到边。"},
+ {k:"字词",q:"看拼音写词语：míng shèng gǔ jì",a:"名胜古迹",tip:"“迹”是走之旁；“胜”是月字旁。"},
+ {k:"字词",q:"选字填空：我（　）经长大了。　　①已　②以",a:"①已",tip:"“已经”表示完成；“以后、可以”用“以”。"},
+ {k:"字词",q:"选字填空：一（　）石桥　　①孔　②空",a:"①孔",tip:"《场景歌》里的固定搭配：一孔石桥、一畦秧苗、一方鱼塘。"},
+ {k:"字词",q:"选字填空：一（　）花园　　①座　②坐",a:"①座",tip:"“座”是座位、量词；“坐”是坐下的动作。"},
+ {k:"字词",q:"选字填空：（　）衣服　　①洗　②喜",a:"①洗",tip:"“洗”是三点水，和水有关；“喜”是高兴。"},
+ {k:"字词",q:"选字填空：好（　）　　①像　②象",a:"①像",tip:"“好像”表示比喻；“大象”才用“象”。"},
+ {k:"字词",q:"用“睛”组一个词，并说说它和“晴”的区别。",a:"眼睛。",tip:"“睛”是目字旁，和眼睛有关；“晴”是日字旁，和天气有关：晴天。还有“请”（言字旁）、“情”（竖心旁）。"},
+ {k:"字词",q:"多音字：“教书”读（　），“教师”读（　）。",a:"jiāo；jiào",tip:"表示动作读 jiāo（教书、教写字）；表示人读 jiào（教师、教室）。"},
+ {k:"词语",q:"填量词：一（　）帆船",a:"条",tip:"一条帆船、一只海鸥、一片沙滩、一艘军舰。"},
+ {k:"词语",q:"填量词：一（　）队旗",a:"面",tip:"一面队旗、一把铜号、一队“红领巾”。"},
+ {k:"词语",q:"填量词：一（　）秧苗",a:"畦",tip:"一畦秧苗、一块稻田、一方鱼塘、一座花园。"},
+ {k:"词语",q:"写出“温和”的反义词。",a:"暴躁",tip:"出自《我是什么》：水有时候很温和，有时候很暴躁。"},
+ {k:"词语",q:"写出“仔细”的近义词。",a:"认真",tip:"还可以写“细心”。"},
+ {k:"词语",q:"把词语补充完整：五光（　　）、隐隐（　　）",a:"五光十色；隐隐约约",tip:"这两个词分别在《葡萄沟》《日月潭》里出现，期末常考填空。"},
+ {k:"句子",q:"给句子加上标点：你见过黄山奇石吗（　）",a:"？",tip:"表示疑问用问号。注意“吗、呢、吧”多在疑问句里。"},
+ {k:"句子",q:"给句子加上标点：葡萄沟真是个好地方（　）",a:"！",tip:"表示感叹、赞美用叹号。"},
+ {k:"句子",q:"把下面的句子改成“被”字句：狐狸把奶酪吃光了。",a:"奶酪被狐狸吃光了。",tip:"“把”字句改成“被”字句：把“把”前后的两个事物换个位置，动词不变。"},
+ {k:"句子",q:"把下面的句子改成“把”字句：小树被大风吹折了。",a:"大风把小树吹折了。",tip:"“被”字后面的是做动作的事物（大风），改“把”字句时要把它放到前面。"},
+ {k:"句子",q:"照样子写句子。例：弯弯的月亮像小船。",a:"示例：圆圆的太阳像火球。／一片片落叶像蝴蝶。",tip:"“像”字句要抓住两个事物的相像之处。"},
+ {k:"句子",q:"连词成句：树上　小鸟　在　唱歌",a:"小鸟在树上唱歌。",tip:"先说“谁”，再说“在哪里”，最后说“做什么”。"},
+ {k:"句子",q:"修改病句：我大概肯定他今天会来。",a:"我肯定他今天会来。（或：我猜他今天会来。）",tip:"“大概”和“肯定”一个不确定一个确定，不能同时用，删掉一个。"},
+ {k:"句子",q:"把反问句改成陈述句：叶子上的虫还用治？",a:"叶子上的虫不用治。",tip:"反问句改陈述句：去掉“还用……？”，把意思反过来直接说，句末用句号。"},
+ {k:"句子",q:"用“一边……一边……”写一句话。",a:"示例：妈妈一边做饭，一边听音乐。",tip:"前后两件事必须是同时做的。"},
+ {k:"句子",q:"把句子写具体：花开了。",a:"示例：春天到了，公园里的花都开了。",tip:"加上“什么时候、什么地方、什么样的”，句子就具体了。"},
+ {k:"古诗课文",q:"白日依山尽，（　　　　　　）。",a:"黄河入海流",tip:"《登鹳雀楼》王之涣，后两句是“欲穷千里目，更上一层楼”。"},
+ {k:"古诗课文",q:"欲穷千里目，（　　　　　　）。",a:"更上一层楼",tip:"这句常用来鼓励人不断进步，是必背名句。"},
+ {k:"古诗课文",q:"孤舟蓑笠翁，（　　　　　　）。",a:"独钓寒江雪",tip:"柳宗元《江雪》，前两句“千山鸟飞绝，万径人踪灭”。"},
+ {k:"古诗课文",q:"天苍苍，野茫茫，（　　　　　　　　）。",a:"风吹草低见牛羊",tip:"《敕勒歌》，“见”读 xiàn，同“现”，是出现的意思。"},
+ {k:"古诗课文",q:"墙角数枝梅，（　　　　　　）。",a:"凌寒独自开",tip:"王安石《梅花》，后两句“遥知不是雪，为有暗香来”。"},
+ {k:"古诗课文",q:"小蝌蚪先长出（　　），再长出（　　），最后尾巴不见了。",a:"后腿；前腿",tip:"顺序最容易记反：先长后腿，再长前腿。"},
+ {k:"古诗课文",q:"植物妈妈的办法：蒲公英靠（　　），苍耳靠（　　　　），豌豆靠（　　　）。",a:"风；动物的皮毛；太阳晒",tip:"三个一一对应，考试常考连线或填空。"},
+ {k:"古诗课文",q:"《八角楼上》里，“星星之火”除了指油灯的小火苗，还比喻什么？",a:"也比喻刚刚开始、会慢慢壮大起来的力量。",tip:"这类题答两层意思：一层是字面上的灯光，一层是背后的意思。"},
+ {k:"古诗课文",q:"《数星星的孩子》里，北斗七星总是绕着（　　　）转。",a:"北极星",tip:"爷爷告诉张衡：北斗七星总是绕着北极星转，所以能用来辨认方向。"},
+ {k:"古诗课文",q:"《去外婆家》里，外婆家的“宝贝”分成哪三类？",a:"好吃的、好玩的、好看的。",tip:"第2自然段说“有吃的，有玩的，还有看的”，后面三段就是按这个顺序写的。"},
+ {k:"古诗课文",q:"《称赞》里，小刺猬是怎样称赞小獾的？",a:"称赞他能干，板凳做得一个比一个好。",tip:"称赞要具体，说清楚“哪一点好”，别只说“你真棒”。"},
+ {k:"阅读",q:"阅读短文，回答问题。\n秋天，果园里的苹果熟了，红彤彤的，像一个个小灯笼。葡萄一串一串挂在架上，有紫的、绿的、暗红的，五光十色，美丽极了。农民伯伯忙着摘果子，脸上带着笑。\n\n①短文写的是哪个季节的果园？",a:"秋天。",tip:"第一句就点明了“秋天”，这是找答案的好办法。"},
+ {k:"阅读",q:"接着上题：②苹果像什么？",a:"像一个个小灯笼。",tip:"比喻句要找“像”后面的内容。"},
+ {k:"阅读",q:"接着上题：③葡萄有哪些颜色？",a:"紫的、绿的、暗红的。",tip:"答案就在“有……的”后面，照抄下来就行，不要自己编颜色。"},
+ {k:"阅读",q:"阅读短文，回答问题。\n小蚂蚁找到了一粒米，它搬不动，就回家叫来了小伙伴。大家一齐用力，很快把米搬回了家。\n\n①小蚂蚁搬不动米时，先做了什么？",a:"回家叫来了小伙伴。",tip:"按短文顺序找：搬不动→叫小伙伴→一齐搬回家。"},
+ {k:"阅读",q:"接着上题：②这个故事告诉我们什么道理？",a:"团结起来力量大（遇到困难要会合作）。",tip:"这类题答“道理”即可，不用写很长。"},
+ {k:"写话",q:"看图写话：图上是几个小朋友在春天植树——有人在挖坑，有人在扶树苗，有人在浇水。请写 3—5 句话。",a:"参考思路：春天到了，天气暖和了。星期天上午，我和同学到公园里植树。小明挖坑，我扶着树苗，小红提来一桶水给小树浇水。看着种好的小树，我们心里很高兴。",tip:"四要素不能少：时间、地点、谁、做什么；再补一句心情或结果。用上“先、然后、最后”更清楚。"},
+ {k:"写话",q:"写一件你最喜欢做的事，说清楚为什么喜欢。（3—5 句）",a:"参考思路：我最喜欢画画。每天写完作业，我就拿出彩笔，画蓝天、白云和小鸟。画画的时候，我一点也不觉得累，还能把心里想的东西画出来。",tip:"格式：先说什么事，再说怎么做，最后说为什么喜欢。写完整句子，别忘了句号。"}
+],
+"2b":[
+ {k:"字词",q:"看拼音写词语：xún zhǎo",a:"寻找",tip:"“寻”是寸字底，“找”是提手旁。"},
+ {k:"字词",q:"看拼音写词语：gū niang",a:"姑娘",tip:"两个字都是女字旁，“娘”右边是“良”。"},
+ {k:"字词",q:"看拼音写词语：wēn nuǎn",a:"温暖",tip:"“暖”是日字旁，和太阳有关，别写成“目”字旁。"},
+ {k:"字词",q:"填量词：一（　）马",a:"匹",tip:"《一匹出色的马》里的“匹”，也用于“一匹马”。"},
+ {k:"字词",q:"选字填空：口（　）要（　）水　　①渴　②喝",a:"①渴；②喝",tip:"“渴”是三点水，缺水才渴；“喝”是口字旁，用嘴喝。"},
+ {k:"句子",q:"给句子加上标点：你去过西湖吗（　）",a:"？",tip:"疑问句用问号。"},
+ {k:"句子",q:"把下面的句子改成“被”字句：小明把窗户关上了。",a:"窗户被小明关上了。",tip:"“把”前后换个位置，动词不变。"},
+ {k:"句子",q:"照样子写句子。例：满树的桃花像一片片红云。",a:"示例：天上的白云像一群绵羊。",tip:"比喻要找准相像的地方。"},
+ {k:"句子",q:"修改病句：我今天吃了一碗饭和一杯水。",a:"我今天吃了一碗饭，喝了一杯水。",tip:"饭是“吃”，水是“喝”，一个动词不能管两样东西。"},
+ {k:"古诗课文",q:"草长莺飞二月天，（　　　　　　　　）。",a:"拂堤杨柳醉春烟",tip:"《村居》高鼎，后两句“儿童散学归来早，忙趁东风放纸鸢”。"},
+ {k:"古诗课文",q:"不知细叶谁裁出，（　　　　　　　　）。",a:"二月春风似剪刀",tip:"《咏柳》贺知章，把春风比作剪刀。"},
+ {k:"古诗课文",q:"接天莲叶无穷碧，（　　　　　　　　）。",a:"映日荷花别样红",tip:"《晓出净慈寺送林子方》杨万里，写西湖六月的荷花。"},
+ {k:"古诗课文",q:"两个黄鹂鸣翠柳，（　　　　　　　　）。",a:"一行白鹭上青天",tip:"杜甫《绝句》，后两句“窗含西岭千秋雪，门泊东吴万里船”。"},
+ {k:"古诗课文",q:"《青蛙卖泥塘》里，老牛建议（　　），野鸭建议（　　）。",a:"种草；引水",tip:"后面还有小鸟说栽树、蝴蝶说种花、小兔说修路、小猴说盖房。"},
+ {k:"古诗课文",q:"课文介绍了四种天然的指南针，分别是（　）、（　　）、（　　）、（　　）。",a:"太阳、北极星、大树、沟渠里的积雪",tip:"积雪化得快的一面是北方，这一点最容易记反。"},
+ {k:"古诗课文",q:"《雷雨》是按什么顺序写的？",a:"雷雨前、雷雨中、雷雨后。",tip:"每个部分都有明显的景物变化：乌云压下来→雨越下越大→太阳出来、彩虹挂天空。"},
+ {k:"古诗课文",q:"《我不是最弱小的》里，萨沙把雨衣盖在了（　　　）上。",a:"蔷薇花",tip:"一家人把雨衣让给更弱小的人，萨沙最后用它保护了雨中的蔷薇花。"},
+ {k:"古诗课文",q:"《太空生活趣事多》写了哪四件趣事？",a:"睡觉、喝水、走路、洗澡。",tip:"每件事都要能说出“为什么不一样”，比如睡觉要绑在睡袋里，不然会飘起来。"},
+ {k:"阅读",q:"阅读短文，回答问题。\n小毛虫趴在一片叶子上，用新奇的目光打量着周围的一切。它既不会跑，也不会跳，只能慢慢地爬。但它不悲观，尽心竭力地吐丝，把自己裹在茧里。过了些日子，它从茧里钻出来，变成了一只美丽的蝴蝶。\n\n①小毛虫变成蝴蝶前做了什么？",a:"尽心竭力地吐丝，把自己裹在茧里。",tip:"答案就在“但它不悲观”后面。"},
+ {k:"阅读",q:"接着上题：②小毛虫为什么能变成蝴蝶？",a:"因为它不悲观，尽心竭力地吐丝做茧，耐心等待，最后变成了蝴蝶。",tip:"答“为什么”的题，回到文中找“但它不悲观……”那一句，用完整的话连起来回答。"},
+ {k:"写话",q:"写话：写一种你熟悉的小动物，写清它长什么样、喜欢做什么。（4—6 句）",a:"参考思路：我家有一只小花猫。它身上有黑白相间的花纹，眼睛圆圆的，像两颗玻璃球。它最喜欢追着毛线球跑，跑起来尾巴一翘一翘的。我写作业时，它就趴在我脚边睡觉。我很喜欢它。",tip:"顺序：外形（从头到尾）→ 动作或习惯 → 自己的感受。多用“像”和叠词。"}
+]};
+
+const QUIZ_TIPS={
+"2a":[
+ ["生字词","本册 230 个会写字（新版教材，园地里的字另算）要会写会组词。重点辨析：已/以、像/象、渴/喝、睛/晴、座/坐、孔/空。多音字：教 jiāo／jiào、发 fā／fà、得 de／dé、场 chǎng／cháng、难 nán／nàn。"],
+ ["词语","量词搭配（一孔石桥、一面队旗、一畦秧苗、一条帆船）；四字词语（无边无际、名胜古迹、神气活现、五光十色、隐隐约约、半信半疑）；近反义词（温和—暴躁、仔细—认真）。"],
+ ["句子","四种必考句式：把字句↔被字句、反问句改陈述句、照样子写句子（像／一边……一边／因为……所以）、把句子写具体。另外必考加标点和修改病句。"],
+ ["古诗课文","背诵默写：《登鹳雀楼》《望庐山瀑布》《江雪》《敕勒歌》。课文要点：小蝌蚪的变化顺序、植物的三种传播办法、去外婆家的三类宝贝、北斗七星绕着北极星转、八角楼上的灯为什么一直亮着、刘胡兰为什么“生的伟大”、称赞有什么用。"],
+ ["阅读","两步走：①先数有几句话、圈出不认识的字；②题目问什么就回短文里找原句，答案基本能“照抄”。常见问法：谁、做什么、什么样子、为什么。"],
+ ["写话","看图写话拿分靠“四要素”：时间、地点、谁、做什么，再加一句心情。3—5 句即可，句子要短、要有句号，用上一两个好词。"]
+],
+"2b":[
+ ["生字词","会写字按课过一遍，重点关注：姑娘（女字旁）、温暖（日字旁）、渴/喝、匹、愿、商。多音字：教、尽、觉、似、扇。"],
+ ["词语","量词与搭配（一匹马、一片树叶）；AABB 式（苍苍茫茫、葱葱绿绿）；近反义词（稠—稀、快乐—难过）。"],
+ ["句子","把字句↔被字句、照样子写句子、修改病句（动宾搭配错，如“吃了一碗饭和一杯水”）是必考三件套。"],
+ ["古诗课文","背诵默写：《村居》《咏柳》《晓出净慈寺送林子方》《绝句》。课文要点：青蛙卖泥塘的各家建议、四种天然指南针、雷雨的顺序、太空生活的四件趣事、大禹治水为什么能成功。"],
+ ["阅读","同一套方法：回原文找答案，按“谁＋做什么＋结果”作答，答案要完整，不要只写一个词。"],
+ ["写话","写小动物、写一件事都按“外形／起因 → 经过 → 感受”的顺序写，多用比喻和叠词。"]
+]};
+
+/* ============ 语文精练：每日任务 / 错题本 / 题库 ============ */
+function qCardHtml(sem,i,n){
+  const q=QUIZ[sem][i], qid=sem+"-"+i, v=state.quiz[qid], open=state.openQ===qid;
+  const cls=v===1?"qok":(v===0?"qno":"");
+  const at=state.quizAt&&state.quizAt[qid];
+  const due=v===0&&at&&(Date.now()-at>3*86400000);
+  return `<div class="qcard ${cls}" data-qid="${qid}">
+    <div class="qhead"><span class="qk">${esc(q.k)}</span><span class="qnum">第 ${n} 题</span>${due?'<span class="due">该复习了</span>':""}</div>
+    <div class="qtext">${esc(q.q).replace(/\n/g,"<br>")}</div>
+    <button class="btn reveal">${open?"收起答案":"看答案"}</button>
+    <div class="ansbox ${open?"":"hidden"}">
+      <div class="ansc"><span class="anslab">答案</span>${esc(q.a)}</div>
+      ${q.tip?`<div class="qtipl">${esc(q.tip)}</div>`:""}
+      <div class="judge"><button class="btn small ${v===1?"on":""}" data-j="1">✓ 我做对了</button><button class="btn small ghost ${v===0?"on":""}" data-j="0">✗ 我做错了</button></div>
+    </div>
+  </div>`;
+}
+
+function bindQuiz(){
+  app.querySelectorAll(".qcard").forEach(card=>{
+    const qid=card.dataset.qid, box=card.querySelector(".ansbox"), rv=card.querySelector(".reveal");
+    rv.addEventListener("click",()=>{
+      box.classList.toggle("hidden");
+      const opening=!box.classList.contains("hidden");
+      state.openQ=opening?qid:(state.openQ===qid?null:state.openQ);
+      rv.textContent=opening?"收起答案":"看答案"; save();
+    });
+    card.querySelectorAll("[data-j]").forEach(b=>{
+      b.addEventListener("click",()=>{
+        const val=b.dataset.j==="1"?1:0;
+        if(val===1 && state.quiz[qid]!==1) addStars(1,"答对一题");
+        state.quiz[qid]=val;
+        state.quizAt=state.quizAt||{};
+        if(val===0) state.quizAt[qid]=Date.now(); else delete state.quizAt[qid];
+        state.openQ=qid; save(); render();
+      });
+    });
+  });
+}
+
+/* ---- 今日任务 ---- */
+function dayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function daySeed(){const k=dayKey();let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function shuffled(arr,seed){const a=arr.slice();let s=seed||1;for(let i=a.length-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)&0x7fffffff;const j=s%(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function poolOf(sem,k){const out=[];QUIZ[sem].forEach((q,i)=>{if(q.k===k)out.push(i);});return out;}
+function todayPicks(sem){
+  const seed=daySeed();
+  const take=(k,n)=>shuffled(poolOf(sem,k),seed+{字词:1,句子:2,古诗课文:3}[k]||9).slice(0,n);
+  return take("字词",2).concat(take("古诗课文",1),take("句子",1));
+}
+function streakDays(){
+  let n=0; const d=new Date();
+  for(let i=0;i<400;i++){
+    const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if(state.daily&&state.daily[k]) {n++;} else if(i>0) break;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+function renderQuiz(){
+  const sem=state.sem, list=QUIZ[sem], tips=QUIZ_TIPS[sem];
+  const wrongIdx=[]; let done=0, right=0;
+  list.forEach((q,i)=>{const v=state.quiz[sem+"-"+i]; if(v!==undefined){done++; if(v===1)right++;} if(v===0) wrongIdx.push(i);});
+  if(!state.qtype) state.qtype="全部";
+
+  let html=`<div class="intro">先做 <b>今日 10 分钟</b>，再按题型补练；做错的题三天后会提醒重做。</div>`;
+
+  /* 今日任务 */
+  const picks=todayPicks(sem);
+  const okAll=picks.every(i=>state.quiz[sem+"-"+i]===1);
+  state.daily=state.daily||{};
+  if(okAll) state.daily[dayKey()]=true;
+  const st=streakDays();
+  if(state.qtype==="全部") html+=`<div class="today">
+    <div class="today-h"><span class="today-t">今日 10 分钟</span>
+      <span class="streak">${st>0?"已连续打卡 "+st+" 天":"还没打卡"}</span></div>
+    <p class="today-p">2 个词、1 句古诗、1 个句子。四道题都做对了就算今天打卡完成。</p>
+    <div class="today-prog"><span style="width:${Math.round(picks.filter(i=>state.quiz[sem+"-"+i]===1).length/picks.length*100)}%"></span></div>
+  </div>`;
+  const pickSet=new Set(picks);
+  if(state.qtype==="全部"){ picks.forEach((i,n)=>{ html+=qCardHtml(sem,i,n+1); }); }
+
+  /* 必考清单 */
+  html+=`<details class="tipbox"><summary>必考知识点 · 拿分要点（点开看）</summary><ul>`;
+  tips.forEach(t=>{ html+=`<li><b>${esc(t[0])}</b>　${esc(t[1])}</li>`; });
+  html+=`</ul></details>`;
+
+  /* 错题 + 筛选 */
+  html+=`<div class="wrongbar">
+      <span>错题本：<b>${wrongIdx.length}</b> 道${wrongIdx.length?"　（做对一次就会自动移出）":""}</span>
+      ${wrongIdx.length?`<button class="btn small ghost" id="clrWrong">清空错题</button>`:""}
+    </div>`;
+  html+=`<div class="meter" style="margin:2px 0 10px">已做 <b>${done}</b> / ${list.length} 题　·　做对 <b>${right}</b> 题${done?`　·　正确率 ${Math.round(right/done*100)}%`:""}</div>`;
+
+  /* ---- 短板诊断：按题型归类 ---- */
+  const stat={};
+  list.forEach((q,i)=>{
+    const v=state.quiz[sem+"-"+i];
+    if(v===undefined||!q.k) return;
+    stat[q.k]=stat[q.k]||{n:0,r:0,w:0};
+    stat[q.k].n++; if(v===1) stat[q.k].r++; else stat[q.k].w++;
+  });
+  const rowsD=Object.keys(stat).map(k=>({k,...stat[k],rate:stat[k].n?stat[k].r/stat[k].n:0})).sort((a,b)=>a.rate-b.rate);
+  const DIAG={
+    "字词":"生字词是主要失分点。做法：每天默 5 个词，错的字在田字格里写两遍，先盯偏旁部首。",
+    "词语":"词语搭配和近反义词不稳。做法：把量词、近反义词分两类抄成小卡片，一天记 3 组。",
+    "句子":"句子转换容易丢分（把字句、被字句、反问句）。做法：先圈出“谁”和“做什么”，再动手换位置。",
+    "古诗课文":"背诵默写有漏字、错字。做法：每天背一首，默完逐字对一遍，专挑“疑、霜、蓑”这类易错字。",
+    "阅读":"阅读理解失分多。做法：先看题目问什么，再回文章里找原句，答案尽量用文中的词。",
+    "写话":"写话扣分多在句子不完整、字数不够。做法：套“时间＋谁＋在哪里＋做什么＋心情”五步。"
+  };
+  if(rowsD.length){
+    const weak=rowsD.filter(r=>r.n>=2).slice(0,3);
+    html+=`<div class="diag"><div class="diag-h">短板诊断 <span>按题型统计已做过的题</span></div>`;
+    weak.forEach(r=>{
+      const pct=Math.round(r.rate*100);
+      const col=pct<60?"#c0533f":(pct<80?"#c98a5a":"#5f8a56");
+      html+=`<div class="diag-row"><div class="diag-top"><span class="diag-k">${esc(r.k)}</span>
+        <span class="diag-n">${r.r}/${r.n} 对　<b style="color:${col}">${pct}%</b></span></div>
+        <div class="diag-bar"><span style="width:${pct}%;background:${col}"></span></div></div>`;
+    });
+    const worst=weak[0];
+    if(worst && worst.rate<0.8){
+      html+=`<div class="diag-tip">最弱的是<b>${esc(worst.k)}</b>（${Math.round(worst.rate*100)}%）。${esc(DIAG[worst.k]||"把错题重做一遍，再挑同类题练 3 道。")}
+        <button class="btn small ghost" data-qt="${esc(worst.k)}" id="goWeak">只看这类错题</button></div>`;
+    }else if(weak.length){
+      html+=`<div class="diag-tip">各题型都在 80% 以上，可以往下加量练了。</div>`;
+    }
+    html+=`</div>`;
+  }
+
+  const types=["全部","错题","字词","词语","句子","古诗课文","阅读","写话"];
+  html+=`<div class="chips">`;
+  types.forEach(t=>{
+    const label=t==="错题"?`错题 ${wrongIdx.length}`:t;
+    html+=`<button class="chip ${state.qtype===t?"on":""}" data-qt="${esc(t)}">${esc(label)}</button>`;
+  });
+  html+=`</div>`;
+
+  let n=0;
+  if(state.qtype==="全部") html+=`<div class="sec-t">全部题目（今日四题已在上方）</div>`;
+  list.forEach((q,i)=>{
+    const v=state.quiz[sem+"-"+i];
+    if(state.qtype==="全部"&&pickSet.has(i)) return;
+    if(state.qtype==="错题"){ if(v!==0) return; }
+    else if(state.qtype!=="全部" && q.k!==state.qtype) return;
+    else if(q.k===undefined) return;
+    n++;
+    html+=qCardHtml(sem,i,n);
+  });
+  if(!n) html+=`<div class="empty">${state.qtype==="错题"?"错题本是空的，继续保持。":"这一类暂时没有题目，换个类型看看。"}</div>`;
+
+  app.innerHTML=html;
+  bindQuiz();
+  const gw=document.getElementById("goWeak");
+  if(gw) gw.addEventListener("click",()=>{ state.qtype=gw.dataset.qt; save(); renderQuiz(); });
+  app.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{state.qtype=c.dataset.qt;save();renderQuiz();window.scrollTo({top:0,behavior:"smooth"});}));
+  const cw=document.getElementById("clrWrong");
+  if(cw) cw.addEventListener("click",()=>{
+    Object.keys(state.quiz).forEach(k=>{ if(k.startsWith(sem+"-")&&state.quiz[k]===0) delete state.quiz[k]; });
+    save(); renderQuiz();
+  });
+}
+
+
+/* ============ 今天：晨读卡 + 睡前故事 ============ */
+const POEMS=[
+ {l:"白日依山尽，黄河入海流。",s:"《登鹳雀楼》"},
+ {l:"欲穷千里目，更上一层楼。",s:"《登鹳雀楼》"},
+ {l:"飞流直下三千尺，疑是银河落九天。",s:"《望庐山瀑布》"},
+ {l:"千山鸟飞绝，万径人踪灭。",s:"《江雪》"},
+ {l:"敕勒川，阴山下，天似穹庐，笼盖四野。",s:"《敕勒歌》"},
+ {l:"碧玉妆成一树高，万条垂下绿丝绦。",s:"《咏柳》"},
+ {l:"儿童散学归来早，忙趁东风放纸鸢。",s:"《村居》"},
+ {l:"接天莲叶无穷碧，映日荷花别样红。",s:"《晓出净慈寺送林子方》"}
+];
+const STORIES=[
+ {t:"小蚂蚁搬米粒",b:"一只小蚂蚁在路边捡到一粒大米。它用力推，米粒一动不动；用头顶，米粒滚了两下又停住。小蚂蚁没有生气，它跑回家叫来了兄弟姐妹。大家一起抬，一二、一二，米粒慢慢动起来了。回到洞口，大家把米粒分成小块，谁都有份。小蚂蚁想：我的力气不大，可我们合起来，力气就变大了。",
+  q:"米粒最后是怎么搬回去的？",a:"小蚂蚁叫来兄弟姐妹一起抬，才把米粒搬回家。"},
+ {t:"会飞的种子",b:"蒲公英的种子长着白白的小伞。风一吹，它们就飞起来，飞过草地，飞过小河，飞到很远的地方。苍耳的办法不一样，它身上有好多小钩子，挂在小兔子的毛上，跟着小兔子去旅行。豌豆的办法最响，太阳一晒，豆荚“啪”地裂开，豆子蹦出去老远。植物妈妈真聪明，孩子出门的办法各不相同。",
+  q:"苍耳是靠什么传播种子的？",a:"靠身上的小钩子挂住动物的皮毛，让动物带它走。"},
+ {t:"小熊的雨伞",b:"下雨了，小熊撑着一把大伞回家。路上它看见小兔躲在树下，就喊：“快到我伞下来。”走了一段，又看见小鸡淋得直抖，小熊把伞往小鸡那边歪了歪。到家时，小熊半边身子全湿了，可小兔和小鸡都是干的。妈妈问它冷不冷，小熊笑着说：“不冷，我的心里暖暖的。”",
+  q:"小熊为什么说自己心里暖暖的？",a:"因为它把伞让给了小兔和小鸡，帮了别人心里高兴。"},
+ {t:"谁把月亮吃了",b:"晚上，小老鼠抬头看，月亮圆圆的像饼干。过了一会儿，月亮缺了一块；又过了一会儿，只剩一条细边。小老鼠急得直跺脚：是谁把月亮吃了？第二天晚上，月亮又慢慢胖起来。妈妈说：“月亮没被吃掉，它绕着地球转，我们看见的样子就变了。”小老鼠说：“原来月亮会变魔术。”",
+  q:"月亮为什么会变形状？",a:"月亮绕着地球转，我们看到的亮面大小不一样，所以形状会变。"},
+ {t:"一盆小葱",b:"奶奶在窗台上种了一盆小葱。第一天，土面上什么也没有。第三天，冒出几个小白尖。第七天，绿绿的小苗站起来了。明明每天给它浇水，还把它搬到有太阳的地方。一个月后，奶奶剪下葱叶做汤，明明闻了闻：“真香！这是我种的。”奶奶说：“你天天照顾它，它才长得这么好。”",
+  q:"小葱长得好的原因是什么？",a:"明明每天浇水、让它晒太阳，一直在照顾它。"},
+ {t:"三只小兔过河",b:"三只小兔要过河去吃草，可河上没有桥。第一只兔子说：“我们游过去吧。”水太急，不行。第二只兔子看见一根木头，说：“我们坐在木头上漂过去。”可木头太重，搬不动。第三只兔子抬头一看，河边有一大片芦苇。它们把芦苇捆成一排，推下水，坐上去，慢慢划到了对岸。",
+  q:"三只小兔最后用什么过河？",a:"把芦苇捆成一排，做成小船划过去。"},
+ {t:"小雨点的旅行",b:"小雨点住在云里。一天，它从云上落下来，落在屋顶上，顺着瓦片滑到地上，流进小沟，汇进小河。太阳出来了，它觉得身子轻飘飘的，慢慢升到天上，又变回一朵云。它在那儿碰见了好多老朋友。小雨点说：“我从天上到地上，又从地上回到天上，转了一大圈。”",
+  q:"小雨点是怎样回到天上的？",a:"太阳晒着，水变成水汽升上天，又聚成云。"},
+ {t:"不说话的闹钟",b:"爸爸给乐乐买了一个小闹钟，它不会说话，只会“滴答滴答”。乐乐写作业时看它一眼，读书时看它一眼。有一天它忽然不响了，乐乐以为坏了，急得直哭。爸爸打开后盖，换了一节电池，它又“滴答滴答”走起来。爸爸说：“它一直在走，从来没停过，只是没电了。”",
+  q:"闹钟不响是因为坏了么？",a:"不是，是电池没电了，换一节电池就好了。"}
+];
+
+function dayRead(){
+  const k=dayKey();
+  state.read=state.read||{};
+  state.read[k]=state.read[k]||{};
+  return state.read[k];
+}
+function todayWords(){
+  const rows=WORDS[state.sem]||[];
+  const all=[]; rows.forEach(([n,ws])=>ws.forEach(w=>{ if(all.indexOf(w)<0) all.push(w); }));
+  return shuffled(all,daySeed()).slice(0,3);
+}
+function todayPoem(){ return POEMS[daySeed()%POEMS.length]; }
+function todayStory(){ return STORIES[(daySeed()>>>3)%STORIES.length]; }
+
+function renderToday(){
+  const d=new Date();
+  const wk="一二三四五六日"[d.getDay()===0?6:d.getDay()-1];
+  const r=dayRead();
+  const words=todayWords(); const poem=todayPoem(); const story=todayStory();
+  const items=[];
+  words.forEach((w,i)=>items.push({id:"w"+i,txt:w,sub:"今天的词"}));
+  items.push({id:"p",txt:poem.l,sub:poem.s});
+
+  const doneN=items.filter(x=>r[x.id]).length;
+  const allDone=doneN===items.length;
+  if(allDone&&!r._star){ r._star=1; save(); addStars(3,"晨读完成"); }
+
+  const st=state.stars||0, nx=nextTitle(st);
+  const pct=nx?Math.min(100,Math.round(st/nx[0]*100)):100;
+
+  let html=`<div class="hero"><div class="day">${d.getMonth()+1} 月 ${d.getDate()} 日</div>
+    <div class="sub">星期${wk} · 今天读 3 个词，再听一个故事</div></div>`;
+
+  html+=`<div class="starcard"><div class="ring" style="--p:${pct}%"><b>${st}</b></div>
+    <div><div class="sc-t">${titleOf(st)}</div>
+    <div class="sc-s">${nx?"再攒 "+(nx[0]-st)+" 颗星升「"+nx[1]+"」":"已经是最高称号了"}</div></div></div>`;
+
+  html+=`<div class="quick">
+    <button class="qitem" data-go="chars"><svg class="ic"><use href="#i-cards"/></svg><span>生字过关</span></button>
+    <button class="qitem" data-go="quiz"><svg class="ic"><use href="#i-exam"/></svg><span>今日精练</span></button>
+    <button class="qitem" data-go="english"><svg class="ic"><use href="#i-speaker"/></svg><span>英语跟读</span></button>
+    <button class="qitem" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span>写话</span></button>
+  </div>`;
+
+  html+=`<section class="unit"><div class="unit-h inline"><h3>晨读卡</h3><span>${doneN}/${items.length}　3 分钟</span></div>
+    <div class="card-block"><div class="daily">`;
+  items.forEach(it=>{
+    const ok=!!r[it.id];
+    html+=`<div class="drow ${ok?"ok":""}" data-id="${it.id}">
+      <button class="dplay" data-say="${esc(it.txt)}"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg></button>
+      <div class="dtxt"><b>${esc(it.txt)}</b><span>${esc(it.sub)}</span></div>
+      <button class="dtick">${ok?"✓":"○"}</button>
+    </div>`;
+  });
+  html+=`</div><div class="done-tip">${allDone?"今天读完了，明天再来。":"读一个点一个，全读完得 3 颗星。"}</div></div></section>`;
+
+  html+=`<section class="unit"><div class="unit-h inline"><h3>睡前故事</h3><span>约 100 字</span></div>
+    <div class="card-block"><div class="story"><h4>${esc(story.t)}</h4><p>${esc(story.b)}</p>
+      <div class="sq"><b>想一想：</b>${esc(story.q)}<button class="reveal" id="showA">看答案</button></div>
+      <div class="sa hidden" id="storyA">${esc(story.a)}</div>
+      <button class="btn small ghost" id="storyRead" style="margin-top:12px"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg> 听故事</button>
+    </div></div></section>`;
+
+  app.innerHTML=html;
+
+  app.querySelectorAll(".qitem").forEach(b=>b.addEventListener("click",()=>{ if(window.__go) window.__go(b.dataset.go); }));
+  app.querySelectorAll(".dplay").forEach(b=>b.addEventListener("click",()=>say(b.dataset.say,"zh-CN",b)));
+  app.querySelectorAll(".dtick").forEach(b=>b.addEventListener("click",()=>{
+    const row=b.closest(".drow"), id=row.dataset.id, rr=dayRead();
+    if(rr[id]) delete rr[id]; else rr[id]=1;
+    save(); renderToday();
+  }));
+  const sa=document.getElementById("showA");
+  if(sa) sa.addEventListener("click",()=>document.getElementById("storyA").classList.toggle("hidden"));
+  const sr=document.getElementById("storyRead");
+  if(sr) sr.addEventListener("click",()=>say(story.b,"zh-CN",sr));
+}
+
+/* ============ 写话工坊 ============ */
+const WRITING={
+forms:[
+ {t:"看图写话",sub:"考试最常考",steps:[
+   "第一句写时间＋天气：春天到了，天气暖和了。",
+   "第二句写谁在哪里做什么：星期天上午，我和同学到公园里植树。",
+   "第三句写怎么做：小明挖坑，我扶着树苗，小红提水来浇。",
+   "最后一句写心情或结果：看着种好的小树，我们心里很高兴。"
+ ],demo:"春天到了，天气暖和了。星期天上午，我和同学到公园里植树。小明用铁锹挖坑，我小心地扶着树苗，小红提来一桶水给小树浇上。看着种好的小树，我们心里美滋滋的。"},
+ {t:"写一件事",sub:"日记、生活小事",steps:[
+   "起因：什么时候，发生了什么事。",
+   "经过：先……接着……最后……（这是最重要的部分，写 2—3 句）",
+   "结果：事情怎么样了。",
+   "感受：我心里……"
+ ],demo:"昨天下午，我在家里学骑自行车。一开始，车子总往一边倒，我摔了两次。后来爸爸扶着后座，让我眼睛看前面，脚一直蹬。最后，我终于自己骑出去好远。我高兴得大叫起来。"},
+ {t:"写人 / 写动物",sub:"外形＋一件事",steps:[
+   "总起：我最喜欢____。",
+   "外形：从上到下写（头发／耳朵 → 眼睛 → 身体 → 尾巴），用上比喻。",
+   "特点：用一件小事说明他是什么样的人（或它爱做什么）。",
+   "结尾：我喜欢他／它。"
+ ],demo:"我家有一只小花猫。它身上有黑白相间的花纹，眼睛圆圆的，像两颗玻璃球，尾巴长长的，走路一翘一翘。它最喜欢追毛线球，一追就是半天。我写作业时，它就趴在我脚边睡觉。"},
+ {t:"写季节 / 景物",sub:"总分总",steps:[
+   "总起：____天到了，____真美啊！",
+   "分写：植物变了什么样 → 动物在做什么 → 人们在做什么。",
+   "用上颜色词和叠词：红彤彤、绿油油、金灿灿。",
+   "结尾：我爱____天。"
+ ],demo:"秋天到了，果园里真美啊！苹果红彤彤的，像一个个小灯笼；葡萄一串一串挂在架上，紫的、绿的，五光十色。小松鼠忙着搬松果，农民伯伯笑着摘果子。我爱秋天。"}
+],
+upgrade:[
+ ["花开了。","春天到了，公园里的桃花开得像一片粉红色的云。"],
+ ["小鸟在叫。","一只小鸟站在树枝上，叽叽喳喳地唱着歌。"],
+ ["我很高兴。","我高兴得跳起来，心里像装了一只小兔子。"],
+ ["他跑得很快。","他像一阵风似的跑过去，头发都飞起来了。"]
+],
+words:[
+ {t:"叠词",c:["红彤彤","绿油油","金灿灿","白花花","亮晶晶","黑乎乎","静悄悄","慢慢地","轻轻地","高高兴兴","认认真真","干干净净"]},
+ {t:"四字词",c:["无边无际","五光十色","名胜古迹","神气活现","半信半疑","东张西望","兴致勃勃","目不转睛","又大又圆","自言自语","五颜六色","兴致勃勃"]},
+ {t:"比喻句",c:["月亮像小船","落叶像蝴蝶","白云像棉花糖","星星像眼睛","小溪像一条绿带子","雪花像鹅毛"]},
+ {t:"动作词",c:["探出头","摇着尾巴","飘下来","蹦蹦跳跳","跑来跑去","笑得眯起眼","弯下腰","抬起头"]},
+ {t:"心情词",c:["高兴","兴奋","着急","难过","得意","紧张","美滋滋","心里暖暖的"]}
+],
+prompts:[
+ {id:"w1",t:"看图写话：小朋友在给花浇水",hint:"写清时间、地点、谁、做什么，再写一句心情。"},
+ {id:"w2",t:"写一件今天让你开心的事",hint:"按“起因—经过—结果”写，经过里用上“先……接着……最后……”。"},
+ {id:"w3",t:"写一种你喜欢的动物",hint:"先写外形（从上到下），再写它爱做什么，最后写你为什么喜欢它。"}
+]};
+
+function renderWriting(){
+  let html=`<div class="intro">二年级写话不靠“灵感”，靠<b>公式＋好词</b>。下面四个公式覆盖了期末几乎所有写话题，照着套不会跑题；写的时候从词库里挑两个词用上，分数立刻不一样。</div>`;
+
+  html+=`<section class="unit"><div class="unit-h"><h3>四个写话公式</h3><span>照着套</span></div><div class="grid">`;
+  WRITING.forms.forEach(f=>{
+    html+=`<div class="item"><h5>${esc(f.t)}<em>${esc(f.sub)}</em></h5>
+      <ul>${f.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+      <div class="demo"><b>范文</b>${esc(f.demo)}</div></div>`;
+  });
+  html+=`</div></section>`;
+
+  html+=`<section class="unit"><div class="unit-h"><h3>句子升级</h3><span>把句子写生动</span></div><div class="grid">`;
+  WRITING.upgrade.forEach(u=>{
+    html+=`<div class="item"><h5 style="font-weight:400;font-size:13.5px"><span class="bad">${esc(u[0])}</span><span class="arrow">→</span><span class="good">${esc(u[1])}</span></h5></div>`;
+  });
+  html+=`</div></section>`;
+
+  html+=`<section class="unit"><div class="unit-h"><h3>好词句库</h3><span>写的时候挑两个用</span></div>`;
+  WRITING.words.forEach((w,idx)=>{
+    html+=`<div style="margin-bottom:14px"><div class="wgroup">${esc(w.t)}</div><div class="chars" style="gap:6px">${w.c.map(x=>`<span class="word">${esc(x)}</span>`).join("")}</div></div>`;
+  });
+  html+=`</section>`;
+
+  html+=`<section class="unit"><div class="unit-h"><h3>动笔练一练</h3><span>写完自动保存在本机</span></div>`;
+  state.writings=state.writings||{};
+  WRITING.prompts.forEach(p=>{
+    html+=`<div class="wcard"><h5>${esc(p.t)}</h5><div class="whint">${esc(p.hint)}</div>
+      <textarea class="wtext" data-wid="${esc(p.id)}" placeholder="开头空两格，一句话写完整，别忘了句号……">${esc(state.writings[p.id]||"")}</textarea>
+      <div class="wfoot"><span class="wcount" data-wc="${esc(p.id)}"></span><span class="wsaved" data-ws="${esc(p.id)}"></span></div></div>`;
+  });
+  html+=`</section>`;
+
+  html+=`<div class="intro" style="margin-top:18px"><b>格式四件事</b>：①开头空两格；②每句都有标点；③不会写的字换一个会写的，不要写拼音；④写完读一遍，看有没有漏字。</div>`;
+
+  app.innerHTML=html;
+  app.querySelectorAll(".wtext").forEach(ta=>{
+    const id=ta.dataset.wid;
+    const cnt=()=>{ const c=app.querySelector(`[data-wc="${id}"]`); if(c) c.textContent="约 "+ta.value.replace(/\s/g,"").length+" 字"; };
+    cnt();
+    ta.addEventListener("input",()=>{
+      state.writings[id]=ta.value; save(); cnt();
+      const s=app.querySelector(`[data-ws="${id}"]`); if(s){ s.textContent="已保存"; setTimeout(()=>{s.textContent="";},1200); }
+    });
+  });
+}
+
+/* ============ 状态 ============ */
+const KEY_STATE = "g2z_state_v1";
+let state = {stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",dictate:false,rev:{},writings:{}};
+try{ const s = JSON.parse(localStorage.getItem(KEY_STATE)||"{}"); if(s&&typeof s==="object") state = Object.assign(state,s);}catch(e){}
+state.done = state.done || {};
+function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){} }
+
+const app = document.getElementById("app");
+document.getElementById("fsBtn").addEventListener("click",()=>{
+  state.fs = state.fs==="l" ? "m" : "l";
+  save(); applyDisplay(); toast(state.fs==="l"?"字号调大了":"字号恢复");
+});
+document.getElementById("nightBtn").addEventListener("click",()=>{
+  state.night=!state.night; save(); applyDisplay();
+  toast(state.night?"夜间模式，睡前看眼睛不累":"已切回白天模式");
+});
+document.getElementById("starBadge").addEventListener("click",()=>{
+  const st=state.stars||0, nx=nextTitle(st);
+  toast("⭐ "+st+" 颗 · "+titleOf(st)+(nx?"（再攒 "+(nx[0]-st)+" 颗升级）":""));
+});
+const qInput = document.getElementById("q");
+qInput.value = state.q || "";
+
+/* ============ 渲染 ============ */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function setAccent(){
+  const map={today:"--yw",chinese:"--yw",quiz:"--yw",writing:"--yw",math:"--sx",english:"--yy",chars:"--sz"};
+  document.documentElement.style.setProperty("--accent", "var("+(map[state.tab]||"--yw")+")");
+}
+
+function match(txt){ return !state.q || txt.toLowerCase().includes(state.q.toLowerCase()); }
+
+function renderChinese(){
+  const sem = D.chinese[state.sem];
+  let html = `<div class="intro">按 <b>统编版 2025 秋新教材</b> 单元排列。点卡片展开要点与易错点，右侧圆圈标记“已掌握”。</div>`;
+  let total=0, done=0, found=0;
+  sem.units.forEach(u=>{
+    let cards="";
+    u.lessons.forEach(l=>{
+      total++; if(state.done[l.id]) done++;
+      const hay = l.t+" "+l.core+" "+l.pts.join(" ")+" "+l.err.join(" ")+" "+(l.w||"");
+      if(!match(hay)) return;
+      found++;
+      const chars=(l.w||"").replace(/\s+/g,"").split("").filter(Boolean);
+      cards += `<div class="card ${state.done[l.id]?"done":""}" data-card>
+        <button class="tick ${state.done[l.id]?"on":""}" data-tick="${l.id}" title="标记已掌握">✓</button>
+        <div class="card-h"><span class="no">${esc(l.no)}</span><h4>${esc(l.t)}</h4></div>
+        <p class="core">${esc(l.core)}</p>
+        <div class="card-body">
+          <ul class="pts">${l.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+          ${l.err&&l.err.length?`<div class="err"><b>易错 ·</b> ${l.err.map(esc).join("；")}</div>`:""}
+          ${chars.length?`<div class="write"><span class="lab">会写</span>${chars.map(c=>`<i>${esc(c)}</i>`).join("")}</div>`:""}
+        </div>
+      </div>`;
+    });
+    if(cards) html += `<section class="unit"><div class="unit-h"><h3>${esc(u.t)}</h3><span>${esc(u.sub)}</span></div><div class="grid">${cards}</div></section>`;
+  });
+  if(!found) html += `<div class="empty">没有找到相关内容，换个关键词试试。</div>`;
+  html += `<div class="meter" style="margin-top:18px">语文已掌握 <b>${done}</b> / ${total} 课</div>`;
+  app.innerHTML = html;
+  app.querySelectorAll("[data-card]").forEach(c=>{
+    c.addEventListener("click",e=>{
+      if(e.target.closest(".tick")) return;
+      c.classList.toggle("open");
+    });
+  });
+}
+
+function renderSubject(kind){
+  const sem = D[kind][state.sem];
+  const tips = {
+    math:"数学按 <b>沪教版新教材</b> 单元整理，每个小标题就是课本的一节，下面是要真正弄懂的那几句话。",
+    english:"按 <b>沪教版（五四制）2024 新教材</b> Unit 1—10 整理。点单词或句子听标准美式发音，跟读两遍再往下看。"
+  };
+  let tip = tips[kind];
+  if(kind==="english" && state.sem==="2b") tip += " 二下是下一学期内容，单元名按新教材编排，个别词块以开学拿到的课本为准。";
+  let html = `<div class="intro">${tip}</div>`;
+  let found=0;
+  sem.units.forEach(u=>{
+    let items=""; let cnt=0;
+    u.items.forEach(it=>{
+      const hay = it.h+" "+(it.d||"")+" "+(it.words||[]).map(w=>w.join(" ")).join(" ")+" "+(it.sents||[]).map(s=>s.join(" ")).join(" ");
+      if(!match(hay)) return;
+      found++; cnt++;
+      let body="";
+      if(it.d) body += `<div style="font-size:13.3px">${esc(it.d)}</div>`;
+      if(it.words) body += `<div class="words">${it.words.map(w=>`<span class="word speakable" data-say="${esc(w[0])}" data-lang="${/[a-zA-Z]/.test(w[0])?"en-US":"zh-CN"}" title="点一下朗读"><b>${esc(w[0])}</b> ${esc(w[1])}<i class="spk"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg></i></span>`).join("")}</div>`;
+      if(it.sents) body += `<div class="sents">${it.sents.map(s=>`<div class="speakable" data-say="${esc(s[0])}" data-lang="${/[a-zA-Z]/.test(s[0])?"en-US":"zh-CN"}" title="点一下朗读">${esc(s[0])}<span>${esc(s[1])}</span><i class="spk"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg></i></div>`).join("")}</div>`;
+      items += `<div class="item"><h5>${esc(it.h)}</h5>${body}</div>`;
+    });
+    let extra="";
+    if(u.err && !state.q) extra = `<div class="err" style="margin-top:8px"><b>易错 ·</b> ${u.err.map(esc).join("；")}</div>`;
+    if(items) html += `<section class="unit"><div class="unit-h"><h3>${esc(u.t)}</h3><span>${esc(u.sub)}</span></div><div class="grid ${cnt===1?"single":""}">${items}</div>${extra}</section>`;
+  });
+  if(!found) html += `<div class="empty">没有找到相关内容，换个关键词试试。</div>`;
+  app.innerHTML = html;
+  app.querySelectorAll(".speakable").forEach(el=>{
+    el.addEventListener("click",()=>say(el.dataset.say, el.dataset.lang, el));
+  });
+}
+
+/* ---- 生字表：标记 / 笔顺 / 听写 ---- */
+const EMB={"get up": "audio/ac6ec1bb206e0.mp3", "wash my face": "audio/a23c34f67cdc6.mp3", "brush my teeth": "audio/a8e36131b6fe5.mp3", "get dressed": "audio/a56cb89752744.mp3", "have breakfast": "audio/a90b6b19584d7.mp3", "hurry up": "audio/a0f45cf405da2.mp3", "morning checklist": "audio/a1417bd34dcd0.mp3", "morning": "audio/ac7c3169c21f1.mp3", "Good morning!": "audio/ad56bf970b2bd.mp3", "Hurry up and get dressed.": "audio/a9d22ae143b63.mp3", "In the morning, what do you do? — I brush my teeth and then wash my face.": "audio/a4f766bb9c4c2.mp3", "room": "audio/afef2576d54db.mp3", "desk": "audio/ab506e098cf25.mp3", "box": "audio/a34be958a921e.mp3", "bed": "audio/a001cbc059a40.mp3", "brush": "audio/a68f6f171811b.mp3", "on": "audio/aed2b5c0139ce.mp3", "in": "audio/a13b5bfe96f3e.mp3", "under": "audio/a388fa2509025.mp3", "tidy": "audio/a3513bf8fe595.mp3", "Where is my brush? — It's on the desk.": "audio/a0c326e416879.mp3", "Let's tidy the room.": "audio/af6becd1aae10.mp3", "Put the book in the box.": "audio/a3ad53181cb6e.mp3", "on foot": "audio/af18b10e99f79.mp3", "by bus": "audio/ae266fd0e4734.mp3", "by car": "audio/ae0d5a8269733.mp3", "by bike": "audio/af89698d55ecc.mp3", "school": "audio/a7516c3b35580.mp3", "way": "audio/ac83b72dd0014.mp3", "How do you go to school? — I go to school on foot.": "audio/a9296b2484d8c.mp3", "I go to school by bus.": "audio/a95f45bf1658e.mp3", "Let's go!": "audio/a634efc070195.mp3", "run": "audio/aa53108f7543b.mp3", "jump": "audio/aba535ef5a9f7.mp3", "play ping-pong": "audio/a65f920da33b5.mp3", "play basketball": "audio/a8218001a8063.mp3", "play football": "audio/aa79f2d830786.mp3", "sports": "audio/a088495f30901.mp3", "I can run fast.": "audio/a58085180823e.mp3", "Let's play football.": "audio/ab986b0abce1b.mp3", "What sports do you like? — I like playing basketball.": "audio/aeb7a1995e228.mp3", "sky": "audio/a900bc885d755.mp3", "sun": "audio/aebd556e6dfc9.mp3", "moon": "audio/a6d4db5ff0c11.mp3", "star": "audio/a8ff953dd97c4.mp3", "cloud": "audio/aa1234b3161b4.mp3", "bright": "audio/a173309254d74.mp3", "night": "audio/a93a04b066fd8.mp3", "What can you see in the sky? — I can see the moon and stars.": "audio/a543a7097a22a.mp3", "The sun is bright.": "audio/a90054d814574.mp3", "Look at the clouds.": "audio/aa91869b2ddac.mp3", "sea": "audio/a804f743824c0.mp3", "fish": "audio/a83e4a96aed96.mp3", "shark": "audio/ada6776e7ec7e.mp3", "whale": "audio/a1ebfd5913ef4.mp3", "dolphin": "audio/a36cdf8b887a5.mp3", "swim": "audio/a539125fdf85b.mp3", "What can you see in the sea? — I can see a fish.": "audio/a028e4fac41d7.mp3", "The dolphin can swim.": "audio/a9dbca3c248c1.mp3", "Look at the big whale!": "audio/adfb93e430f07.mp3", "spring": "audio/a2a2d595e6ed9.mp3", "summer": "audio/a6b1628b016df.mp3", "autumn": "audio/a3a4b5f2f801a.mp3", "winter": "audio/af6432274349b.mp3", "warm": "audio/aa957a3153eb7.mp3", "hot": "audio/a27369b3bf448.mp3", "cool": "audio/ab1f4f9a523e3.mp3", "cold": "audio/a75e52a0ecfaf.mp3", "In spring, it is warm.": "audio/a6d72aebb18e3.mp3", "Which season do you like? — I like winter.": "audio/aeda340e31606.mp3", "Summer is hot.": "audio/ab67860eb9b9d.mp3", "fruit": "audio/ae0deff349b2c.mp3", "apple": "audio/a1f3870be274f.mp3", "pear": "audio/a8893dc16b1b2.mp3", "banana": "audio/a72b302bf297a.mp3", "grape": "audio/ab781cbb29054.mp3", "orange": "audio/afe01d67a002d.mp3", "sweet": "audio/ae549a200372d.mp3", "yummy": "audio/a13583b155536.mp3", "Do you like bananas? — Yes, I do. / No, I don't.": "audio/a9236da56e47c.mp3", "The grapes are sweet.": "audio/a4b32e12bb2ec.mp3", "I like fruit.": "audio/ac8b4ed0865df.mp3", "see": "audio/a1e8e42b87a65.mp3", "hear": "audio/a613d5e4f4cd6.mp3", "smell": "audio/ad938ad5cbe68.mp3", "taste": "audio/acad1c068cb62.mp3", "touch": "audio/ab96ba508e369.mp3", "eyes": "audio/aa310e7658420.mp3", "ears": "audio/a746c2b4e3673.mp3", "nose": "audio/a41d1de28e96d.mp3", "tongue": "audio/acc99541ff106.mp3", "hands": "audio/a6c8d61508321.mp3", "I see with my eyes.": "audio/a6beef62c55fc.mp3", "I can smell the flower.": "audio/a277d84aebe32.mp3", "How does it taste? — It's sweet.": "audio/a7b5b80df1aa6.mp3", "draw": "audio/a817491bc7777.mp3", "read": "audio/aecae13117d6f.mp3", "make": "audio/a099dafc678df.mp3", "picture": "audio/a5456fc54c74a.mp3", "book": "audio/a821f03288846.mp3", "special": "audio/a0bd6506986ec.mp3", "Look at me. My name is …": "audio/a67cc94aa943b.mp3", "I can draw a picture.": "audio/a6a8f198f88ea.mp3", "I love reading books.": "audio/af343cda8e936.mp3", "What makes you special?": "audio/aad36b0b7b471.mp3", "holiday": "audio/a79d8e340812f.mp3", "visit": "audio/a9de70f6546b2.mp3", "park": "audio/afb45615cea11.mp3", "beach": "audio/a7193529abbf9.mp3", "photo": "audio/a5ae0c1c8a526.mp3", "What do you do on holiday? — I visit my grandparents.": "audio/a6ffd742abc35.mp3", "We go to the park.": "audio/afe55a52eef54.mp3", "Take a photo, please.": "audio/a4818a08dff3a.mp3", "housework": "audio/af00d686b23d5.mp3", "sweep the floor": "audio/a284df6d51bb4.mp3", "clean the table": "audio/a42738e81463f.mp3", "wash the dishes": "audio/a70097fadbe21.mp3", "make the bed": "audio/ad7d6024f4082.mp3", "I can sweep the floor.": "audio/a53096392d6ca.mp3", "Can you help me? — Yes, I can.": "audio/a93430ff9a1ae.mp3", "Let me help you.": "audio/a04299e1415ca.mp3", "happy": "audio/a56ab24c15b72.mp3", "sad": "audio/a49f0bad29968.mp3", "angry": "audio/a6e6b4c3e0cf3.mp3", "tired": "audio/a287f44f35ecb.mp3", "scared": "audio/adf97e0778932.mp3", "feel": "audio/a88698b6a4506.mp3", "How do you feel? — I'm happy.": "audio/a606f296c234e.mp3", "Don't be sad.": "audio/a5e8155e20b32.mp3", "I'm tired.": "audio/abe691426f15d.mp3", "robot": "audio/a87b7cb79481f.mp3", "like": "audio/abe1ab1632e42.mp3", "walk": "audio/a46f963157601.mp3", "talk": "audio/a64b59718a47c.mp3", "can": "audio/a2c61ebff5a7f.mp3", "I like robots.": "audio/a96a1f39d5c64.mp3", "It can walk and talk.": "audio/adc44611fa3bb.mp3", "Look at my robot!": "audio/a523d169b1736.mp3", "friend": "audio/a3af00c6cad11.mp3", "play": "audio/aa3b34c0871dc.mp3", "share": "audio/a85e47ac07ac9.mp3", "help": "audio/a657f8b8da628.mp3", "together": "audio/adb3f3946ba27.mp3", "We are good friends.": "audio/a60864277edf8.mp3", "Let's play together.": "audio/a47d8276f9ed0.mp3", "Let's share.": "audio/a8dac34165519.mp3", "mother / mum": "audio/adbf3c68197a1.mp3", "love": "audio/ab5c0b187fe30.mp3", "card": "audio/a5dd2199ad683.mp3", "flower": "audio/a608f0b988db4.mp3", "I love my mum.": "audio/a49dbf700b193.mp3", "This card is for you, Mum.": "audio/ab4d8e85226cc.mp3", "I can help my mum.": "audio/ae6a52f64e185.mp3", "plant": "audio/a9ea0a36b3a20.mp3", "seed": "audio/afe4c0f30aa35.mp3", "water": "audio/a9460370bb0ca.mp3", "leaf / leaves": "audio/ac301a97bc991.mp3", "grow": "audio/a4d200fce73a8.mp3", "I water the plant every day.": "audio/a1324b6b94385.mp3", "The plant grows.": "audio/a6043563c7cc2.mp3", "Look at the leaves.": "audio/a10f79a36de82.mp3", "river": "audio/aa5b03048ebe3.mp3", "lake": "audio/a97d986e2afa2.mp3", "boat": "audio/add8fc45d87f9.mp3", "careful": "audio/a4623a63aa002.mp3", "Be careful near the water.": "audio/afd751ce2f19f.mp3", "Don't swim in the river.": "audio/a3d0d4db498e7.mp3", "Let's row the boat.": "audio/a2757233de301.mp3", "wash": "audio/a15c74daa224f.mp3", "soap": "audio/acbf4e0b79710.mp3", "before": "audio/a2f44417567bc.mp3", "meal": "audio/ad9ed7694f0cd.mp3", "Wash your hands before meals.": "audio/a4f91094291c6.mp3", "Use soap and water.": "audio/a3d004a1b0d84.mp3", "My hands are clean.": "audio/ad4ebc922afea.mp3", "good night": "audio/a56b611281be1.mp3", "sleep": "audio/ac9fab33e9458.mp3", "time": "audio/a07cc694b9b3f.mp3", "It's time for bed.": "audio/a4c332bae053d.mp3", "Good night, Mum.": "audio/ae3f32a170ddb.mp3", "I brush my teeth and go to bed.": "audio/ac024247bdd7f.mp3"};
+const ttsAudio = new Audio();
+ttsAudio.preload="auto";
+ttsAudio.crossOrigin="anonymous";
+let ttsFail=false;
+
+/* 英语统一用美式发音的在线语音（比设备自带语音稳定、口音统一） */
+function ttsUrl(text, lang){
+  const isEn = (lang||"").indexOf("en")===0;
+  if(isEn) return "https://dict.youdao.com/dictvoice?audio="+encodeURIComponent(text)+"&type=2";
+  return "https://dict.youdao.com/dictvoice?audio="+encodeURIComponent(text)+"&type=1";
+}
+
+function playOnlineTTS(text, lang, onFail){
+  ttsAudio.pause();
+  ttsAudio.src = ttsUrl(text, lang);
+  const p = ttsAudio.play();
+  if(p && p.catch){
+    p.catch(()=>{ if(onFail) onFail(); });
+  }
+  ttsAudio.onerror = ()=>{ if(onFail) onFail(); };
+}
+
+/* 本地美式发音（已打包进页面），失败再走在线语音，最后退到系统语音 */
+function playFile(src, text, lang){
+  ttsAudio.pause();
+  ttsAudio.src = src;
+  const p = ttsAudio.play();
+  if(p && p.catch) p.catch(()=>{ playOnlineTTS(text, lang, ()=>speak(text, lang)); });
+  ttsAudio.onerror = ()=>{ playOnlineTTS(text, lang, ()=>speak(text, lang)); };
+}
+
+function goodVoice(lang){
+  try{
+    const vs = window.speechSynthesis.getVoices()||[];
+    const pre = lang.slice(0,2).toLowerCase();
+    const list = vs.filter(v=>(v.lang||"").replace("_","-").toLowerCase().startsWith(pre));
+    if(!list.length) return null;
+    const rank = ["aria","jenny","guy","ava","andrew","emma","samantha","alex","google us english","zira","susan","natural"];
+    let best=null, bestScore=-1;
+    list.forEach(v=>{
+      const n=(v.name||"").toLowerCase();
+      let sc=1;
+      rank.forEach((k,i)=>{ if(n.indexOf(k)>=0) sc=Math.max(sc, 100-i); });
+      if(n.indexOf("espeak")>=0) sc-=50;
+      if(v.localService===false) sc+=2;
+      if(sc>bestScore){ bestScore=sc; best=v; }
+    });
+    return best;
+  }catch(e){ return null; }
+}
+
+function speak(txt, lang){
+  if(!("speechSynthesis" in window)) return false;
+  lang = lang || (/[a-zA-Z]/.test(txt) ? "en-US" : "zh-CN");
+  try{
+    const synth=window.speechSynthesis;
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang=lang;
+    u.rate = lang.indexOf("en")===0 ? 0.9 : 0.72;
+    u.pitch = 1;
+    const v=goodVoice(lang);
+    if(v) u.voice=v;
+    if(synth.speaking||synth.pending) synth.cancel();
+    synth.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+
+let toastTimer=null;
+function toast(msg){
+  let el=document.getElementById("toast");
+  if(!el){ el=document.createElement("div"); el.id="toast"; document.body.appendChild(el); }
+  el.textContent=msg; el.className="on";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ el.className=""; }, 2600);
+}
+
+/* 英语：优先用美式在线语音；中文：优先用系统语音，失败再用在线语音 */
+function say(text, lang, el){
+  if(!text) return;
+  lang = lang || (/[a-zA-Z]/.test(text) ? "en-US" : "zh-CN");
+  if(el){ el.classList.add("saying"); setTimeout(()=>el.classList.remove("saying"),700); }
+  const isEn = lang.indexOf("en")===0;
+
+  if(isEn){
+    const f = EMB[text];
+    if(f){ playFile(f, text, lang); return; }
+    playOnlineTTS(text, lang, ()=>toast("发音加载失败，请检查网络后重试"));
+    return;
+  }
+  let started=false;
+  try{ started = speak(text, lang); }catch(e){ started=false; }
+  if(!started){ playOnlineTTS(text, lang, ()=>toast("朗读失败，请检查网络或在系统设置里开启语音")); return; }
+  setTimeout(()=>{
+    let speaking=false;
+    try{ speaking = window.speechSynthesis.speaking || window.speechSynthesis.pending; }catch(e){}
+    if(!speaking) playOnlineTTS(text, lang, ()=>toast("朗读失败，请检查网络或在系统设置里开启语音"));
+  }, 700);
+}
+
+function ensureModal(){
+  if(document.getElementById("strokeModal")) return;
+  const d=document.createElement("div");
+  d.id="strokeModal"; d.className="modal hidden";
+  d.innerHTML='<div class="modal-box"><div class="modal-h"><span>笔顺演示</span><button class="btn small ghost" id="mClose">关闭</button></div><div class="stroke-wrap"><div id="strokeTarget"></div></div><div class="modal-f"><span id="strokeMsg"></span><button class="btn small" id="replay">重播</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click",e=>{
+    if(e.target===d||e.target.id==="mClose") d.classList.add("hidden");
+  });
+}
+
+function loadHanzi(cb){
+  if(window.HanziWriter) return cb(true);
+  const s=document.createElement("script");
+  s.src="https://fastly.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js";
+  s.onload=()=>cb(!!window.HanziWriter);
+  s.onerror=()=>cb(false);
+  document.head.appendChild(s);
+}
+
+function drawStroke(ch){
+  const t=document.getElementById("strokeTarget");
+  t.innerHTML="";
+  try{
+    const w=window.HanziWriter.create("strokeTarget",ch,{width:250,height:250,padding:8,showOutline:true,strokeColor:"#2c2a27",outlineColor:"#e3dacb",strokeAnimationSpeed:0.85});
+    w.animateCharacter();
+    document.getElementById("strokeMsg").textContent="“"+ch+"”　点“重播”可再看一遍";
+  }catch(e){
+    document.getElementById("strokeMsg").textContent="这个字暂时无法演示";
+  }
+}
+
+function showStroke(ch){
+  ensureModal();
+  document.getElementById("strokeMsg").textContent="笔顺加载中…";
+  document.getElementById("strokeTarget").innerHTML="";
+  document.getElementById("strokeModal").classList.remove("hidden");
+  loadHanzi(ok=>{
+    if(!ok){ document.getElementById("strokeMsg").textContent="当前网络不可用，暂时无法演示笔顺"; return; }
+    drawStroke(ch);
+    document.getElementById("replay").onclick=()=>drawStroke(ch);
+  });
+}
+
+const GROUPS={"两": "两个", "条": "面条", "哪": "哪里", "宽": "宽大", "那": "那里", "短": "长短", "孩": "孩子", "成": "成功", "升": "升空", "连": "连接", "起": "起床", "海": "大海", "洋": "海洋", "许": "许多", "作": "作业", "办": "办法", "法": "办法", "如": "如果", "已": "已经", "经": "已经", "别": "别人", "轻": "轻重", "发": "发生", "胆": "胆子", "肚": "肚子", "更": "更加", "识": "认识", "处": "到处", "块": "一块", "座": "座位", "园": "花园", "群": "人群", "队": "车队", "领": "本领", "树": "树叶", "之": "之间", "杨": "杨树", "松": "松树", "柏": "柏树", "化": "化学", "金": "金色", "桂": "桂花", "拍": "拍打", "世": "世界", "界": "世界", "彩": "彩色", "丛": "丛林", "休": "休息", "朋": "朋友", "友": "朋友", "保": "保护", "护": "保护", "季": "季节", "肥": "肥胖", "农": "农民", "事": "事情", "谷": "山谷", "体": "身体", "虽": "虽然", "辛": "辛苦", "苦": "辛苦", "初": "当初", "丽": "美丽", "提": "提问", "吗": "是吗", "圆": "圆形", "哥": "哥哥", "秋": "秋天", "挂": "挂号", "啊": "好啊", "宝": "宝贝", "活": "生活", "些": "一些", "总": "总和", "给": "交给", "诉": "告诉", "曲": "乐曲", "名": "名字", "香": "香味", "数": "数数", "晚": "晚上", "奶": "奶奶", "您": "您好", "爷": "爷爷", "很": "很好", "变": "变化", "勺": "勺子", "张": "张开", "汉": "汉语", "依": "依靠", "尽": "尽力", "穷": "穷人", "层": "层次", "照": "照明", "炉": "火炉", "烟": "香烟", "川": "山川", "直": "正直", "银": "银行", "仙": "仙女", "顶": "头顶", "巨": "巨大", "位": "地位", "闪": "闪开", "狗": "狗毛", "形": "形状", "状": "形状", "湖": "湖水", "区": "地区", "胜": "胜利", "岛": "半岛", "弯": "弯曲", "现": "现在", "就": "就是", "外": "外在", "份": "年份", "枝": "树枝", "客": "客人", "城": "城市", "市": "城市", "孔": "孔子", "钉": "钉牢", "味": "香味", "观": "观看", "呀": "哎呀", "答": "回答", "话": "说话", "抬": "抬头", "能": "能力", "信": "信任", "阵": "阵雨", "做": "做工", "冻": "冷冻", "第": "第一", "像": "好像", "冷": "冷冻", "冰": "冰山", "亮": "明亮", "种": "种花", "棵": "一棵", "以": "以为", "次": "一次", "想": "想法", "邻": "邻居", "居": "邻居", "吧": "好吧", "奇": "奇怪", "怪": "奇怪", "楼": "楼房", "代": "代表", "穿": "穿过", "视": "视力", "利": "利用", "路": "路上", "同": "不同", "志": "志向", "军": "军人", "敌": "敌人", "常": "常见", "非": "非凡", "每": "每天", "战": "战争", "士": "战士", "戴": "穿戴", "难": "难受", "忘": "忘记", "民": "人民", "因": "因为", "理": "心理", "串": "串通", "裤": "裤子", "令": "命令", "反": "反正", "村": "村子", "由": "由来", "于": "于是", "员": "员工", "被": "被子", "声": "声音", "岁": "岁月", "消": "消失", "息": "气息", "绝": "回绝", "灭": "灭火", "舟": "龙舟", "独": "独自", "阴": "阴天", "似": "好似", "野": "野外", "低": "低下", "论": "讨论", "船": "船只", "猫": "猫咪", "切": "亲切", "该": "应该", "散": "分散", "步": "步行", "失": "失去", "要": "重要", "伙": "伙伴", "伴": "伙伴", "歌": "歌曲", "得": "觉得", "闭": "关闭", "忙": "帮忙", "谁": "谁说", "汽": "汽车", "拿": "拿着", "仔": "仔细", "极": "北极", "送": "送行", "椅": "椅子", "怎": "怎么", "拉": "拉开", "收": "丰收", "接": "接着", "纸": "纸巾", "抓": "抓人", "线": "线条", "吵": "吵闹", "但": "但是", "受": "接受", "句": "句子", "哭": "哭泣", "游": "游泳", "戏": "戏曲", "爱": "热爱", "呢": "好呢", "跳": "跳舞", "咱": "咱们", "诗": "诗歌", "碧": "碧绿", "妆": "化妆", "绿": "碧绿", "丝": "丝瓜", "剪": "裁剪", "童": "儿童", "归": "回归", "冲": "冲动", "寻": "寻人", "眉": "眉毛", "吐": "吐出", "闻": "闻名", "柳": "柳叶", "荡": "动荡", "桃": "桃子", "鲜": "新鲜", "原": "原来", "叔": "叔叔", "通": "通过", "巧": "巧合", "惊": "惊吓", "礼": "礼品", "邓": "姓邓", "植": "植物", "格": "格子", "引": "引人", "注": "注意", "满": "满分", "雷": "雷锋", "锋": "雷锋", "昨": "昨天", "背": "背书", "洒": "洒水", "汗": "汗水", "温": "温暖", "暖": "温暖", "桌": "书桌", "尝": "尝试", "买": "买方", "具": "具体", "甘": "甘甜", "汁": "果汁", "甜": "甘甜", "菜": "白菜", "劳": "劳动", "应": "应当", "弱": "弱小", "周": "周末", "末": "周末", "母": "字母", "吸": "吸收", "芬": "芬芳", "芳": "芬芳", "递": "邮递", "勇": "勇敢", "敢": "勇敢", "神": "神奇", "州": "贵州", "华": "中华", "各": "各个", "族": "民族", "情": "情况", "谊": "友谊", "齐": "齐心", "传": "传说", "统": "统一", "贴": "贴身", "街": "街道", "扫": "扫地", "龙": "龙年", "艾": "艾草", "全": "全力", "团": "团队", "真": "认真", "甲": "甲虫", "骨": "骨头", "觉": "自觉", "品": "作品", "钱": "钱币", "币": "钱币", "与": "与其", "财": "发财", "食": "食物", "茄": "茄子", "烤": "烤火", "鸭": "鸭子", "煮": "煮饭", "鸡": "小鸡", "蛋": "鸡蛋", "饭": "煮饭", "梦": "梦想", "硬": "硬币", "铅": "铅笔", "盒": "盒子", "森": "森林", "结": "结果", "苹": "苹果", "精": "精心", "灵": "灵活", "流": "河流", "匹": "马匹", "妹": "妹妹", "波": "波浪", "纹": "纹身", "恋": "留恋", "舍": "舍得", "求": "请求", "奔": "飞奔", "旁": "旁边", "阿": "阿姨", "姨": "阿姨", "弟": "弟弟", "便": "方便", "教": "教书", "拼": "拼音", "音": "拼音", "亡": "死亡", "补": "补习", "牢": "牢记", "劝": "劝告", "丢": "丢失", "助": "帮助", "坏": "好坏", "死": "死亡", "室": "教室", "排": "排队", "而": "而且", "实": "实力", "候": "时候", "班": "班长", "哈": "哈欠", "举": "举起", "愿": "愿意", "意": "愿意", "麦": "麦子", "伯": "伯伯", "刻": "即刻", "突": "突出", "然": "然后", "掉": "掉色", "窗": "窗户", "含": "含义", "岭": "山岭", "泊": "淡泊", "吴": "姓吴", "净": "干净", "莲": "莲花", "映": "反映", "乌": "乌云", "黑": "黑色", "沉": "下沉", "压": "压力", "响": "响声", "新": "新年", "迎": "迎风", "扑": "扑灭", "指": "手指", "南": "南北", "针": "针对", "帮": "帮助", "忠": "忠于", "导": "开导", "永": "永生", "夜": "夜空", "特": "特长", "积": "积木", "航": "航天", "宇": "楼宇", "宙": "宇宙", "或": "或者", "浴": "浴巾", "桶": "水桶", "扇": "扇风", "慢": "快慢", "遇": "遇见", "定": "决定", "病": "病人", "睡": "睡觉", "根": "树根", "痛": "头痛", "店": "开店", "决": "决定", "需": "需要", "付": "付出", "夫": "夫人", "终": "终于", "期": "星期", "蛙": "牛蛙", "卖": "买卖", "搬": "搬家", "倒": "倒下", "泉": "泉水", "砍": "砍树", "破": "打破", "泳": "游泳", "仿": "仿写", "佛": "仿佛", "并": "并且", "任": "任务", "何": "几何", "纺": "纺车", "织": "织布", "迟": "迟到", "射": "射门", "最": "最好", "始": "开始", "换": "交换", "值": "值日", "弓": "弓箭", "炎": "发炎", "此": "从此", "忽": "忽闪", "件": "条件", "启": "启示", "召": "召开", "众": "众人", "完": "完成", "却": "冷却", "供": "供给", "治": "治安", "洪": "洪水", "姓": "姓名", "带": "皮带", "必": "不必", "须": "必须", "仍": "仍然", "继": "继续", "续": "继续", "业": "专业"};
+/* 组词：按课给简单词语，用于看组词 / 默词语 */
+const WORDS={
+"2a":[
+ ["1 小蝌蚪找妈妈",["两个","面条","哪里","宽大"]],
+ ["2 我是什么",["升空","连接","起床","大海"]],
+ ["3 植物妈妈有办法",["如果","已经","经过","别人"]],
+ ["识1 场景歌",["到处","一块","座位","花园"]],
+ ["识2 树之歌",["树叶","之间","杨树","松树"]],
+ ["识3 拍手歌",["拍打","世界","彩色","丛林"]],
+ ["识4 田家四季歌",["季节","肥胖","农民","事情"]],
+ ["4 彩虹",["美丽","提问","是吗","圆形"]],
+ ["5 去外婆家",["宝贝","生活","一些","总和"]],
+ ["6 数星星的孩子",["数数","晚上","奶奶","您好"]],
+ ["7 古诗二首",["依靠","尽力","穷人","层次"]],
+ ["8 黄山奇石",["仙女","头顶","巨大","地位"]],
+ ["9 日月潭",["湖水","地区","胜利","半岛"]],
+ ["10 葡萄沟",["年份","树枝","客人","城市"]],
+ ["11 坐井观天",["观看","哎呀","回答","说话"]],
+ ["12 寒号鸟",["阵雨","做工","冷冻","第一"]],
+ ["13 我要的是葫芦",["种花","一棵","以为","一次"]],
+ ["14 八角楼上",["楼房","代表","穿过","视力"]],
+ ["15 朱德的扁担",["不同","志向","军人","敌人"]],
+ ["16 难忘的泼水节",["难受","忘记","人民","因为"]],
+ ["17 刘胡兰",["反正","村子","由来","于是"]],
+ ["18 古诗二首",["回绝","灭火","龙舟","独自"]],
+ ["19 雾在哪里",["讨论","船只","猫咪","亲切"]],
+ ["20 雪孩子",["重要","伙伴","歌曲","觉得"]],
+ ["21 称赞",["拿着","仔细","北极","送行"]],
+ ["22 纸船和风筝",["纸巾","抓人","线条","吵闹"]],
+ ["23 快乐的小河",["游泳","戏曲","热爱","好呢"]]
+],
+"2b":[
+ ["1 古诗二首",["诗歌","碧绿","化妆","绿色"]],
+ ["2 找春天",["冲动","寻人","眉毛","吐出"]],
+ ["3 开满鲜花的小路",["新鲜","原来","叔叔","通过"]],
+ ["4 邓小平爷爷植树",["姓邓","植物","格子","引人"]],
+ ["5 雷锋叔叔，你在哪里",["雷锋","先锋","昨天","背书"]],
+ ["6 千人糕",["书桌","尝试","买方","具体"]],
+ ["7 我不是最弱小的",["弱小","周末","末日","字母"]],
+ ["识1 神州谣",["神奇","贵州","中华","各个"]],
+ ["识2 传统节日",["传说","统一","贴身","街道"]],
+ ["识3 “贝”的故事",["甲虫","骨头","自觉","作品"]],
+ ["识4 中国美食",["食物","茄子","烤火","鸭子"]],
+ ["8 彩色的梦",["梦想","硬币","铅笔","盒子"]],
+ ["9 一匹出色的马",["马匹","妹妹","波浪","纹身"]],
+ ["10 枫树上的喜鹊",["旁边","阿姨","小姨","弟弟"]],
+ ["11 寓言二则",["死亡","补习","牢记","劝告"]],
+ ["12 画杨桃",["教室","排队","而且","实力"]],
+ ["13 小马过河",["愿意","意思","麦子","伯伯"]],
+ ["14 古诗二首",["窗户","含义","山岭","淡泊"]],
+ ["15 雷雨",["乌云","黑色","下沉","压力"]],
+ ["16 要是你在野外迷了路",["手指","南北","针对","帮助"]],
+ ["17 太空生活趣事多",["航天","楼宇","宇宙","或者"]],
+ ["18 大象的耳朵",["扇风","快慢","遇见","决定"]],
+ ["19 蜘蛛开店",["开店","需要","付出","夫人"]],
+ ["20 青蛙卖泥塘",["牛蛙","买卖","搬家","倒下"]],
+ ["21 小毛虫",["仿写","仿佛","并且","任务"]],
+ ["22 羿射九日",["射门","最好","开始","交换"]],
+ ["23 黄帝的传说",["忽闪","条件","启示","召开"]],
+ ["24 大禹治水",["治安","洪水","姓名","皮带"]]
+]
+};
+
+
+function wordOf(sem,lessonName,ch){
+  if(GROUPS[ch]) return GROUPS[ch];
+  const rows=WORDS[sem]||[];
+  const row=rows.find(r=>r[0]===lessonName);
+  if(row){ const w=row[1].find(x=>x.indexOf(ch)>=0); if(w) return w; }
+  for(const r of rows){ const w=r[1].find(x=>x.indexOf(ch)>=0); if(w) return w; }
+  return "";
+}
+
+function segBar(mode){
+  const items=[["mark","标记会写"],["stroke","看笔顺"],["word","看组词"],["dict","默词语"]];
+  return `<div class="seg">${items.map(([k,t])=>`<button class="segbtn ${mode===k?"on":""}" data-mode="${k}">${t}</button>`).join("")}</div>`;
+}
+
+function renderChars(){
+  const list=CHARS[state.sem];
+  const mode=state.charMode||"mark";
+  const strokeMode=mode==="stroke", wordMode=mode==="word", wordDict=mode==="dict";
+  const dict=!!state.dictate && mode==="mark";
+  state.rev=state.rev||{};
+  let total=0,done=0;
+
+  /* ---- 默词语 ---- */
+  if(wordDict){
+    const rows=WORDS[state.sem]||[];
+    let html=`<div class="intro">按课整理的<b>默词语</b>：点一下词条会朗读，再点一下显示字形。家长念、孩子写，写完自己对。</div>`;
+    html+=`<div class="toolbar">${segBar(mode)}<button class="btn ghost" id="showAllW">全部显示</button><button class="btn ghost" id="hideAllW">全部遮住</button><button class="btn ghost" id="soundTest">朗读测试</button></div>`;
+    rows.forEach(([name,ws],ri)=>{
+      html+=`<div class="charbox"><div class="wname">${esc(name)}<button class="btn small dstart" data-ri="${ri}" data-kind="w">▶ 连报这一课</button></div><div class="wlist">`;
+      ws.forEach((w,i)=>{
+        const id="w|"+state.sem+"|"+name+"|"+i, shown=!!state.rev[id];
+        html+=`<div class="wchip ${shown?"on":""}" data-wid="${esc(id)}" data-w="${esc(w)}">${shown?esc(w):"＿".repeat(w.length)}</div>`;
+      });
+      html+=`</div></div></div>`;
+    });
+    app.innerHTML=html;
+    app.querySelectorAll(".wchip").forEach(el=>{
+      el.addEventListener("click",()=>{
+        const id=el.dataset.wid;
+        if(!state.rev[id]){ say(el.dataset.w,"zh-CN",el); state.rev[id]=1; save(); renderChars(); }
+        else { delete state.rev[id]; save(); renderChars(); }
+      });
+    });
+    app.querySelectorAll(".dstart").forEach(b=>{
+      b.addEventListener("click",()=>{
+        const row=rows[+b.dataset.ri];
+        if(row) dpStart(row[0], row[1]);
+      });
+    });
+    document.getElementById("showAllW").addEventListener("click",()=>{
+      (WORDS[state.sem]||[]).forEach(([name,ws])=>ws.forEach((w,i)=>state.rev["w|"+state.sem+"|"+name+"|"+i]=1));
+      save(); renderChars();
+    });
+    document.getElementById("soundTest").addEventListener("click",()=>{
+      say("小蝌蚪","zh-CN");
+      toast("正在朗读“小蝌蚪”，没声音就是这台设备不支持");
+    });
+    document.getElementById("hideAllW").addEventListener("click",()=>{
+      (WORDS[state.sem]||[]).forEach(([name,ws])=>ws.forEach((w,i)=>delete state.rev["w|"+state.sem+"|"+name+"|"+i]));
+      save(); renderChars();
+    });
+    document.querySelectorAll(".segbtn").forEach(b=>b.addEventListener("click",()=>{state.charMode=b.dataset.mode;state.dictate=false;save();renderChars();}));
+    return;
+  }
+
+  let html=`<div class="intro">全册 <b>会写字</b>，按课排列。${wordMode?"<b>看组词</b>：每个字的常用词，点一下朗读。":(strokeMode?"<b>看笔顺</b>：点字播放笔顺动画。":(dict?"字被遮住了，点方块朗读，写完点“显示”对答案。":"<b>过三关</b>：点字开始认读、组词、听写，三关全过才变绿。"))}</div>`;
+  html+=`<div class="toolbar">
+    ${segBar(mode)}
+    ${mode==="mark"?`<button class="btn ${dict?"on":""}" id="dictBtn">${dict?"退出听写":"听写单字"}</button>`:""}
+    ${mode==="mark"?`<button class="btn ghost" id="chkAll">全部标为会写</button><button class="btn ghost" id="clrAll">清空标记</button>`:""}
+  </div>
+  <div class="meter" id="meter"></div><div id="charlist">`;
+
+  list.forEach(([name,chars])=>{
+    const arr=chars.split("").filter(Boolean);
+    total+=arr.length;
+    const rowKey=state.sem+"|"+name;
+    const showRow=!dict||state.rev[rowKey];
+    let cells="";
+    arr.forEach((c,i)=>{
+      const id=state.sem+"|"+name+"|"+i+"|"+c;
+      const ok=!!state.done[id]; if(ok) done++;
+      if(wordMode){
+        const w=wordOf(state.sem,name,c);
+        cells+=`<div class="wcell" data-w="${esc(w)}"><b>${esc(c)}</b><span>${esc(w||"—")}</span></div>`;
+      }else if(showRow){
+        const gst=state.stage[id]||0;
+        const dots=gst&&!ok?`<i class="gdots">${"●".repeat(gst)}${"○".repeat(3-gst)}</i>`:"";
+        cells+=`<div class="ch ${ok?"ok":(gst?"half":"")}" data-cid="${esc(id)}" data-ch="${esc(c)}" data-name="${esc(name)}">${esc(c)}${dots}</div>`;
+      }else{
+        cells+=`<div class="ch blind" data-ch="${esc(c)}">?</div>`;
+      }
+    });
+    html+=`<div class="charbox"><div class="row"><div class="name">${esc(name)}${dict?`<button class="btn small dstart" data-name="${esc(name)}" data-kind="c">连报</button><button class="btn small ghost rowhide" data-row="${esc(rowKey)}">${state.rev[rowKey]?"遮住":"显示"}</button>`:""}</div><div class="chars">${cells}</div></div></div>`;
+  });
+  html+=`</div>`;
+  app.innerHTML=html;
+
+  const meter=()=>{
+    let d=0,t=0;
+    app.querySelectorAll(".ch").forEach(x=>{t++;if(state.done[x.dataset.cid])d++;});
+    const m=document.getElementById("meter"); if(m) m.innerHTML=`已过三关 <b>${d}</b> / ${total} 字　·　还差 <b>${total-d}</b> 个字`;
+  };
+  const m0=document.getElementById("meter"); if(m0) m0.innerHTML=`已过三关 <b>${done}</b> / ${total} 字　·　还差 <b>${total-done}</b> 个字`;
+
+  app.querySelectorAll(".wcell").forEach(el=>{
+    el.addEventListener("click",()=>{ if(el.dataset.w) say(el.dataset.w,"zh-CN",el); });
+  });
+
+  app.querySelectorAll(".ch").forEach(el=>{
+    el.addEventListener("click",()=>{
+      if(dict){
+        const c=el.dataset.ch;
+        say(c,"zh-CN",el);
+        el.classList.add("said");
+        setTimeout(()=>el.classList.remove("said"),1200);
+        return;
+      }
+      if(strokeMode){ showStroke(el.dataset.ch); return; }
+      const id=el.dataset.cid;
+      if(state.done[id]&&(state.stage[id]||0)>=3){ toast("这个字三关全过了。想重练可以点“清空标记”"); return; }
+      openGate(id, el.dataset.ch, el.dataset.name);
+    });
+  });
+  app.querySelectorAll('.dstart[data-kind="c"]').forEach(b=>{
+    b.addEventListener("click",()=>{
+      const nm=b.dataset.name;
+      const row=(CHARS[state.sem]||[]).find(r=>r[0]===nm);
+      if(row) dpStart(nm+" · 听写单字", row[1].split("").filter(Boolean));
+    });
+  });
+  app.querySelectorAll(".rowhide").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const k=b.dataset.row;
+      state.rev[k]=!state.rev[k]; save(); renderChars();
+    });
+  });
+  const db=document.getElementById("dictBtn");
+  if(db) db.addEventListener("click",()=>{ state.dictate=!state.dictate; state.rev={}; save(); renderChars(); });
+  document.querySelectorAll(".segbtn").forEach(b=>{
+    b.addEventListener("click",()=>{ state.charMode=b.dataset.mode; state.dictate=false; state.rev={}; save(); renderChars(); });
+  });
+  const ck=document.getElementById("chkAll"), cl=document.getElementById("clrAll");
+  if(ck) ck.addEventListener("click",()=>{
+    list.forEach(([name,chars])=>chars.split("").forEach((c,i)=>{const k=state.sem+"|"+name+"|"+i+"|"+c;state.done[k]=1;state.stage[k]=3;}));
+    save(); renderChars();
+  });
+  if(cl) cl.addEventListener("click",()=>{
+    list.forEach(([name,chars])=>chars.split("").forEach((c,i)=>{const k=state.sem+"|"+name+"|"+i+"|"+c;delete state.done[k];delete state.stage[k];}));
+    save(); renderChars();
+  });
+}
+
+
+
+
+/* ==== PWA：装到桌面（安卓）/ 加到主屏幕（iOS） ==== */
+const __swOK = location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1";
+if("serviceWorker" in navigator && __swOK){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{ /* 托管环境不支持就静默跳过 */ });
+  });
+}
+
+/* ============ 星星与称号 ============ */
+const TITLES=[[0,"小小新手"],[15,"认字小能手"],[40,"识字小达人"],[80,"默写高手"],[150,"语文小博士"],[260,"二年级大魔王"]];
+function titleOf(n){ let t=TITLES[0][1]; TITLES.forEach(([k,v])=>{ if(n>=k) t=v; }); return t; }
+function nextTitle(n){ const nx=TITLES.find(([k])=>k>n); return nx?nx:null; }
+function updateKidBar(){
+  const n=state.stars||0;
+  const num=document.getElementById("starNum"), ti=document.getElementById("starTitle");
+  if(num) num.textContent=n;
+  if(ti) ti.textContent=titleOf(n);
+  const fb=document.getElementById("fsBtn");
+  if(fb){ fb.classList.toggle("on",state.fs==="l"); fb.textContent=state.fs==="l"?"A－ 字号":"A＋ 字号"; }
+  const nb=document.getElementById("nightBtn");
+  if(nb) nb.classList.toggle("on",!!state.night);
+}
+function applyDisplay(){
+  document.body.classList.toggle("fs-l",state.fs==="l");
+  document.body.classList.toggle("fs-s",state.fs==="s");
+  document.body.classList.toggle("night",!!state.night);
+  updateKidBar();
+  syncSystemBar();
+}
+/* 通知原生：夜间切换时把状态栏图标改成浅色（仅 APK 内生效，网页忽略） */
+function syncSystemBar(){
+  try{
+    if(window.AndroidTheme && AndroidTheme.setNight) AndroidTheme.setNight(!!state.night);
+  }catch(e){}
+}
+function addStars(n,why){
+  if(!n) return;
+  state.stars=(state.stars||0)+n; save(); updateKidBar();
+  const nx=nextTitle(state.stars);
+  toast("＋"+n+" ⭐"+(why?"　"+why:"")+(nx&&state.stars>=nx[0]?"　升级啦："+nx[1]:""));
+}
+
+/* ============ 生字三关 ============ */
+const GS={id:"",ch:"",step:1};
+function gatePickDistract(seedCh,pool,n){
+  const out=[];
+  const all=pool.filter(c=>c!==seedCh);
+  let s=seedCh.charCodeAt(0)*7919+pool.length;
+  for(let i=0;i<n&&all.length;i++){
+    s=(Math.imul(s,1103515245)+12345)&0x7fffffff;
+    const idx=s%all.length;
+    out.push(all.splice(idx,1)[0]);
+  }
+  return out;
+}
+function openGate(id,ch,name){
+  GS.id=id; GS.ch=ch; GS.name=name||"";
+  const st=state.stage[id]||0;
+  GS.step=Math.min(st+1,3);
+  ensureGate(); gateRender();
+  say(ch,"zh-CN");
+}
+function ensureGate(){
+  if(document.getElementById("gate")) return;
+  const d=document.createElement("div"); d.id="gate";
+  d.innerHTML=`<div class="gbox" id="gbox"></div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click",e=>{ if(e.target===d) closeGate(); });
+}
+function closeGate(){ const g=document.getElementById("gate"); if(g) g.classList.remove("on"); }
+function gateRender(){
+  const g=document.getElementById("gate"), box=document.getElementById("gbox");
+  if(!g||!box) return;
+  g.classList.add("on");
+  const st=state.stage[GS.id]||0, ch=GS.ch;
+  const bar=[1,2,3].map(i=>`<span class="gstep ${st>=i?"ok":(i===GS.step?"on":"")}"></span>`).join("");
+  const head=`<div class="gh"><span>${esc(GS.name)}　第 ${Math.min(st+1,3)}/3 关</span><span style="cursor:pointer" id="gClose">关闭 ✕</span></div><div class="gsteps">${bar}</div>`;
+
+  let body="";
+  if(GS.step===1){
+    const pool=(CHARS[state.sem]||[]).map(r=>r[1]).join("").split("");
+    const opts=[ch].concat(gatePickDistract(ch,pool,3)).sort(()=>Math.random()-.5);
+    body=`<div class="gq">听一听，选出你听到的字：</div>
+      <div style="text-align:center"><button class="btn" id="gPlay"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg> 再听一遍</button></div>
+      <div class="gopts">${opts.map(o=>`<button class="gopt" data-a="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      <div class="gtip">第一关：认字。听准读音再选。</div>`;
+  }else if(GS.step===2){
+    const right=GROUPS[ch]||wordOf(state.sem,GS.name,ch)||"";
+    const others=Object.keys(GROUPS).filter(k=>k!==ch&&GROUPS[k].indexOf(ch)<0);
+    const pick=[];
+    let s=ch.charCodeAt(0);
+    while(pick.length<2&&others.length){
+      s=(Math.imul(s,1103515245)+12345)&0x7fffffff;
+      const w=GROUPS[others.splice(s%others.length,1)[0]];
+      if(w&&w.indexOf(ch)<0&&w!==right&&pick.indexOf(w)<0) pick.push(w);
+    }
+    const opts=(right?[right].concat(pick):pick).sort(()=>Math.random()-.5);
+    body=`<div class="gq">下面哪个词里有「${esc(ch)}」这个字？</div>
+      <div class="gbig">${esc(ch)}</div>
+      <div class="gopts" style="grid-template-columns:1fr">${opts.map(o=>`<button class="gopt small" data-a="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      <div class="gtip">第二关：组词。认词的时候顺手把这个字记牢。</div>`;
+  }else{
+    body=`<div class="gq">第三关：在纸上写一遍「${esc(ch)}」，写完自己检查。</div>
+      <div class="gbig" style="opacity:.25">${esc(ch)}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn small ghost" id="gListen" style="flex:1"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg> 再听读音</button>
+        <button class="btn small ghost" id="gStroke" style="flex:1">看笔顺</button>
+      </div>
+      <div class="gfoot"><button class="btn" id="gOk">写对了</button><button class="btn ghost" id="gRetry">再练一次</button></div>
+      <div class="gtip">写完点“写对了”，这个字就算过关。</div>`;
+  }
+  box.innerHTML=head+body;
+
+  document.getElementById("gClose").addEventListener("click",closeGate);
+  const gp=document.getElementById("gPlay"); if(gp) gp.addEventListener("click",()=>say(ch,"zh-CN"));
+  const gl=document.getElementById("gListen"); if(gl) gl.addEventListener("click",()=>say(ch,"zh-CN"));
+  const gs=document.getElementById("gStroke"); if(gs) gs.addEventListener("click",()=>showStroke(ch));
+
+  box.querySelectorAll(".gopt").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const right = GS.step===1 ? (b.dataset.a===ch) : (function(){
+        const r=GROUPS[ch]||wordOf(state.sem,GS.name,ch)||"";
+        return b.dataset.a===r && b.dataset.a.indexOf(ch)>=0;
+      })();
+      if(right){
+        b.classList.add("right");
+        setTimeout(()=>gatePass(),380);
+      }else{
+        b.classList.add("wrong");
+        b.disabled=true;
+        toast("再想想，选错了");
+      }
+    });
+  });
+  const go=document.getElementById("gOk");
+  if(go) go.addEventListener("click",()=>gatePass());
+  const gr=document.getElementById("gRetry");
+  if(gr) gr.addEventListener("click",()=>{ say(ch,"zh-CN"); toast("再听一遍，慢慢写"); });
+}
+function gatePass(){
+  const st=(state.stage[GS.id]||0)+1;
+  if(st>3) return;
+  state.stage[GS.id]=st;
+  if(st===1){ state.done[GS.id]=0; delete state.done[GS.id]; }
+  if(st>=3){ state.done[GS.id]=1; }
+  save();
+  addStars(st>=3?2:1, st>=3?"三关通过":("第"+st+"关"));
+  if(st>=3){
+    closeGate();
+    toast("🎉「"+GS.ch+"」三关全过，记住它了！");
+    if(state.tab==="chars") renderChars();
+    return;
+  }
+  GS.step=st+1;
+  gateRender();
+}
+
+/* ============ 连报听写（整课自动报读） ============ */
+const DP={on:false,items:[],i:0,t:0,paused:false,timer:null,title:"",show:false};
+const DP_GAP=9;   /* 每个词一轮 9 秒：第 1 秒报、第 4 秒再报、第 9 秒换下一个 */
+
+function dpStart(title, items){
+  if(!items||!items.length){ toast("这一课没有可听写的内容"); return; }
+  DP.on=true; DP.items=items.slice(); DP.i=0; DP.t=0; DP.paused=false; DP.show=false; DP.title=title;
+  clearInterval(DP.timer);
+  dpPaint();
+  say(DP.items[0],"zh-CN");
+  DP.timer=setInterval(dpStep,1000);
+}
+function dpStop(){
+  DP.on=false; clearInterval(DP.timer); DP.timer=null;
+  document.body.classList.remove("dictopen");
+  const b=document.getElementById("dictbar"); if(b){ b.classList.remove("on"); b.innerHTML=""; }
+}
+function dpBar(){
+  let b=document.getElementById("dictbar");
+  if(!b){ b=document.createElement("div"); b.id="dictbar"; document.body.appendChild(b); }
+  return b;
+}
+function dpPaint(){
+  const b=dpBar(); b.classList.add("on"); document.body.classList.add("dictopen");
+  const n=DP.items.length, cur=DP.items[DP.i];
+  const left=Math.max(0,DP_GAP-DP.t);
+  const dots=DP.items.map((x,k)=>`<span class="ddot ${k<DP.i?"d":(k===DP.i?"n":"")}"></span>`).join("");
+  b.innerHTML=`<div class="dh"><b>${esc(DP.title)}</b><span>第 ${DP.i+1}/${n} 个</span></div>
+    <div class="dbig">${DP.paused?"已暂停":(DP.show?esc(cur):"听写中")}</div>
+    <div class="dsub">${DP.paused?"点“继续”接着报":(DP.show?"写完就点“下一个”":"写完等下一个，约 "+left+" 秒")}</div>
+    <div class="ddots">${dots}</div>
+    <div class="dbtns">
+      <button class="btn small ghost" id="dpPrev">上一个</button>
+      <button class="btn small ghost" id="dpAgain">重听</button>
+      <button class="btn small" id="dpNext">下一个</button>
+      <button class="btn small ghost" id="dpEnd">结束</button>
+    </div>`;
+  const q=id=>document.getElementById(id);
+  q("dpAgain").addEventListener("click",()=>{ say(DP.items[DP.i],"zh-CN"); });
+  q("dpPrev").addEventListener("click",()=>{ if(DP.i>0){DP.i--;DP.t=1;say(DP.items[DP.i],"zh-CN");dpPaint();} });
+  q("dpNext").addEventListener("click",()=>{ dpAdvance(); });
+  q("dpEnd").addEventListener("click",()=>{ dpStop(); });
+}
+function dpAdvance(){
+  if(DP.i>=DP.items.length-1){ dpFinish(); return; }
+  DP.i++; DP.t=1; DP.show=false;
+  say(DP.items[DP.i],"zh-CN");
+  dpPaint();
+}
+function dpStep(){
+  if(!DP.on||DP.paused) return;
+  DP.t++;
+  if(DP.t===4){ say(DP.items[DP.i],"zh-CN"); }
+  if(DP.t>=DP_GAP){ dpAdvance(); return; }
+  dpPaint();
+}
+function dpFinish(){
+  clearInterval(DP.timer); DP.timer=null;
+  const b=dpBar(); b.classList.add("on"); document.body.classList.add("dictopen");
+  b.innerHTML=`<div class="dh"><b>${esc(DP.title)} · 报完了</b><span>共 ${DP.items.length} 个</span></div>
+    <div class="dsub" style="margin-top:6px">对着答案批一批，错的圈出来重写两遍</div>
+    <div class="dlist">${DP.items.map((w,k)=>`${k+1}. ${esc(w)}`).join("　　")}</div>
+    <div class="dbtns"><button class="btn small" id="dpDone">批完了，关闭</button><button class="btn small ghost" id="dpRestart">再报一遍</button></div>`;
+  document.getElementById("dpDone").addEventListener("click",dpStop);
+  document.getElementById("dpRestart").addEventListener("click",()=>dpStart(DP.title,DP.items));
+  DP.on=false;
+}
+
+function render(){
+  setAccent(); applyDisplay();
+  if(state.tab==="today") renderToday();
+  else if(state.tab==="chinese") renderChinese();
+  else if(state.tab==="quiz") renderQuiz();
+  else if(state.tab==="writing") renderWriting();
+  else if(state.tab==="math") renderSubject("math");
+  else if(state.tab==="english") renderSubject("english");
+  else renderChars();
+  // 事件绑定
+  app.querySelectorAll("[data-tick]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const id = btn.dataset.tick;
+      if(state.done[id]) delete state.done[id]; else state.done[id]=1;
+      save(); render();
+    });
+  });
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    state.tab = b.dataset.tab; save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+document.querySelectorAll(".sem button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".sem button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    state.sem = b.dataset.sem; save(); render();
+  });
+});
+qInput.addEventListener("input",e=>{ state.q = e.target.value.trim(); save(); render(); });
+
+const copyBtn=document.getElementById("copyUrl");
+if(copyBtn){ copyBtn.addEventListener("click",async()=>{
+  const url="https://4mqde5wqsw28g.doubao.link/app/app_17ku2xwwds5";
+  try{ await navigator.clipboard.writeText(url); copyBtn.textContent="已复制"; }
+  catch(e){ const inp=document.getElementById("shareUrl"); inp.focus(); inp.select(); try{document.execCommand("copy"); copyBtn.textContent="已复制";}catch(_){ copyBtn.textContent="长按选中"; } }
+  setTimeout(()=>{copyBtn.textContent="复制链接";},1600);
+}); }
+
+// 初始化按钮状态
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===state.tab));
+document.querySelectorAll(".sem button").forEach(b=>b.classList.toggle("on", b.dataset.sem===state.sem));
+render();
+</script>
+
+<script>
+/* ============ App 外壳：标签栏 / 面板 / 顶部栏 ============ */
+(function(){
+  window.setAccent=function(){};
+  document.documentElement.style.removeProperty("--accent");
+  const TITLE={today:"今天",chinese:"语文",quiz:"语文精练",writing:"写话",math:"数学",english:"英语",chars:"生字表"};
+  const HEADSET={chinese:1,math:1,english:1,chars:1,quiz:1};
+  const MORE_TABS={writing:1,math:1,english:1};
+  const abTitle=document.getElementById("abTitle");
+  const pageHead=document.getElementById("pageHead");
+  const tabbar=document.getElementById("tabbar");
+  const starNum=document.getElementById("starNum");
+  const starNum2=document.getElementById("starNum2");
+  const starTitleEl=document.getElementById("starTitle");
+
+  function sync(){
+    const t=state.tab||"today";
+    abTitle.textContent=TITLE[t]||"今天";
+    pageHead.classList.toggle("on",!!HEADSET[t]);
+    tabbar.querySelectorAll("button[data-tab]").forEach(b=>{
+      const k=b.dataset.tab;
+      b.classList.toggle("on", k===t || (k==="more" && !!MORE_TABS[t]));
+    });
+    document.querySelectorAll(".sem button").forEach(b=>b.classList.toggle("on",b.dataset.sem===state.sem));
+    const n=state.stars||0;
+    if(starNum) starNum.textContent=n;
+    if(starNum2) starNum2.textContent=n;
+    if(starTitleEl) starTitleEl.textContent=titleOf(n);
+    const fb=document.getElementById("fsBtn"), nb=document.getElementById("nightBtn");
+    if(fb) fb.classList.toggle("on",state.fs==="l");
+    if(nb) nb.classList.toggle("on",!!state.night);
+  }
+  window.__sync=sync;
+  window.updateKidBar=sync;
+
+  function fx(){
+    const a=document.getElementById("app");
+    a.classList.remove("in"); void a.offsetWidth; a.classList.add("in");
+  }
+  function go(t){
+    state.tab=t;
+    try{ save(); }catch(e){}
+    sync(); render();
+    window.scrollTo(0,0);
+    fx();
+  }
+  window.__go=go;
+
+  tabbar.querySelectorAll("button[data-tab]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      if(b.dataset.tab==="more"){ openSheet("moreWrap"); return; }
+      go(b.dataset.tab);
+    });
+  });
+
+  /* 面板 */
+  let openId=null;
+  function openSheet(id){
+    if(openId) document.getElementById(openId).classList.remove("on");
+    openId=id;
+    const el=document.getElementById(id);
+    el.classList.add("on");
+    document.body.style.overflow="hidden";
+    if(!(history.state&&history.state.sheet)){ try{ history.pushState({sheet:id},""); }catch(e){} }
+  }
+  function closeSheet(fromPop){
+    if(openId){ document.getElementById(openId).classList.remove("on"); }
+    openId=null; document.body.style.overflow="";
+    if(!fromPop && history.state && history.state.sheet){ try{ history.back(); }catch(e){} }
+  }
+  /* 三关全屏页也进历史栈，返回键先关它 */
+  (function(){
+    const og=window.openGate, cg=window.closeGate;
+    if(typeof og==="function"){
+      window.openGate=function(){ const r=og.apply(this,arguments);
+        if(!(history.state&&history.state.gate)){ try{ history.pushState({gate:1},""); }catch(e){} } return r; };
+    }
+    if(typeof cg==="function"){
+      window.closeGate=function(){ const r=cg.apply(this,arguments);
+        if(history.state&&history.state.gate){ try{ history.back(); }catch(e){} } return r; };
+    }
+  })();
+  /* 安卓返回键：先关面板，再退出 */
+  window.addEventListener("popstate",()=>{
+    const g=document.getElementById("gate");
+    if(g&&g.classList.contains("on")){ g.classList.remove("on"); return; }
+    const sm=document.getElementById("strokeModal");
+    if(sm&&!sm.classList.contains("hidden")){ sm.classList.add("hidden"); return; }
+    if(openId){ closeSheet(true); }
+  });
+  ["moreWrap","setWrap"].forEach(id=>{
+    const el=document.getElementById(id);
+    el.addEventListener("click",e=>{ if(e.target===el) closeSheet(); });
+  });
+  document.querySelectorAll("[data-go]").forEach(b=>{
+    b.addEventListener("click",()=>{ closeSheet(); setTimeout(()=>go(b.dataset.go),160); });
+  });
+  document.getElementById("gearBtn").addEventListener("click",()=>openSheet("setWrap"));
+  document.getElementById("starBadge").addEventListener("click",()=>{
+    if(state.tab!=="today") go("today");
+    else toast("现在是"+(titleOf(state.stars||0))+"，"+(state.stars||0)+" 颗星");
+  });
+
+  /* 顶部栏滚动阴影 */
+  const bar=document.getElementById("appbar");
+  window.addEventListener("scroll",()=>{ bar.classList.toggle("solid",window.scrollY>4); },{passive:true});
+
+  /* 设置行：首次渲染后重建（旧逻辑会清空内容） */
+  const fsBtn=document.getElementById("fsBtn"), nightBtn=document.getElementById("nightBtn");
+  function paintRow(btn,iconId,title,desc){
+    btn.innerHTML=`<svg class="ic"><use href="#${iconId}"/></svg><span class="txt"><b>${title}</b><i>${desc}</i></span><span class="sw"></span>`;
+  }
+  paintRow(fsBtn,"i-text","大字号","字号再大一点，看着不累");
+  paintRow(nightBtn,"i-moon","夜间模式","晚上看手机不刺眼");
+  /* 开关本身由页面原有逻辑处理，这里只保证点击后有轻反馈 */
+  [fsBtn,nightBtn].forEach(b=>b.addEventListener("click",()=>{ setTimeout(()=>{sync();fx();},30); }));
+
+  sync();
+})();
+</script>
+</body>
+</html>
