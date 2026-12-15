@@ -1,5 +1,5 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v5";
+const V = "pai-v6";
 const CORE = [
   "./",
   "./index.html",
@@ -29,7 +29,7 @@ self.addEventListener("activate", (e) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== V).map((k) => caches.delete(k)));
     await self.clients.claim();
-    warmAudio(); // 后台把 181 段音频也存下来
+    warmAudio(); // 后台把全部英文音频也存下来
   })());
 });
 
