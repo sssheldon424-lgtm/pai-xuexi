@@ -279,9 +279,9 @@ svg.defs{position:absolute;width:0;height:0;overflow:hidden}
 .story{padding:15px 16px 16px}
 .story h4{margin:0 0 8px;font-family:var(--font-disp);font-size:16px;font-weight:600}
 .story p{margin:0;font-size:14.5px;line-height:1.8;color:var(--ink)}
-.sq{margin-top:12px;padding:11px 12px;border-radius:10px;background:var(--bg2);font-size:13px;line-height:1.65;color:var(--ink2)}
+.sq{margin-top:12px;padding:12px 13px;border-radius:10px;background:var(--bg2);font-size:14.5px;line-height:1.7;color:var(--ink2)}
 .sq b{color:var(--ink);font-weight:650}
-.sa{margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ok)}
+.sa{margin-top:10px;font-size:17px;line-height:1.75;font-weight:700;color:var(--ok);background:var(--bg2);border-radius:12px;padding:10px 13px}
 
 /* ---------- 按钮 ---------- */
 .btn{
@@ -929,6 +929,14 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 .seg button.on{background:var(--accent);color:#fff}
 .dchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;margin:0 -2px;scrollbar-width:none}
 .dchips::-webkit-scrollbar{display:none}
+/* 答案区：字大、有底色，孩子好认 */
+.qcard .qhead .btn.reveal{margin-left:auto;height:30px;padding:0 14px;font-size:13px;border-radius:999px;background:var(--bg2);color:var(--ink);box-shadow:none;font-weight:700}
+.ansbox{margin-top:14px;border-top:1px dashed var(--line);padding-top:13px}
+.ansc{font-size:18px;line-height:1.7;font-weight:700;background:var(--bg2);border-radius:14px;padding:13px 15px;word-break:break-word}
+.anslab{display:inline-block;background:var(--accent);color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:9px;vertical-align:3px}
+.ansbox .qtipl{border-top:0;margin-top:11px;padding-top:0;font-size:14.5px;line-height:1.75;color:var(--ink2)}
+.ansbox .judge{margin-top:14px;display:flex;gap:10px}
+.ansbox .judge .btn.small{height:42px;padding:0 20px;font-size:14.5px;border-radius:999px}
 .replink{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border-radius:22px;padding:13px 16px;box-shadow:var(--sh-card);margin:14px 0 14px;text-align:left}
 .replink .txt{flex:1;min-width:0}
 .replink .txt b{display:block;font-size:14.5px;color:var(--ink)}
@@ -1669,10 +1677,9 @@ function qCardHtml(sem,i,n){
   const at=state.quizAt&&state.quizAt[qid];
   const due=v===0&&at&&(Date.now()-at>3*86400000);
   return `<div class="qcard ${cls}" data-qid="${qid}">
-    <div class="qhead"><span class="qk">${esc(q.k)}</span><span class="qnum">第 ${n} 题</span>${due?'<span class="due">该复习了</span>':""}</div>
+    <div class="qhead"><span class="qk">${esc(q.k)}</span><span class="qnum">第 ${n} 题</span>${due?'<span class="due">该复习了</span>':""}<button class="btn reveal">${open?"收起答案":"看答案"}</button></div>
     ${q.pg&&PASSAGES[q.pg]?`<div class="pasg">${esc(PASSAGES[q.pg])}</div>`:""}
     <div class="qtext">${esc(q.q).replace(/\n/g,"<br>")}</div>
-    <button class="btn reveal">${open?"收起答案":"看答案"}</button>
     <div class="ansbox ${open?"":"hidden"}">
       <div class="ansc"><span class="anslab">答案</span>${esc(q.a)}</div>
       ${q.tip?`<div class="qtipl">${esc(q.tip)}</div>`:""}
@@ -1685,10 +1692,9 @@ function qCardObj(p,n){
   const qid=p.qid, v=state.quiz[qid], open=state.openQ===qid;
   const cls=v===1?"qok":(v===0?"qno":"");
   return `<div class="qcard ${cls}" data-qid="${qid}">
-    <div class="qhead"><span class="qk">${esc(p.k)}</span><span class="qnum">第 ${n} 题</span></div>
+    <div class="qhead"><span class="qk">${esc(p.k)}</span><span class="qnum">第 ${n} 题</span><button class="btn reveal">${open?"收起答案":"看答案"}</button></div>
     ${p.pg&&PASSAGES[p.pg]?`<div class="pasg">${esc(PASSAGES[p.pg])}</div>`:""}
     <div class="qtext">${esc(p.q).replace(/\n/g,"<br>")}</div>
-    <button class="btn reveal">${open?"收起答案":"看答案"}</button>
     <div class="ansbox ${open?"":"hidden"}">
       <div class="ansc"><span class="anslab">答案</span>${esc(p.a)}</div>
       ${p.tip?`<div class="qtipl">${esc(p.tip)}</div>`:""}
@@ -2406,6 +2412,11 @@ const ttsAudio = new Audio();
 ttsAudio.preload="auto";
 ttsAudio.crossOrigin="anonymous";
 let ttsFail=false;
+/* 英语放慢一点：0.85 倍速，孩子听清每个音 */
+function setPlayRate(lang){
+  const r = (lang||"").indexOf("en")===0 ? 0.85 : 1;
+  try{ ttsAudio.defaultPlaybackRate = r; ttsAudio.playbackRate = r; }catch(e){}
+}
 
 /* 英语统一用美式发音的在线语音（比设备自带语音稳定、口音统一） */
 function ttsUrl(text, lang){
@@ -2417,6 +2428,7 @@ function ttsUrl(text, lang){
 function playOnlineTTS(text, lang, onFail){
   ttsAudio.pause();
   ttsAudio.src = ttsUrl(text, lang);
+  setPlayRate(lang);
   const p = ttsAudio.play();
   if(p && p.catch){
     p.catch(()=>{ if(onFail) onFail(); });
@@ -2428,6 +2440,7 @@ function playOnlineTTS(text, lang, onFail){
 function playFile(src, text, lang){
   ttsAudio.pause();
   ttsAudio.src = src;
+  setPlayRate(lang);
   const p = ttsAudio.play();
   if(p && p.catch) p.catch(()=>{ playOnlineTTS(text, lang, ()=>speak(text, lang)); });
   ttsAudio.onerror = ()=>{ playOnlineTTS(text, lang, ()=>speak(text, lang)); };
@@ -2460,7 +2473,7 @@ function speak(txt, lang){
     const synth=window.speechSynthesis;
     const u=new SpeechSynthesisUtterance(txt);
     u.lang=lang;
-    u.rate = lang.indexOf("en")===0 ? 0.9 : 0.72;
+    u.rate = lang.indexOf("en")===0 ? 0.78 : 0.72;
     u.pitch = 1;
     const v=goodVoice(lang);
     if(v) u.voice=v;
