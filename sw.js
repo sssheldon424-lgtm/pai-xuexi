@@ -1,5 +1,5 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v18";
+const V = "pai-v19";
 const CORE = [
   "./",
   "./index.html",
