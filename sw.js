@@ -1,12 +1,11 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v23";
+const V = "pai-v24";
 const CORE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./audio-list.json",
   "./assets/hanzi-writer.min.js",
-  "./assets/strokes.json",
   "./assets/icon-180.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
@@ -67,26 +66,30 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // 外部资源不接管
 
-  // 打开/刷新页面：优先网络（保证更新），断网回落到缓存
+  // 打开/刷新页面：网络优先但最多等 4 秒，弱网也不至于一直白屏
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       const c = await caches.open(V);
+      let fresh = null;
       try {
-        const fresh = await fetch(req);
-        if (fresh && fresh.ok) {
+        fresh = await Promise.race([
+          fetch(req),
+          new Promise((res) => setTimeout(() => res(null), 4000))
+        ]);
+      } catch (_) { fresh = null; }
+      if (fresh && fresh.ok) {
+        try {
           c.put("./index.html", fresh.clone());
           c.put("./", fresh.clone());
-        }
+        } catch (_) {}
         return fresh;
-      } catch (_) {
-        return (await c.match("./index.html")) ||
-               (await c.match("./")) ||
-               (await c.match(req)) ||
-               new Response("离线中，请先联网打开一次", {
-                 status: 503,
-                 headers: { "Content-Type": "text/plain; charset=utf-8" }
-               });
       }
+      const hit = (await c.match("./index.html")) || (await c.match("./"));
+      if (hit) return hit;
+      return new Response("离线中，请先联网打开一次", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
     })());
     return;
   }

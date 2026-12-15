@@ -2630,13 +2630,17 @@ function packPaint(){
     if(el) el.textContent = PACK_ST==="ready" ? "已就绪（离线可用）" : (PACK_ST==="loading" ? ("下载中 " + PACK_PCT + "%") : "等待下载");
   }catch(e){}
 }
+let DB_P = null;
 function dbOpen(){
-  return new Promise((res,rej)=>{
+  if(DB_P) return DB_P;
+  DB_P = new Promise((res,rej)=>{
     const r = indexedDB.open("pai-audio", 1);
-    r.onupgradeneeded = ()=>{ r.result.createObjectStore("k"); };
+    r.onupgradeneeded = ()=>{ try{ r.result.createObjectStore("k"); }catch(e){} };
     r.onsuccess = ()=>res(r.result);
-    r.onerror = ()=>rej(r.error);
+    r.onerror = ()=>{ DB_P = null; rej(r.error); };
   });
+  DB_P.catch(()=>{ DB_P = null; });
+  return DB_P;
 }
 function dbGet(k){
   return dbOpen().then(db=>new Promise(res=>{
@@ -2652,7 +2656,8 @@ function dbPut(k,v){
 }
 async function loadPack(){
   const ver = await dbGet("ver");
-  const cached = (ver === PACK_VER) ? await dbGet("bin") : null;
+  let cached = (ver === PACK_VER) ? await dbGet("bin") : null;
+  if(cached && typeof cached.arrayBuffer === "function"){ try{ cached = await cached.arrayBuffer(); }catch(e){ cached = null; } }
   if(cached && cached.byteLength === PACK_SIZE){
     PACKBUF = cached; PACK_ST = "ready"; packPaint(); return;
   }
@@ -2674,25 +2679,15 @@ async function loadPack(){
       }
       if(got < total) continue;
       PACKBUF = buf.buffer; PACK_ST = "ready"; PACK_PCT = 100; packPaint();
-      dbPut("bin", PACKBUF); dbPut("ver", PACK_VER);
+      dbPut("bin", new Blob([PACKBUF])); dbPut("ver", PACK_VER);
       return;
     }catch(err){ /* 换下一个源 */ }
   }
   PACK_ST = "error"; packPaint();
 }
 if(typeof indexedDB !== "undefined"){
-  setTimeout(()=>{ loadPack(); }, 600);
+  setTimeout(()=>{ loadPack(); }, 2600);
 }
-/* 笔顺数据预热：等语音整包下完再拉，避免手机上和 5.8MB 语音抢带宽 */
-(function stkWarm(){
-  let n = 0;
-  const t = setInterval(()=>{
-    n++;
-    let done = false;
-    try{ done = (PACK_ST === "ready" || PACK_ST === "error"); }catch(e){ done = true; }
-    if(done || n >= 12){ clearInterval(t); setTimeout(()=>{ try{ loadStrokes(); }catch(e){} }, 1200); }
-  }, 2500);
-})();
 
 function say(text, lang, el){
   if(!text) return;
@@ -2743,9 +2738,8 @@ function loadHanzi(cb){
   document.head.appendChild(s);
 }
 
-/* 笔顺数据：整册 373 个会写字（约 840KB）。多源 + 超时 + 本地缓存，失败可重试 */
-const STK_SRC=[["https://aka.doubaocdn.com/s/zsQT7QgBa1",9000],["./assets/strokes.json",12000]];
-const STK_VER="20261215a";
+/* 笔顺数据：整册 373 个会写字（约 840KB）。先读本地（离线缓存命中即零网络），失败换 CDN */
+const STK_SRC=[["./assets/strokes.json",5000],["https://aka.doubaocdn.com/s/zsQT7QgBa1",8000]];
 let STROKES=null, strokesP=null;
 function stkPaint(t){ document.querySelectorAll("[data-stk]").forEach(e=>{ e.textContent=t; }); }
 function stkFetch(u,ms){
@@ -2763,19 +2757,11 @@ function loadStrokes(){
   if(STROKES) return Promise.resolve(STROKES);
   if(strokesP) return strokesP;
   strokesP = (async()=>{
-    try{
-      const c = await dbGet("stk");
-      if(c && c.ver===STK_VER && c.data && Object.keys(c.data).length>50){ STROKES=c.data; return c.data; }
-    }catch(e){}
     for(const [u,ms] of STK_SRC){
       try{
         stkPaint("笔顺数据下载中…第一次要几秒钟");
         const d = await stkFetch(u, ms);
-        if(d && Object.keys(d).length>50){
-          STROKES=d; stkPaint("");
-          dbPut("stk",{ver:STK_VER,data:d}).catch(()=>{});
-          return d;
-        }
+        if(d && Object.keys(d).length>50){ STROKES=d; stkPaint(""); return d; }
       }catch(e){}
     }
     stkPaint("");
@@ -3114,7 +3100,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const APP_V = "v17 · 2026-12-15";
+const APP_V = "v18 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
