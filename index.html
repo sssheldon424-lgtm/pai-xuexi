@@ -2249,6 +2249,7 @@ document.getElementById("nightBtn").addEventListener("click",()=>{
   state.night=!state.night; save(); applyDisplay();
   toast(state.night?"夜间模式，睡前看眼睛不累":"已切回白天模式");
 });
+let voiceDemoT=null;
 const VOICE_NAMES={m:"英式男声（推荐）",f:"英式女声",s:"设备系统语音"};
 function paintVoice(){
   const el=document.getElementById("voiceName");
@@ -2259,7 +2260,9 @@ document.getElementById("voiceBtn").addEventListener("click",()=>{
   state.voice = order[(order.indexOf(state.voice||"m")+1)%3];
   save(); paintVoice();
   toast("英语发音："+VOICE_NAMES[state.voice]);
-  setTimeout(()=>say("Good morning! Let us read English together.","en-GB"),260);
+  clearTimeout(voiceDemoT);
+  stopSpeech(); stopAudio();
+  voiceDemoT = setTimeout(()=>say("Good morning!","en-GB"),280);
 });
 paintVoice();
 document.getElementById("resetStars").addEventListener("click",()=>{
@@ -2440,6 +2443,15 @@ const ttsAudio = new Audio();
 ttsAudio.preload="auto";
 ttsAudio.crossOrigin="anonymous";
 let ttsFail=false;
+/* 全局播放序号 + 兜底定时器：保证任何时刻只有一路声音，旧回调一律作废 */
+let playSeq = 0, fbTimer = null;
+function stopAudio(){
+  clearTimeout(fbTimer); fbTimer = null;
+  try{ ttsAudio.pause(); }catch(e){}
+}
+function stopSpeech(){
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+}
 /* 本地音频已按慢速生成，速率保持 1；仅在线兜底时放慢 */
 function setPlayRate(lang, local){
   const r = (lang||"").indexOf("en")===0 ? (local?0.88:0.68) : 1;
@@ -2454,30 +2466,37 @@ function ttsUrl(text, lang){
 }
 
 function playOnlineTTS(text, lang, onFail){
-  ttsAudio.pause();
+  const seq = ++playSeq;
+  stopSpeech(); stopAudio();
   ttsAudio.src = ttsUrl(text, lang);
   setPlayRate(lang, false);
+  let failed = false;
+  const once = ()=>{ if(failed) return; failed = true; if(seq!==playSeq) return; if(onFail) onFail(); };
   const p = ttsAudio.play();
-  if(p && p.catch){
-    p.catch(()=>{ if(onFail) onFail(); });
-  }
-  ttsAudio.onerror = ()=>{ if(onFail) onFail(); };
+  if(p && p.catch) p.catch(once);
+  ttsAudio.onerror = once;
 }
 
 /* 本地标准英音（Neural TTS，已预先生成慢速），失败再走在线语音，最后退到系统语音 */
 function playFile(src, text, lang){
-  ttsAudio.pause();
+  const seq = ++playSeq;
+  stopSpeech(); stopAudio();
   ttsAudio.src = src;
   setPlayRate(lang, true);
   let ok = false;
   const done = ()=>{ ok = true; };
   try{ ttsAudio.addEventListener("playing", done, { once:true }); }catch(e){}
-  const fallback = ()=>{ if(ok) return; ok = true; if(!speak(text, lang)) playOnlineTTS(text, lang, ()=>{}); };
+  const fallback = ()=>{
+    if(ok || seq !== playSeq) return;   /* 已被新的朗读取代，直接作废 */
+    ok = true;
+    /* 彻底断开这一路，避免"迟到的数据"在系统语音开口后再响一次 */
+    try{ ttsAudio.pause(); ttsAudio.removeAttribute("src"); ttsAudio.load(); }catch(e){}
+    if(!speak(text, lang)) playOnlineTTS(text, lang, ()=>{});
+  };
   const p = ttsAudio.play();
   if(p && p.catch) p.catch(fallback);
   ttsAudio.onerror = fallback;
-  /* 本地音频 1.6 秒还没响（多半是缓存还没下完/网络慢），立刻改用在线音源兜底 */
-  setTimeout(fallback, 1600);
+  fbTimer = setTimeout(fallback, 1600);
 }
 
 function goodVoice(lang){
@@ -2504,6 +2523,7 @@ function speak(txt, lang){
   if(!("speechSynthesis" in window)) return false;
   lang = lang || (/[a-zA-Z]/.test(txt) ? "en-US" : "zh-CN");
   try{
+    stopAudio();
     const synth=window.speechSynthesis;
     const u=new SpeechSynthesisUtterance(txt);
     u.lang=lang;
@@ -2535,6 +2555,7 @@ function say(text, lang, el){
   const now=Date.now();
   if(text===lastSayS && now-lastSayT<380) return;
   lastSayT=now; lastSayS=text;
+  clearTimeout(voiceDemoT); voiceDemoT=null;
   clearTimeout(noSoundT);
   soundOk=false;
   noSoundT=setTimeout(()=>{
@@ -2552,10 +2573,12 @@ function say(text, lang, el){
     playOnlineTTS(text, lang, ()=>speak(text, lang));
     return;
   }
+  const zhSeq = ++playSeq;
   let started=false;
   try{ started = speak(text, lang); }catch(e){ started=false; }
   if(!started){ playOnlineTTS(text, lang, ()=>toast("朗读失败，请检查网络或在系统设置里开启语音")); return; }
   setTimeout(()=>{
+    if(zhSeq !== playSeq) return;   /* 期间点了别的，忽略 */
     let speaking=false;
     try{ speaking = window.speechSynthesis.speaking || window.speechSynthesis.pending; }catch(e){}
     if(!speaking) playOnlineTTS(text, lang, ()=>toast("朗读失败，请检查网络或在系统设置里开启语音"));
