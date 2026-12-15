@@ -3175,7 +3175,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const PAGE_SW_VER = "pai-v26";
+const PAGE_SW_VER = "pai-v27";
 async function paiCheckUpdate(force){
   try{
     if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
@@ -3202,7 +3202,7 @@ async function paiCheckUpdate(force){
 try{ document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
 setTimeout(()=>paiCheckUpdate(false), 4000);
 
-const APP_V = "v20 · 2026-12-15";
+const APP_V = "v21 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
