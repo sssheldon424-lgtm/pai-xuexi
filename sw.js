@@ -1,10 +1,12 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v16";
+const V = "pai-v18";
 const CORE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./audio-list.json",
+  "./assets/hanzi-writer.min.js",
+  "./assets/strokes.json",
   "./assets/icon-180.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
