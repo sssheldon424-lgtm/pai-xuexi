@@ -2742,37 +2742,103 @@ function loadHanzi(cb){
   document.head.appendChild(s);
 }
 
-/* 笔顺数据：整册 373 个会写字（约 840KB）。先读本地（离线缓存命中即零网络），失败换 CDN */
-const STK_SRC=[["./assets/strokes.json",5000],["https://aka.doubaocdn.com/s/zsQT7QgBa1",8000]];
-let STROKES=null, strokesP=null;
+/* 笔顺数据：整册 373 个会写字（约 840KB）。
+   顺序：本地 ./assets/strokes.json（SW 已预缓存，命中即零网络）→ CDN 兜底 → 本地重试一次
+   失败时 STROKES 保持 null，点「重播」可以重新走一遍完整链路 */
+const STK_SRC=[
+  ["./assets/strokes.json", 6000],
+  ["https://aka.doubaocdn.com/s/zsQT7QgBa1", 9000],
+  ["./assets/strokes.json", 12000]
+];
+const STK_MIN = 50;                       // 少于这个条目数视为异常数据
+let STROKES=null, strokesP=null, strokesFail=null;
+window.__paiStrokeLog = window.__paiStrokeLog || [];
+function stkLog(msg, extra){
+  try{
+    const line = "[笔画] " + msg + (extra ? " " + JSON.stringify(extra) : "");
+    window.__paiStrokeLog.push({ t: Date.now(), msg: msg, extra: extra || null });
+    if(window.__paiStrokeLog.length > 40) window.__paiStrokeLog.shift();
+    if(window.console && console.warn) console.warn(line);
+  }catch(e){}
+}
 function stkPaint(t){ document.querySelectorAll("[data-stk]").forEach(e=>{ e.textContent=t; }); }
-function stkFetch(u,ms){
-  return new Promise((res,rej)=>{
-    const c=(typeof AbortController!=="undefined")?new AbortController():null;
-    let done=false;
-    const to=setTimeout(()=>{ done=true; if(c){ try{c.abort();}catch(e){} } rej(new Error("timeout")); }, ms);
-    fetch(u, c?{signal:c.signal,cache:"no-cache"}:{cache:"no-cache"})
-      .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
-      .then(d=>{ if(done) return; clearTimeout(to); res(d); })
-      .catch(e=>{ if(done) return; clearTimeout(to); rej(e); });
+
+/* 单源抓取：区分 网络错误 / 超时 / HTTP 状态 / JSON 解析失败，便于排查 iOS */
+function stkFetch(u, ms){
+  return new Promise((res, rej)=>{
+    const t0 = Date.now();
+    let done = false, ctl = null;
+    try{ if(typeof AbortController !== "undefined") ctl = new AbortController(); }catch(e){ ctl = null; }
+    const to = setTimeout(()=>{
+      done = true;
+      if(ctl){ try{ ctl.abort(); }catch(e){} }
+      stkLog("超时", { url: u, ms: ms });
+      rej(new Error("timeout@" + ms));
+    }, ms);
+    let req;
+    try{
+      req = fetch(u, ctl ? { signal: ctl.signal, cache: "no-cache" } : { cache: "no-cache" });
+    }catch(e){
+      clearTimeout(to); done = true; stkLog("fetch 同步抛错", { url: u, err: String(e) }); rej(e); return;
+    }
+    req.then(r=>{
+      if(done) return null;
+      if(!r || !r.ok){
+        const st = r ? r.status : "no-response";
+        throw Object.assign(new Error("HTTP " + st), { __http: st });
+      }
+      stkLog("响应正常", { url: u, status: r.status, ms: Date.now() - t0 });
+      return r.text();
+    }).then(txt=>{
+      if(done || txt == null) return;
+      if(!txt){ throw new Error("empty-body"); }
+      let d;
+      try{
+        d = JSON.parse(txt);
+      }catch(e){
+        stkLog("JSON 解析失败", { url: u, len: txt.length, head: txt.slice(0, 60) });
+        throw new Error("json-parse");
+      }
+      clearTimeout(to); done = true;
+      const n = (d && typeof d === "object") ? Object.keys(d).length : 0;
+      stkLog("解析完成", { url: u, chars: n, ms: Date.now() - t0 });
+      if(n < STK_MIN) throw new Error("too-few-chars:" + n);
+      res(d);
+    }).catch(e=>{
+      if(done) { return; }
+      clearTimeout(to); done = true;
+      if(!e || !/^(timeout|json-parse|too-few|empty)/.test(String(e.message || ""))){
+        stkLog("请求失败", { url: u, err: String((e && e.message) || e) });
+      }
+      rej(e);
+    });
   });
 }
+
 function loadStrokes(){
   if(STROKES) return Promise.resolve(STROKES);
   if(strokesP) return strokesP;
   strokesP = (async()=>{
-    for(const [u,ms] of STK_SRC){
+    for(let i = 0; i < STK_SRC.length; i++){
+      const u = STK_SRC[i][0], ms = STK_SRC[i][1];
       try{
         stkPaint("笔顺数据下载中…第一次要几秒钟");
         const d = await stkFetch(u, ms);
-        if(d && Object.keys(d).length>50){ STROKES=d; stkPaint(""); return d; }
-      }catch(e){}
+        STROKES = d; strokesFail = null; stkPaint("");
+        stkLog("就绪", { from: u, chars: Object.keys(d).length });
+        return d;
+      }catch(e){
+        stkLog("换下一个源", { idx: i, url: u, err: String((e && e.message) || e) });
+      }
     }
+    /* 全部失败：保留 null，下次点「重播」会重新走完整链路 */
+    STROKES = null;
+    strokesFail = new Error("all-sources-failed");
     stkPaint("");
-    STROKES={};
-    return {};
+    stkLog("全部源失败");
+    return null;
   })();
-  strokesP.then(()=>{ strokesP=null; }, ()=>{ strokesP=null; });
+  strokesP.then(()=>{ strokesP = null; }, ()=>{ strokesP = null; });
   return strokesP;
 }
 
@@ -2784,8 +2850,9 @@ function drawStroke(ch, targetId, msgId){
   t.innerHTML = "";
   loadStrokes().then(map=>{
     const data = map && map[ch];
-    if(!window.HanziWriter){ msg.textContent = "笔顺组件没加载出来，刷新一次试试"; return; }
-    if(!data){ msg.textContent = "笔顺数据没下载成功，点「重播」再试一次"; return; }
+    if(!window.HanziWriter){ msg.textContent = "笔顺组件没加载出来，刷新一次试试"; stkLog("HanziWriter 未加载"); return; }
+    if(!map){ msg.textContent = "笔顺数据没下载成功，点「重播」再试一次"; stkLog("笔顺数据不可用，等待重播重试"); return; }
+    if(!data){ msg.textContent = "这个字暂时没有笔顺数据"; stkLog("字数据缺失", { ch: ch }); return; }
     try{
       const w = window.HanziWriter.create(tid, ch, {
         width:250, height:250, padding:8, showOutline:true,
@@ -2794,7 +2861,11 @@ function drawStroke(ch, targetId, msgId){
       });
       w.animateCharacter();
       msg.textContent = "“" + ch + "” 共 " + (data.strokes ? data.strokes.length : "?") + " 画";
-    }catch(e){ msg.textContent = "这个字暂时无法演示"; }
+      stkLog("动画开始", { ch: ch, strokes: data.strokes ? data.strokes.length : 0 });
+    }catch(e){
+      msg.textContent = "这个字暂时无法演示";
+      stkLog("HanziWriter 初始化失败", { ch: ch, err: String((e && e.message) || e) });
+    }
   });
 }
 
@@ -3104,7 +3175,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const PAGE_SW_VER = "pai-v25";
+const PAGE_SW_VER = "pai-v26";
 async function paiCheckUpdate(force){
   try{
     if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
@@ -3131,7 +3202,7 @@ async function paiCheckUpdate(force){
 try{ document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
 setTimeout(()=>paiCheckUpdate(false), 4000);
 
-const APP_V = "v19 · 2026-12-15";
+const APP_V = "v20 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
