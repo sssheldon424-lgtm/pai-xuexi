@@ -1,8 +1,8 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v28";
+const V = "pai-v29";
 
 /* 页面镜像：GitHub Pages 偶发 503 时，从这里兜底取页面，避免装出一个“空心”的新版本 */
-const INDEX_MIRROR = "https://aka.doubaocdn.com/s/hbY02WgUVC";
+const INDEX_MIRROR = "https://aka.doubaocdn.com/s/FcmBYWSiLo";
 
 /* 关键资源：页面 + 笔顺数据 + 字体（离线必备） */
 const CORE = [
