@@ -462,8 +462,8 @@ body.dictopen #app{padding-bottom:190px}
 
 /* ---------- 杂项 ---------- */
 .speakable,.word,.sents,.spk{transition:color .18s,background .18s}
-.word{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border-radius:9px;padding:5px 10px;font-size:14px;margin:0 6px 6px 0}
-.sents{display:block;font-size:14.5px;line-height:1.7;padding:9px 11px;border-radius:10px;background:var(--bg2);margin-bottom:7px}
+.word{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:10px;padding:6px 11px;font-size:18px;margin:0 6px 7px 0}
+.sents{display:block;font-size:16.5px;line-height:1.7;padding:9px 11px;border-radius:10px;background:var(--bg2);margin-bottom:7px}
 .spk{width:20px;height:20px;display:inline-grid;place-items:center;color:var(--accent);font-size:12px;flex:none}
 .saying{outline:2px solid var(--accent);outline-offset:1px}
 .gsent.saying{outline:none;background:color-mix(in srgb,var(--accent) 12%,var(--bg2))}
@@ -507,7 +507,7 @@ footer{padding:8px 18px 40px;font-size:11.5px;line-height:1.8;color:var(--ink3);
 .word b{font-weight:650}
 .sents>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .sents>div:last-child{border-bottom:0}
-.sents span{color:var(--ink2);font-size:13px}
+.sents span{color:var(--ink2);font-size:14.5px}
 .sents{background:var(--surface);border-radius:14px;padding:6px 13px;margin-top:8px;box-shadow:var(--sh-card)}
 
 /* ---- 第二轮修正 ---- */
@@ -731,7 +731,7 @@ body.night::before{opacity:.12}
 .grid .item{padding:20px}
 .grid .item h5{font-size:17px;font-weight:800}
 .grid .item ul{font-size:14px}
-.word{background:var(--bg);border-radius:14px;padding:9px 14px;font-weight:700}
+.word{background:var(--bg);border-radius:14px;padding:10px 15px;font-weight:700}
 .sents{background:var(--surface);border-radius:var(--r-card);padding:10px 18px;box-shadow:var(--sh-card)}
 .sents span{color:var(--ink2)}
 .demo{background:var(--accent-soft);border-radius:18px;padding:14px 16px}
@@ -971,21 +971,21 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 .pasg{background:#F1F6FB;border-left:3px solid #9CC8E8;border-radius:8px;padding:9px 12px;margin:2px 0 10px;font-size:13.5px;line-height:1.75;color:#3d4b5c;white-space:pre-wrap}
 .dchips button.on{background:var(--accent);color:#fff}
 .dchips button{flex:none;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--surface);color:var(--ink2);box-shadow:var(--sh-card);white-space:nowrap}
-.dict-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:12.5px;color:var(--ink2)}
+.dict-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:14px;color:var(--ink2)}
 .wgrid{display:grid;gap:7px}
-.wrow{background:var(--surface);border-radius:14px;padding:9px 12px;box-shadow:var(--sh-card)}
+.wrow{background:var(--surface);border-radius:14px;padding:12px 14px;box-shadow:var(--sh-card)}
 .wrow .wh{display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px;padding:2px 0}
 .wrow .wh:active{background:var(--bg2)}
 .wrow .wh .spk{opacity:.75}
-.wrow .ww{font-size:15.5px;font-weight:650;letter-spacing:.2px}
-.wrow .wz{font-size:12.5px;color:var(--ink3);flex:1}
-.wtag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;font-style:normal;flex:none}
+.wrow .ww{font-size:22px;font-weight:700;letter-spacing:.2px;line-height:1.2}
+.wrow .wz{font-size:15px;color:var(--ink2);flex:1;line-height:1.3}
+.wtag{font-size:12px;padding:3px 8px;border-radius:20px;font-weight:600;font-style:normal;flex:none}
 .wtag.lv3{background:#FFEDE6;color:#C2410C}
 .wtag.lv2{background:#E8F1FC;color:#0369A1}
 .wtag.lv1{background:#F1EFEA;color:#8A8578}
-.wrow .wdeg{margin-top:4px;font-size:12.5px;color:var(--ink2);line-height:1.45}
-.wrow .wdeg span{display:block;font-size:11.5px;color:var(--ink3);margin-top:0}
-.wtick{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--line);flex:none;background:none}
+.wrow .wdeg{margin-top:7px;font-size:16px;color:var(--ink);line-height:1.5}
+.wrow .wdeg span{display:block;font-size:15px;color:var(--ink2);margin-top:3px}
+.wtick{width:27px;height:27px;border-radius:50%;border:1.5px solid var(--line);flex:none;background:none}
 .wtick.on{background:var(--accent);border-color:var(--accent)}
 .wrow.on .ww{color:var(--ink3)}
 body.night .wtag.lv3{background:#3A2419;color:#F0A882}
@@ -3114,7 +3114,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const APP_V = "v16 · 2026-12-15";
+const APP_V = "v17 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
@@ -3336,6 +3336,11 @@ function dpFinish(){
 
 function render(){
   setAccent(); applyDisplay();
+  try{
+    const PH={english:"搜索单词、句子",good:"搜索课文、好词、句子",chinese:"搜索课文、生字、词语"};
+    const qi=document.getElementById("q");
+    if(qi) qi.placeholder = PH[state.tab] || "搜索课文、生字、单词";
+  }catch(e){}
   if(state.tab==="today") renderToday();
   else if(state.tab==="chinese") renderChinese();
   else if(state.tab==="bank") renderBank();
