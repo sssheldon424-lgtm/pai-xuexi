@@ -1,26 +1,18 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v29";
+const V = "pai-v30";
 
 /* 页面镜像：GitHub Pages 偶发 503 时，从这里兜底取页面，避免装出一个“空心”的新版本 */
-const INDEX_MIRROR = "https://aka.doubaocdn.com/s/FcmBYWSiLo";
+const INDEX_MIRROR = "https://aka.doubaocdn.com/s/9tx5tmaDm2";
 
-/* 关键资源：页面 + 笔顺数据 + 字体（离线必备） */
+/* 首屏必备：只放页面和几个小文件。
+   字体、笔顺、单字数据都改成"用到才缓存"，安装阶段不再拉 2MB，
+   弱网下也能几秒装完，之后再次打开就走缓存秒开。 */
 const CORE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./audio-list.json",
   "./assets/hanzi-writer.min.js",
-  "./assets/strokes.json",
-  "./assets/icon-180.png",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png",
-  "./assets/icon-maskable-512.png",
-  "./assets/fonts/MiSans-Regular.woff2",
-  "./assets/fonts/MiSans-Medium.woff2",
-  "./assets/fonts/MiSans-Semibold.woff2",
-  "./assets/fonts/MiSans-Demibold.woff2",
-  "./assets/fonts/MiSans-Bold.woff2"
+  "./assets/icon-192.png"
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -90,11 +82,9 @@ self.addEventListener("install", (e) => {
       try { await c.put("./", html.clone()); } catch (_) {}
     }
 
-    /* 再并发出小文件（3 个一起下，比一个个排队快得多） */
+    /* 其余几个小文件并发出 */
     const rest = CORE.filter((u) => u !== "./" && u !== "./index.html");
-    const light = rest.filter((u) => !/strokes\.json$/.test(u));
-    const heavy = rest.filter((u) => /strokes\.json$/.test(u));
-    const queue = light.slice();
+    const queue = rest.slice();
     async function worker() {
       while (queue.length) {
         const u = queue.shift();
@@ -102,13 +92,7 @@ self.addEventListener("install", (e) => {
         if (!ok) soft.push(u);
       }
     }
-    await Promise.all([worker(), worker(), worker()]);
-
-    /* 859KB 的笔顺数据最后单独下，超时放宽（弱网需要时间），但不影响页面先能用 */
-    for (const u of heavy) {
-      const ok = await cacheOne(c, u, 2, 30000, null);
-      if (!ok) soft.push(u);
-    }
+    await Promise.all([worker(), worker()]);
 
     /* 页面本体拿不到就不激活新版本：宁可继续用旧的，也不留一个打不开的壳 */
     if (!htmlOK) throw new Error("core html not cached");

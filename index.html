@@ -836,11 +836,6 @@ body.night .dplay{color:#1A1A1A}
 body.night .appbar::after{content:none}
 
 /* ===== MiSans 字体（随包内置，离线可用） ===== */
-@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Semibold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Demibold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Bold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
 
 /* ===== 派学习 · 品牌蓝（#1396F6） ===== */
 :root{
@@ -1101,10 +1096,10 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
       <svg class="ic"><use href="#i-star"/></svg>
       <span class="txt"><b>星星清零</b><i>称号从头开始算，做题记录不受影响</i></span>
     </button>
-    <div class="srow" style="align-items:center;cursor:default">
+    <button class="srow" id="packBtn">
       <svg class="ic"><use href="#i-speaker"/></svg>
-      <span class="txt"><b>英语语音包</b><i id="packSt">等待下载</i></span>
-    </div>
+      <span class="txt"><b>下载全部语音（离线用）</b><i id="packSt">平时不用下，点词就下那一个（约 5KB）</i></span>
+    </button>
     <button class="srow" id="updBtn">
       <svg class="ic"><use href="#i-star"/></svg>
       <span class="txt"><b>检查更新</b><i>如果觉得不对、或版本号没变，点这里强制刷新一次</i></span>
@@ -1118,6 +1113,16 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
 </div>
 
 <script>
+/* 字体放到首屏之后再加载：先让系统字体把内容立刻画出来，
+   不等 1MB 字体下载；加载完自动换成 MiSans（字形差异极小）。
+   想回退成"字体优先"，把下面 deferFonts() 里的 delay 改成 0 即可。 */
+const FONT_CSS = '@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}\n@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}\n@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Semibold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}\n@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Demibold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}\n@font-face{font-family:"MiSans";src:url("assets/fonts/MiSans-Bold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}';
+function deferFonts(){
+  if(document.getElementById("ffDefer")) return;
+  const st = document.createElement("style");
+  st.id = "ffDefer"; st.textContent = FONT_CSS;
+  document.head.appendChild(st);
+}
 /* ============ 数据 ============ */
 const D = {
 chinese:{
@@ -2684,7 +2689,9 @@ let PACK_PCT = 0;
 function packPaint(){
   try{
     const el=document.getElementById("packSt");
-    if(el) el.textContent = PACK_ST==="ready" ? "已就绪（离线可用）" : (PACK_ST==="loading" ? ("下载中 " + PACK_PCT + "%") : "等待下载");
+    if(el) el.textContent = PACK_ST==="ready" ? "已就绪（全部语音离线可用）" :
+      (PACK_ST==="loading" ? ("下载中 " + PACK_PCT + "%") :
+      (PACK_ST==="error" ? "下载失败，检查网络后再点一次" : "平时不用下，点词就下那一个（约 5KB）"));
   }catch(e){}
 }
 let DB_P = null;
@@ -2757,36 +2764,22 @@ async function loadPackOnce(){
   }
   PACK_ST = "error"; packPaint();
 }
-/* 语音包 5.8MB：等笔顺数据落地、等页面空闲了再下，别和首屏抢带宽 */
-function packBootstrap(){
-  if(typeof indexedDB === "undefined") return;
+/* 语音按需下载：点一个词只下这一个词的 mp3（约 5KB）。
+   5.8MB 的整包不再自动下，改成设置里手动“下载全部语音”，首屏不再被它拖慢。 */
+let PACK_WANT = false;
+/* Wi-Fi 下空闲时把整包笔顺补齐（859KB，不在首屏），之后断网也有笔顺可看 */
+(function warmStrokes(){
   const conn = navigator.connection || {};
-  const slowNet = conn.saveData === true || /(^|-)(2g|slow-2g)$/.test(conn.effectiveType || "");
-  const idle = (fn)=>{
-    if(window.requestIdleCallback) requestIdleCallback(fn, {timeout: slowNet ? 20000 : 6000});
-    else setTimeout(fn, slowNet ? 12000 : 1500);
-  };
-  (async ()=>{
-    const t0 = Date.now();
-    const limit = slowNet ? 20000 : 8000;
-    while(Date.now() - t0 < limit){
-      let ok = false;
-      try{
-        const ks = await caches.keys();
-        for(const k of ks){
-          const c = await caches.open(k);
-          if(await c.match("./assets/strokes.json", {ignoreSearch:true})){ ok = true; break; }
-        }
-      }catch(e){ ok = true; }
-      if(ok) break;
-      await new Promise(r=>setTimeout(r, 500));
-    }
-    idle(()=>{ try{ loadPack(); }catch(e){} });
-  })();
-}
-addEventListener("online", ()=>{ if(PACK_ST !== "ready") loadPack(); });
-if(document.readyState === "complete") setTimeout(packBootstrap, 400);
-else addEventListener("load", ()=>setTimeout(packBootstrap, 400));
+  const wifi = conn.type === "wifi";
+  if(!wifi || conn.saveData) return;
+  const go = ()=>{ if(!STROKES){ try{ loadStrokes(); }catch(e){} } };
+  if(window.requestIdleCallback) requestIdleCallback(go, { timeout: 20000 });
+  else setTimeout(go, 12000);
+})();
+
+if(document.readyState === "complete") setTimeout(deferFonts, 250);
+else addEventListener("load", ()=>setTimeout(deferFonts, 250));
+addEventListener("online", ()=>{ if(PACK_WANT && PACK_ST !== "ready") loadPack(); });
 
 function say(text, lang, el){
   if(!text) return;
@@ -2798,7 +2791,6 @@ function say(text, lang, el){
   const isEn = lang.indexOf("en")===0;
 
   if(isEn){
-    if(PACK_ST !== "ready") loadPack();
     const f = EMB[text];
     if(f){ playFile(f, text, lang); return; }
     playOnlineTTS(text, lang, ()=>speak(text, lang));
@@ -2912,6 +2904,40 @@ function stkFetch(u, ms){
   });
 }
 
+/* 单字笔顺：只下这一个字（约 2KB），首个生字打开也就一瞬间 */
+const STK1 = {};
+async function loadStrokeChar(ch){
+  if(STK1[ch]) return STK1[ch];
+  try{
+    const r = await stkFetch1("./assets/stk/" + encodeURIComponent(ch) + ".json", 8000);
+    if(r && r.s){
+      const d = { strokes: r.s, medians: r.m, names: r.n || STK_NAME[ch] };
+      STK1[ch] = d; return d;
+    }
+  }catch(e){ stkLog("单字笔顺失败，改走整包", { ch: ch, err: String((e && e.message) || e) }); }
+  const map = await loadStrokes();
+  const d = map && map[ch];
+  if(!d) return null;
+  const out = { strokes: d.strokes, medians: d.medians, names: STK_NAME[ch] };
+  STK1[ch] = out;
+  return out;
+}
+
+/* 小体积 JSON 的极简抓取（单字文件不走 50 字门槛） */
+function stkFetch1(u, ms){
+  return new Promise((res, rej)=>{
+    let done = false, ctl = null;
+    try{ if(typeof AbortController !== "undefined") ctl = new AbortController(); }catch(e){}
+    const to = setTimeout(()=>{ done = true; if(ctl){ try{ ctl.abort(); }catch(e){} } rej(new Error("timeout")); }, ms);
+    let req;
+    try{ req = fetch(u, ctl ? { signal: ctl.signal, cache: "no-cache" } : { cache: "no-cache" }); }
+    catch(e){ clearTimeout(to); done = true; rej(e); return; }
+    req.then(r=>{ if(!r || !r.ok) throw new Error("HTTP " + (r ? r.status : "?")); return r.json(); })
+      .then(d=>{ if(done) return; clearTimeout(to); done = true; res(d); })
+      .catch(e=>{ if(done) return; clearTimeout(to); done = true; rej(e); });
+  });
+}
+
 function loadStrokes(){
   if(STROKES) return Promise.resolve(STROKES);
   if(strokesP) return strokesP;
@@ -2945,11 +2971,9 @@ function drawStroke(ch, targetId, msgId){
   const msg = document.getElementById(mid);
   if(!t || !msg) return;
   t.innerHTML = "";
-  loadStrokes().then(map=>{
-    const data = map && map[ch];
+  loadStrokeChar(ch).then(data=>{
     if(!window.HanziWriter){ msg.textContent = "笔顺组件没加载出来，刷新一次试试"; stkLog("HanziWriter 未加载"); return; }
-    if(!map){ msg.textContent = "笔顺数据没下载成功，点「重播」再试一次"; stkLog("笔顺数据不可用，等待重播重试"); return; }
-    if(!data){ msg.textContent = "这个字暂时没有笔顺数据"; stkLog("字数据缺失", { ch: ch }); return; }
+    if(!data){ msg.textContent = "笔顺数据没下载成功，点「重播」再试一次"; stkLog("笔顺数据不可用，等待重播重试"); return; }
     try{
       const w = window.HanziWriter.create(tid, ch, {
         width:250, height:250, padding:8, showOutline:true,
@@ -2958,7 +2982,7 @@ function drawStroke(ch, targetId, msgId){
       });
       w.animateCharacter();
       msg.textContent = "“" + ch + "” 共 " + (data.strokes ? data.strokes.length : "?") + " 画";
-      paintStrokeNames(ch);
+      paintStrokeNames(ch, data.names);
       stkLog("动画开始", { ch: ch, strokes: data.strokes ? data.strokes.length : 0 });
     }catch(e){
       msg.textContent = "这个字暂时无法演示";
@@ -2968,10 +2992,10 @@ function drawStroke(ch, targetId, msgId){
 }
 
 
-function paintStrokeNames(ch){
+function paintStrokeNames(ch, fromData){
   const box = document.getElementById("cmNames");
   if(!box) return;
-  const arr = STK_NAME[ch];
+  const arr = fromData || STK_NAME[ch];
   if(!arr || !arr.length){ box.innerHTML = ""; return; }
   let h = '<div class="cm-names-lab">笔顺（按顺序）</div><div class="cm-names-list">';
   arr.forEach((n, i)=>{
@@ -3287,7 +3311,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const PAGE_SW_VER = "pai-v29";
+const PAGE_SW_VER = "pai-v30";
 async function paiCheckUpdate(force){
   try{
     if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
@@ -3311,10 +3335,18 @@ async function paiCheckUpdate(force){
     setTimeout(()=>location.reload(), 700);
   }catch(e){}
 }
-try{ document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
+try{ document.getElementById("packBtn") && document.getElementById("packBtn").addEventListener("click", ()=>{
+  PACK_WANT = true;
+  if(PACK_ST === "ready"){ toast("全部语音已经下好了"); return; }
+  if(typeof indexedDB === "undefined"){ toast("这个浏览器不支持离线语音"); return; }
+  toast("开始下载全部语音，约 5.8MB");
+  loadPack();
+});
+
+document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
 setTimeout(()=>paiCheckUpdate(false), 4000);
 
-const APP_V = "v23 · 2026-12-15";
+const APP_V = "v24 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
