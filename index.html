@@ -970,7 +970,9 @@ body{padding-bottom:calc(var(--tabh) + 26px + var(--botin))}
 .dict-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:12.5px;color:var(--ink2)}
 .wgrid{display:grid;gap:7px}
 .wrow{background:var(--surface);border-radius:14px;padding:9px 12px;box-shadow:var(--sh-card)}
-.wrow .wh{display:flex;align-items:center;gap:8px}
+.wrow .wh{display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px;padding:2px 0}
+.wrow .wh:active{background:var(--bg2)}
+.wrow .wh .spk{opacity:.75}
 .wrow .ww{font-size:15.5px;font-weight:650;letter-spacing:.2px}
 .wrow .wz{font-size:12.5px;color:var(--ink3);flex:1}
 .wtag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;font-style:normal;flex:none}
@@ -2373,7 +2375,7 @@ function dictHtml(){
       const d=r[0], isDone=r[1];
       const lv=d[2]===3?`<i class="wtag lv3">高频</i>`:(d[2]===2?`<i class="wtag lv2">中频</i>`:`<i class="wtag lv1">拓展</i>`);
       html+=`<div class="wrow${isDone?" on":""}">
-        <div class="wh"><b class="ww speakable" data-say="${esc(d[0])}" data-lang="en-US">${esc(d[0])}</b>
+        <div class="wh"><i class="spk"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg></i><b class="ww speakable" data-say="${esc(d[0])}" data-lang="en-US">${esc(d[0])}</b>
           <span class="wz">${esc(d[1])}</span>${lv}
           <button class="wtick${isDone?" on":""}" data-w="${esc(d[0])}" aria-label="标记已掌握"></button></div>
         <div class="wdeg speakable" data-say="${esc(d[3])}" data-lang="en-US">${esc(d[3])}<span>${esc(d[4])}</span></div>
@@ -2386,7 +2388,11 @@ function dictHtml(){
 }
 
 function bindDict(){
-  app.querySelectorAll(".speakable").forEach(el=>el.addEventListener("click",()=>say(el.dataset.say, el.dataset.lang, el)));
+  app.querySelectorAll(".speakable").forEach(el=>el.addEventListener("click",(e)=>{ e.stopPropagation(); say(el.dataset.say, el.dataset.lang, el); }));
+  app.querySelectorAll(".wrow").forEach(row=>row.addEventListener("click",(e)=>{
+    if(e.target.closest(".wtick")||e.target.closest(".wdeg")||e.target.closest(".ww")) return;
+    const w=row.querySelector(".ww"); if(w) say(w.dataset.say,"en-US",w);
+  }));
   app.querySelectorAll(".wtick").forEach(b=>b.addEventListener("click",e=>{
     e.stopPropagation();
     const w=b.dataset.w;
@@ -2444,9 +2450,15 @@ function playFile(src, text, lang){
   ttsAudio.pause();
   ttsAudio.src = src;
   setPlayRate(lang, true);
+  let ok = false;
+  const done = ()=>{ ok = true; };
+  try{ ttsAudio.addEventListener("playing", done, { once:true }); }catch(e){}
+  const fallback = ()=>{ if(ok) return; ok = true; playOnlineTTS(text, lang, ()=>speak(text, lang)); };
   const p = ttsAudio.play();
-  if(p && p.catch) p.catch(()=>{ playOnlineTTS(text, lang, ()=>speak(text, lang)); });
-  ttsAudio.onerror = ()=>{ playOnlineTTS(text, lang, ()=>speak(text, lang)); };
+  if(p && p.catch) p.catch(fallback);
+  ttsAudio.onerror = fallback;
+  /* 本地音频 1.6 秒还没响（多半是缓存还没下完/网络慢），立刻改用在线音源兜底 */
+  setTimeout(fallback, 1600);
 }
 
 function goodVoice(lang){
@@ -2482,6 +2494,7 @@ function speak(txt, lang){
     if(v) u.voice=v;
     if(synth.speaking||synth.pending) synth.cancel();
     synth.speak(u);
+    soundOk=true;
     return true;
   }catch(e){ return false; }
 }
@@ -2496,8 +2509,18 @@ function toast(msg){
 }
 
 /* 英语：优先用美式在线语音；中文：优先用系统语音，失败再用在线语音 */
+let lastSayT=0, lastSayS="", noSoundT=null, soundOk=false;
+try{ ttsAudio.addEventListener("playing", ()=>{ soundOk=true; }); }catch(e){}
 function say(text, lang, el){
   if(!text) return;
+  const now=Date.now();
+  if(text===lastSayS && now-lastSayT<380) return;
+  lastSayT=now; lastSayS=text;
+  clearTimeout(noSoundT);
+  soundOk=false;
+  noSoundT=setTimeout(()=>{
+    if(!soundOk) toast("点了但没出声：检查 iPad 侧边静音开关，或等一下再点");
+  },1500);
   lang = lang || (/[a-zA-Z]/.test(text) ? "en-US" : "zh-CN");
   if(el){ el.classList.add("saying"); setTimeout(()=>el.classList.remove("saying"),700); }
   const isEn = lang.indexOf("en")===0;

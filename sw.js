@@ -1,5 +1,5 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v7";
+const V = "pai-v8";
 const CORE = [
   "./",
   "./index.html",
@@ -55,7 +55,7 @@ async function warmAudio() {
         } catch (_) {}
       }
     };
-    await Promise.all([worker(), worker(), worker(), worker()]);
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
   } catch (_) {}
 }
 
