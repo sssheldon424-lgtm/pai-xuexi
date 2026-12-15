@@ -412,6 +412,9 @@ body.dictopen #app{padding-bottom:190px}
 .sheetwrap.on .sheet{transform:none}
 .sheet::before{content:"";display:block;width:36px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 12px}
 .sheet h3{margin:0 0 12px;font-family:var(--font-disp);font-size:18px;font-weight:600}
+.vchips{display:flex;gap:8px;margin:11px 0 2px 36px}
+.vchip{flex:1;height:38px;border:0;border-radius:11px;background:var(--bg2);color:var(--ink);font-size:14.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vchip.on{background:var(--accent);color:#fff}
 .srow{
   display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;background:var(--surface);
   border-radius:14px;margin-bottom:8px;box-shadow:var(--sh-card);text-align:left;
@@ -1043,10 +1046,17 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
       <svg class="ic"><use href="#i-star"/></svg>
       <span class="txt"><b>夜间模式</b><i>晚上看手机不刺眼</i></span><span class="sw"></span>
     </button>
-    <button class="srow" id="voiceBtn">
-      <svg class="ic"><use href="#i-speaker"/></svg>
-      <span class="txt"><b>英语发音</b><i id="voiceName">英式男声</i></span>
-    </button>
+    <div class="srow" style="display:block;cursor:default">
+      <div style="display:flex;align-items:center;gap:12px">
+        <svg class="ic"><use href="#i-speaker"/></svg>
+        <span class="txt"><b>英语发音</b><i>点一下切换，会自动读一句给你听</i></span>
+      </div>
+      <div class="vchips" id="vchips">
+        <button class="vchip" data-v="m">男声</button>
+        <button class="vchip" data-v="f">女声</button>
+        <button class="vchip" data-v="s">系统语音</button>
+      </div>
+    </div>
     <button class="srow" id="resetStars">
       <svg class="ic"><use href="#i-star"/></svg>
       <span class="txt"><b>星星清零</b><i>称号从头开始算，做题记录不受影响</i></span>
@@ -2238,6 +2248,8 @@ const KEY_STATE = "g2z_state_v1";
 let state = {dictView:"unit",dictFilter:"all",dictGroup:null,stars:0,stage:{},fs:"m",night:false,dailyRead:{},sem:"2a",rep:{},starred:{},tab:"today",q:"",done:{},quiz:{},quizAt:{},daily:{},qtype:"全部",openQ:null,charMode:"mark",voice:"m",dictate:false,rev:{},writings:{}};
 try{ const s = JSON.parse(localStorage.getItem(KEY_STATE)||"{}"); if(s&&typeof s==="object") state = Object.assign(state,s);}catch(e){}
 state.done = state.done || {};
+/* 一次性迁移：早期版本可能把音色切到过女声，统一拉回男声（之后用户自己选的保留） */
+if(!state.voiceFix){ state.voice = "m"; state.voiceFix = 1; }
 function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){} }
 
 const app = document.getElementById("app");
@@ -2252,18 +2264,17 @@ document.getElementById("nightBtn").addEventListener("click",()=>{
 let voiceDemoT=null;
 const VOICE_NAMES={m:"英式男声（推荐）",f:"英式女声",s:"设备系统语音"};
 function paintVoice(){
-  const el=document.getElementById("voiceName");
-  if(el) el.textContent=VOICE_NAMES[state.voice||"m"];
+  const cur = state.voice || "m";
+  document.querySelectorAll(".vchip").forEach(b=>{
+    b.classList.toggle("on", b.dataset.v===cur);
+  });
 }
-document.getElementById("voiceBtn").addEventListener("click",()=>{
-  const order=["m","f","s"];
-  state.voice = order[(order.indexOf(state.voice||"m")+1)%3];
+document.querySelectorAll(".vchip").forEach(btn=>btn.addEventListener("click",()=>{
+  state.voice = btn.dataset.v;
   save(); paintVoice();
-  toast("英语发音："+VOICE_NAMES[state.voice]);
-  clearTimeout(voiceDemoT);
-  stopSpeech(); stopAudio();
-  voiceDemoT = setTimeout(()=>say("Good morning!","en-GB"),280);
-});
+  clearTimeout(voiceDemoT); stopSpeech(); stopAudio();
+  voiceDemoT = setTimeout(()=>say("Good morning!","en-GB"),260);
+}));
 paintVoice();
 document.getElementById("resetStars").addEventListener("click",()=>{
   const n=state.stars||0;
@@ -2548,7 +2559,7 @@ function toast(msg){
 }
 
 /* 英语：优先用美式在线语音；中文：优先用系统语音，失败再用在线语音 */
-let lastSayT=0, lastSayS="", noSoundT=null, soundOk=false;
+let lastSayT=0, lastSayS="", soundOk=false;
 try{ ttsAudio.addEventListener("playing", ()=>{ soundOk=true; }); }catch(e){}
 function say(text, lang, el){
   if(!text) return;
@@ -2556,11 +2567,6 @@ function say(text, lang, el){
   if(text===lastSayS && now-lastSayT<380) return;
   lastSayT=now; lastSayS=text;
   clearTimeout(voiceDemoT); voiceDemoT=null;
-  clearTimeout(noSoundT);
-  soundOk=false;
-  noSoundT=setTimeout(()=>{
-    if(!soundOk) toast("点了但没出声：检查 iPad 侧边静音开关，或等一下再点");
-  },1500);
   lang = lang || (/[a-zA-Z]/.test(text) ? "en-US" : "zh-CN");
   if(el){ el.classList.add("saying"); setTimeout(()=>el.classList.remove("saying"),700); }
   const isEn = lang.indexOf("en")===0;
