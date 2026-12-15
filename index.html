@@ -2414,7 +2414,7 @@ ttsAudio.crossOrigin="anonymous";
 let ttsFail=false;
 /* 本地音频已按慢速生成，速率保持 1；仅在线兜底时放慢 */
 function setPlayRate(lang, local){
-  const r = (lang||"").indexOf("en")===0 ? (local?1:0.72) : 1;
+  const r = (lang||"").indexOf("en")===0 ? (local?0.95:0.7) : 1;
   try{ ttsAudio.defaultPlaybackRate = r; ttsAudio.playbackRate = r; }catch(e){}
 }
 
