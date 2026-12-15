@@ -1079,9 +1079,13 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
       <svg class="ic"><use href="#i-speaker"/></svg>
       <span class="txt"><b>英语语音包</b><i id="packSt">等待下载</i></span>
     </div>
+    <button class="srow" id="updBtn">
+      <svg class="ic"><use href="#i-star"/></svg>
+      <span class="txt"><b>检查更新</b><i>如果觉得不对、或版本号没变，点这里强制刷新一次</i></span>
+    </button>
     <div class="srow" style="align-items:center;cursor:default">
       <svg class="ic"><use href="#i-star"/></svg>
-      <span class="txt"><b>版本 <span id="appV">…</span></b><i>英语用英式男声朗读；如果这里显示的不是最新版本，关掉页面重开一次</i></span>
+      <span class="txt"><b>版本 <span id="appV">…</span></b><i>英语用英式男声朗读；版本号没变说明还是旧缓存，点上面的“检查更新”</i></span>
     </div>
     <p class="whint" style="margin-top:14px">内容按统编版语文（2025 秋）、沪教版数学（2025）、沪教版英语（五四制 2024）整理，个别篇目如与课本有出入请以课本为准。学习记录只存在这台设备上。</p>
   </div>
@@ -3100,7 +3104,34 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const APP_V = "v18 · 2026-12-15";
+const PAGE_SW_VER = "pai-v25";
+async function paiCheckUpdate(force){
+  try{
+    if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
+    const r = await fetch("./sw.js", { cache: "no-store" });
+    if(!r || !r.ok) return;
+    const txt = await r.text();
+    const m = txt.match(/const V\s*=\s*"(pai-v\d+)"/);
+    if(!m) return;
+    const srv = m[1];
+    if(srv === PAGE_SW_VER){ if(force) toast("已经是最新版了"); return; }
+    const key = "pai_upd_" + srv;
+    if(!force && sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    toast("发现新版本，正在更新…");
+    try{
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(x => x.update().catch(()=>0)));
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }catch(e){}
+    setTimeout(()=>location.reload(), 700);
+  }catch(e){}
+}
+try{ document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
+setTimeout(()=>paiCheckUpdate(false), 4000);
+
+const APP_V = "v19 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */

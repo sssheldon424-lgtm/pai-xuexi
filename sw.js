@@ -1,5 +1,5 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v24";
+const V = "pai-v25";
 const CORE = [
   "./",
   "./index.html",
@@ -65,6 +65,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // 外部资源不接管
+  if (url.pathname.endsWith("/sw.js")) return;      // 让页面始终能读到最新的 SW 脚本
 
   // 打开/刷新页面：网络优先但最多等 4 秒，弱网也不至于一直白屏
   if (req.mode === "navigate") {
