@@ -2689,9 +2689,35 @@ async function loadPack(){
   }
   PACK_ST = "error"; packPaint();
 }
-if(typeof indexedDB !== "undefined"){
-  setTimeout(()=>{ loadPack(); }, 2600);
+/* 语音包 5.8MB：等笔顺数据落地、等页面空闲了再下，别和首屏抢带宽 */
+function packBootstrap(){
+  if(typeof indexedDB === "undefined") return;
+  const conn = navigator.connection || {};
+  const slowNet = conn.saveData === true || /(^|-)(2g|slow-2g)$/.test(conn.effectiveType || "");
+  const idle = (fn)=>{
+    if(window.requestIdleCallback) requestIdleCallback(fn, {timeout: slowNet ? 20000 : 6000});
+    else setTimeout(fn, slowNet ? 12000 : 1500);
+  };
+  (async ()=>{
+    const t0 = Date.now();
+    const limit = slowNet ? 20000 : 8000;
+    while(Date.now() - t0 < limit){
+      let ok = false;
+      try{
+        const ks = await caches.keys();
+        for(const k of ks){
+          const c = await caches.open(k);
+          if(await c.match("./assets/strokes.json", {ignoreSearch:true})){ ok = true; break; }
+        }
+      }catch(e){ ok = true; }
+      if(ok) break;
+      await new Promise(r=>setTimeout(r, 500));
+    }
+    idle(()=>{ try{ loadPack(); }catch(e){} });
+  })();
 }
+if(document.readyState === "complete") setTimeout(packBootstrap, 400);
+else addEventListener("load", ()=>setTimeout(packBootstrap, 400));
 
 function say(text, lang, el){
   if(!text) return;
@@ -2746,9 +2772,9 @@ function loadHanzi(cb){
    顺序：本地 ./assets/strokes.json（SW 已预缓存，命中即零网络）→ CDN 兜底 → 本地重试一次
    失败时 STROKES 保持 null，点「重播」可以重新走一遍完整链路 */
 const STK_SRC=[
-  ["./assets/strokes.json", 6000],
-  ["https://aka.doubaocdn.com/s/zsQT7QgBa1", 9000],
-  ["./assets/strokes.json", 12000]
+  ["./assets/strokes.json", 12000],
+  ["https://aka.doubaocdn.com/s/zsQT7QgBa1", 12000],
+  ["./assets/strokes.json", 15000]
 ];
 const STK_MIN = 50;                       // 少于这个条目数视为异常数据
 let STROKES=null, strokesP=null, strokesFail=null;
@@ -3175,7 +3201,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const PAGE_SW_VER = "pai-v27";
+const PAGE_SW_VER = "pai-v28";
 async function paiCheckUpdate(force){
   try{
     if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
@@ -3202,7 +3228,7 @@ async function paiCheckUpdate(force){
 try{ document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
 setTimeout(()=>paiCheckUpdate(false), 4000);
 
-const APP_V = "v21 · 2026-12-15";
+const APP_V = "v22 · 2026-12-15";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
