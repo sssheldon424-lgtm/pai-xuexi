@@ -1,8 +1,8 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v30";
+const V = "pai-v31";
 
 /* 页面镜像：GitHub Pages 偶发 503 时，从这里兜底取页面，避免装出一个“空心”的新版本 */
-const INDEX_MIRROR = "https://aka.doubaocdn.com/s/9tx5tmaDm2";
+const INDEX_MIRROR = "https://aka.doubaocdn.com/s/JYdRqw1r7V";
 
 /* 首屏必备：只放页面和几个小文件。
    字体、笔顺、单字数据都改成"用到才缓存"，安装阶段不再拉 2MB，
