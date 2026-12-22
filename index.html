@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>派学习 · 语数英</title>
+<title>派学习 · 语数英 V28</title>
 <meta name="theme-color" content="#CFE7FB">
 <meta name="application-name" content="派学习">
 <link rel="manifest" href="manifest.json">
@@ -1036,6 +1036,145 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
 .yd-list li:first-child{border-top:0}
 .yd-list li b{display:inline-block;font-size:12.5px;font-weight:800;color:#fff;background:#F0A63C;
   border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+/* v26 低年级阅读与今日任务 */
+body{--read:20px;--action:#0866b2;--soft:#edf6ff;--readink:#1d344b}
+body.night{--action:#9bd6ff;--soft:#223446;--readink:#f3f6fa}
+body.fs-l{--read:24px}
+@media(min-width:640px){body{--read:23px}body.fs-l{--read:27px}}
+html{scroll-padding-top:78px;scroll-padding-bottom:125px}
+#app .pasg,#app .story p{font-size:var(--read);line-height:1.94;letter-spacing:.045em;font-weight:500;text-indent:2em;color:var(--readink);background:none;padding:0;margin:10px 0 16px;border:0;line-break:strict;overflow-wrap:anywhere}
+#app .story h4{font-size:calc(var(--read) + 2px)}
+#app .sq,#app .sa,#app .qcard .qtext,#app .dtxt b{font-size:calc(var(--read) - 1px);line-height:1.72;color:var(--readink)}
+#app .ansc,#app .ansbox .qtipl{font-size:calc(var(--read) - 2px)}
+#app .qcard .qhead{flex-wrap:wrap;gap:7px}
+#app .qhead .btn.reveal,.readTools button,#app .story button,#app .dplay,#app .dtick,#app .judge button,.iconbtn{min-height:44px;min-width:44px;font-size:15px}
+#app .judge button{padding:0 10px;flex:1}
+#app .judge{flex-wrap:wrap}
+#app .qhead .btn.reveal,.readTools button,#app .story button{background:var(--soft);color:var(--action);font-weight:700;border-radius:14px;padding:0 13px;box-shadow:none}
+#app .qhead .btn.reveal[aria-expanded=true]{background:var(--action);color:var(--surface)}
+#app .qnum{color:var(--ink2);font-size:14px}
+#app .qk{font-size:14px;color:var(--action)}
+#app .qok .qnum:after{content:' · 已答对';color:var(--action)}
+#app .qno .qnum:after{content:' · 再练练';color:#af5612}
+body.night #app .qno .qnum:after{color:#ffbc89}
+.readTools{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.readTools strong{color:var(--action);font-size:17px}
+.readBlock{background:var(--surface);padding:20px;border-radius:var(--r-card);box-shadow:var(--sh-card);margin-bottom:14px}
+.readBlock .qcard{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:15px 0 5px;margin:0;background:none}
+.readBlock .qcard+.qcard{margin-top:12px}
+.readTools button.backText{background:none;padding:0 3px}
+#app .story{padding:20px}
+#app .story h4{margin:0}
+#app .story .sq{padding:14px;background:var(--soft)}
+#app #showA{display:block;margin:8px 0 0;background:var(--surface)}
+#app .unit-h.inline h3{font-size:21px}
+#app .unit-h.inline span,#app .done-tip{font-size:14px;color:var(--ink2)}
+.homeTop{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px;gap:8px}
+.homeTop .day{font-size:20px;font-weight:800}
+.homeTop small{font-size:14px;color:var(--ink2);font-weight:600}
+.homeTop .replink{padding:0 10px;margin:0;width:auto;height:44px;color:var(--action);font-size:14px;font-weight:700;gap:5px;border-radius:14px}
+#app .today{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#124e9d,#0977c6);color:white;padding:22px;border-radius:25px;margin:0 0 14px}
+.today .bookArt{position:absolute;right:1%;top:4%;width:32%;height:72%;z-index:-1}
+#app .today-t{font-size:26px;line-height:1.35}
+#app .today-p{color:white;margin:5px 0 16px;font-size:15px}
+#app .today-prog{background:#ffffff45;height:7px;margin:18px 0 10px}
+#app .today-prog span{background:#ffdc7e}
+#app .today-note{display:flex;justify-content:space-between;font-size:14px;color:white;margin:0}
+.today .startDaily{font-size:17px;font-weight:800;background:#fff;color:#114d92;min-height:46px;border-radius:15px;padding:0 18px}
+.homeLinks{display:flex;gap:8px;margin-bottom:16px}
+.homeLinks button{flex:1;min-height:46px;background:var(--surface);box-shadow:var(--sh-card);font-size:16px;font-weight:700;color:var(--action);border-radius:15px}
+#app .quick{gap:8px;margin-bottom:16px}
+#app .qitem{border-radius:18px;padding:12px 0}
+#app .qitem .ic{color:var(--action);width:24px;height:24px}
+#app .qitem span{font-size:14px}
+#app .starcard{margin:18px 0}
+#app button:active{opacity:.8}
+@media(max-width:440px){
+ #app{padding-left:12px;padding-right:12px}
+ #app .today,#app .qcard,#app .readBlock,#app .story{padding:16px}
+ #app .readBlock .qcard{padding:14px 0 4px}
+ .homeTop .day{font-size:17px}
+ #app .today-t{font-size:23px}
+ #app .qhead .btn.reveal{padding:0 10px}
+ #app .qnum,#app .qk,#app .qitem span{font-size:13px}
+ .homeLinks button{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.screen.in{animation:none}}
+.backText{min-height:44px;font-weight:700;font-size:15px;color:var(--action)}
+.homeLinks button+button{margin-left:7px}
+.homeLinks{gap:0}
+#app .qtext{overflow-wrap:anywhere}
+#app .judge button+button{margin-left:6px}
+#app .judge{gap:0}
+#app .judge button{white-space:nowrap}
+#appbar.solid,body.night #appbar.solid{background:var(--bg)}
+#app .ansc{background:var(--soft);color:var(--readink)}
+#app .qhead .qk{margin-right:5px}
+#app .qcard .judge button{font-size:16px}
+#app .dplay{margin-right:9px}
+#app .dtick{margin-left:auto}
+.enTabs,.enRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 16px;flex-wrap:wrap}
+.enTabs{border-radius:18px;background:var(--surface);padding:5px;box-shadow:var(--sh-card)}
+.enTabs button,.enMain,.enBtn,.readCn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;padding:0 14px;color:var(--action);background:var(--soft);font-weight:750;font-size:15px}
+.enTabs button{flex:1;padding:0 3px;background:none;color:var(--ink2)}
+.enTabs .chosen,.enMain{background:#086bc0;color:white}
+.tilesEn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.tileEn,.themeEn,.vocabEn,.coverEn,.flashIntro,.lineEn,.roleEn,.hintEn,.garden{display:block;border-radius:22px;overflow:hidden;text-align:left;background:var(--surface);box-shadow:var(--sh-card);color:var(--ink)}
+.tileEn img,.coverEn img,.garden img{display:block;width:100%;height:auto}
+.tileEn div,.coverEn div{padding:14px 18px 17px;position:relative}
+.tileEn small,.coverEn small{font-weight:800;letter-spacing:1px;color:var(--action);font-size:13px}
+.tileEn em{float:right;color:var(--ink2);font-style:normal;font-size:14px}
+.tileEn b,.coverEn b{display:block;font-size:24px;line-height:1.3;margin:3px 0 5px;letter-spacing:-.5px}
+.tileEn span,.coverEn div,.vocabEn small,.lineEn small{font-size:16px;color:var(--ink2)}
+.coverEn b{color:var(--ink);font-size:28px}
+.enRow h3{margin:7px auto 7px 0;font-size:20px}
+.coverEn,.lineEn,.roleEn,.hintEn{margin-bottom:16px}
+.vocabEn{display:flex;flex-direction:column;justify-content:space-between}
+.vocabEn button{padding:16px;text-align:left;font-size:23px;line-height:1.35;flex:1;overflow-wrap:anywhere}
+.vocabEn small,.lineEn small{display:block;margin-top:6px;font-weight:500}
+.vocabEn .ic,.lineEn .ic{float:right;color:var(--action);margin:4px 0 0 6px}
+.vocabEn .learnEn{font-size:15px;padding:10px 16px;min-height:44px;border-top:1px solid var(--line);color:var(--ink2);flex:none}
+.learnEn[aria-pressed=true],.replyEn,.readCn{background:var(--soft);color:var(--action)}
+.lineEn{width:92%;padding:17px 20px;font-size:22px;font-weight:700;line-height:1.5;border-bottom-left-radius:4px}
+.replyEn,.roleEn{margin-left:auto;background:var(--soft);border-radius:22px 22px 4px 22px}
+.playing,.vocabEn .saying,.lineEn.saying{box-shadow:inset 0 0 0 3px #279af6;background:var(--soft)}
+.roleEn,.hintEn{padding:14px 18px;font-size:17px}
+.roleEn{width:88%}
+.roleEn summary,.hintEn summary{cursor:pointer;font-weight:700;padding:5px 0}
+.roleEn .replyEn{width:100%;padding:12px 0;box-shadow:none;margin:0}
+.themeEn{display:flex;align-items:center;justify-content:space-between;padding:20px 15px;font-size:17px;font-weight:700}
+.themeEn small{color:var(--action)}
+.flashIntro{padding:30px 20px;text-align:center;margin-bottom:18px;background:linear-gradient(150deg,var(--soft),var(--surface))}
+.flashIntro b{font-size:22px}
+#flipEn{display:block;width:100%;min-height:160px}
+#flipEn strong{display:block;font-size:clamp(29px,6vw,48px);overflow-wrap:anywhere}
+#flipEn span{font-size:16px;color:var(--ink2)}
+.flashIntro .lineEn{width:100%;margin-top:20px}
+.flashIntro .enRow button{flex:1}
+#app .wrow .wh{flex-wrap:wrap}
+#app .wrow .wz{min-width:56px}
+#app .wrow .wdeg{font-size:18px;line-height:1.55}
+#app .dchips button{min-height:44px;font-size:15px}
+.garden{padding:16px;margin:0 0 15px}
+.garden img{border-radius:15px}
+.garden p,.garden details{font-size:19px;line-height:1.75}
+.garden summary{cursor:pointer;color:var(--action);font-weight:700}
+#app .write i{min-width:46px;height:48px;font-size:24px}
+#app .card.open .card-body{max-height:none}
+#app .card-body li,#app .card-body .err,#app .core{font-size:17px;line-height:1.8}
+#app .readCn{margin:12px 0}
+#app .wtext{font-size:20px;line-height:1.8}
+@media(max-width:620px){
+.tilesEn{grid-template-columns:1fr;gap:12px}
+.enBtn,.enMain{padding:0 11px;font-size:14px}
+.enRow h3{font-size:18px}
+.tileEn b{font-size:22px}
+.vocabEn button{padding:13px 16px}
+}
+.pagehead.enDetail{display:none!important}#pageHead{max-width:720px;margin:0 auto}
+@media(min-width:640px){#pageHead{padding-left:10px;padding-right:10px}}
+#pageHead.flashMode .searchfield,#pageHead.flashMode .sem{display:none}
+.garden button:disabled{opacity:.45}
 </style>
 </head>
 
@@ -1071,9 +1210,9 @@ body.night .wtag.lv1{background:#2A2824;color:#9C968C}
   <div class="sheet">
     <h3>更多</h3>
     <button class="srow" data-go="bank"><svg class="ic"><use href="#i-exam"/></svg><span class="txt"><b>题库练习</b><i>按题型补练 · 错题本</i></span></button>
-    <button class="srow" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span class="txt"><b>写话工坊</b><i>四个公式 ＋ 好词库</i></span></button>
+    <button class="srow" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span class="txt"><b>写话工坊</b><i>看图写话 · 句子升级 · 好词库</i></span></button>
     <button class="srow" data-go="math"><svg class="ic"><use href="#i-math"/></svg><span class="txt"><b>数学</b><i>沪教版 · 每节要弄懂的那几句话</i></span></button>
-    <button class="srow" data-go="english"><svg class="ic"><use href="#i-globe"/></svg><span class="txt"><b>英语</b><i>10 个 Unit · 单词句子能点着听</i></span></button>
+    <button class="srow" data-go="english"><svg class="ic"><use href="#i-globe"/></svg><span class="txt"><b>英语</b><i>课本跟读 · 情景对话 · 闪卡</i></span></button>
   </div>
 </div>
 
@@ -1515,7 +1654,7 @@ english:{
   {t:"Unit 4 · Playing sports",sub:"运动",items:[
    {h:"核心词汇与短语",words:[["run","跑"],["jump","跳"],["play ping-pong","打乒乓球"],["play basketball","打篮球"],["play football","踢足球"],["sports","运动"]],
     sents:[["I can run fast.","我能跑得很快"],["Let's play football.","我们去踢足球吧"],["What sports do you like? — I like playing basketball.","你喜欢什么运动？——打篮球"]]}
-  ],err:["球类运动前不加 the：play football、play basketball","play 后面的动词要用 -ing：like playing"]},
+  ],err:["球类运动前不加 the：play football、play basketball","说喜欢做的事，可以用 like 加动词的 -ing 形式，如 I like playing basketball."]},
   {t:"Unit 5 · In the sky",sub:"天空",items:[
    {h:"核心词汇与短语",words:[["sky","天空"],["sun","太阳"],["moon","月亮"],["star","星星"],["cloud","云"],["bright","明亮的"],["night","夜晚"]],
     sents:[["What can you see in the sky? — I can see the moon and stars.","你在天上能看到什么？——月亮和星星"],["The sun is bright.","太阳很亮"],["Look at the clouds.","看那些云"]]}
@@ -1539,7 +1678,7 @@ english:{
   {t:"Unit 10 · This is me",sub:"介绍自己",items:[
    {h:"核心词汇与短语",words:[["draw","画"],["read","读"],["make","制作"],["run","跑"],["jump","跳"],["picture","图画"],["book","书"],["special","特别的"]],
     sents:[["Look at me. My name is …","看我，我的名字是……"],["I can draw a picture.","我会画画"],["I love reading books.","我喜欢读书"],["What makes you special?","你有什么特别的地方？"]]}
-  ],err:["can 后面跟动词原形：I can draw","love 后面跟动词要加 -ing：I love reading／drawing"]}
+  ],err:["can 后面跟动词原形：I can draw","love 后面可以用动词的 -ing 形式：I love reading／drawing"]}
  ]},
  "2b":{units:[
   {t:"Unit 1 · Holidays",sub:"假期活动",items:[
@@ -1672,7 +1811,7 @@ const QUIZ={
  {k:"字词",q:"看拼音写词语：hǎi yáng",a:"海洋",tip:"“洋”是三点水，右边一个“羊”；“海”也是三点水。"},
  {k:"字词",q:"看拼音写词语：bàng wǎn",a:"傍晚",tip:"“傍”是单人旁，不是“旁”。傍晚＝天快黑的时候。"},
  {k:"字词",q:"看拼音写词语：zhī shi",a:"知识",tip:"“识”在这里读轻声 shi，不读 shí。"},
- {k:"字词",q:"看拼音写词语：wú biān wú jì",a:"无边无际",tip:"“际”是走之旁。这个词出自《坐井观天》，形容非常大、看不到边。"},
+ {k:"字词",q:"看拼音写词语：wú biān wú jì",a:"无边无际",tip:"“际”是左耳旁。这个词出自《坐井观天》，形容非常大、看不到边。"},
  {k:"字词",q:"看拼音写词语：míng shèng gǔ jì",a:"名胜古迹",tip:"“迹”是走之旁；“胜”是月字旁。"},
  {k:"字词",q:"选字填空：我（　）经长大了。　　①已　②以",a:"①已",tip:"“已经”表示完成；“以后、可以”用“以”。"},
  {k:"字词",q:"选字填空：一（　）石桥　　①孔　②空",a:"①孔",tip:"《场景歌》里的固定搭配：一孔石桥、一畦秧苗、一方鱼塘。"},
@@ -1716,12 +1855,12 @@ const QUIZ={
  {k:"写话",q:"看图写话：图上是几个小朋友在春天植树——有人在挖坑，有人在扶树苗，有人在浇水。请写 3—5 句话。",a:"参考思路：春天到了，天气暖和了。星期天上午，我和同学到公园里植树。小明挖坑，我扶着树苗，小红提来一桶水给小树浇水。看着种好的小树，我们心里很高兴。",tip:"四要素不能少：时间、地点、谁、做什么；再补一句心情或结果。用上“先、然后、最后”更清楚。"},
  {k:"写话",q:"写一件你最喜欢做的事，说清楚为什么喜欢。（3—5 句）",a:"参考思路：我最喜欢画画。每天写完作业，我就拿出彩笔，画蓝天、白云和小鸟。画画的时候，我一点也不觉得累，还能把心里想的东西画出来。",tip:"格式：先说什么事，再说怎么做，最后说为什么喜欢。写完整句子，别忘了句号。"},
  {k:"阅读",pg:"2a-51",q:"①短文写的是哪个季节？",a:"秋天。",tip:"第一句“秋天来了”就点明了季节，开头句常是答案。"},
- {k:"阅读",pg:"2a-51",q:"②短文把稻穗比作什么？",a:"比作向人们点头的人。",tip:"比喻要看“像”后面的内容：稻穗弯下腰，像在点头。"},
- {k:"阅读",pg:"2a-52",q:"①小蜗牛为什么走得慢？",a:"因为它背着重重的壳，只能慢慢地爬。",tip:"问“为什么”，回原文找“因为”。"},
- {k:"阅读",pg:"2a-52",q:"②小蜗牛为什么说“我不着急”？",a:"因为一路上有露珠、有花香，慢慢看也很好。",tip:"答案在人物说的话里，要引完整。"},
+ {k:"阅读",pg:"2a-51",q:"②短文把稻穗比作什么？",a:"比作向人们点头的人。",tip:"这里把稻穗当作人来写。"},
+ {k:"阅读",pg:"2a-52",q:"①小蜗牛为什么走得慢？",a:"因为它背着重重的壳，只能慢慢地爬。",tip:"看看小蜗牛背着什么，再用“因为”回答。"},
+ {k:"阅读",pg:"2a-52",q:"②小蜗牛为什么说“我不着急”？",a:"因为一路上有露珠、有花香，慢慢看也很好。",tip:"答案在人物说的话里，用自己的话说清楚就好。"},
  {k:"阅读",pg:"2a-53",q:"①玲玲为什么急得要哭？",a:"因为水彩笔不小心在画上添了一道黑印。",tip:"按“起因—经过—结果”的顺序找起因。"},
  {k:"阅读",pg:"2a-53",q:"②老师想出了什么办法？",a:"把黑印改成一条弯弯的小路。",tip:"答案就在老师说的话里。"},
- {k:"阅读",pg:"2a-54",q:"①雾把什么藏了起来？",a:"把大海、天空和太阳藏了起来。",tip:"列举的东西要写全：大海、船只、远方、天空、太阳。"},
+ {k:"阅读",pg:"2a-54",q:"①雾把什么藏了起来？",a:"把大海、天空和太阳藏了起来。",tip:"找找文中两次“藏了起来”前面的词。"},
  {k:"阅读",pg:"2a-54",q:"②雾散了以后，海面是什么样子？",a:"太阳出来了，海面上亮晶晶的。",tip:"问“后来怎么样”，找表示顺序的词：过了一会儿。"},
  {k:"阅读",pg:"2a-55",q:"①雪孩子做了什么？",a:"冲进屋里，把小白兔抱了出来。",tip:"抓“谁＋做了什么”，不要写成自己的感想。"},
  {k:"阅读",pg:"2a-55",q:"②雪孩子为什么化成了一摊水？",a:"因为雪遇到火会融化。",tip:"这类题要把生活常识和短文内容连起来答。"},
@@ -1782,6 +1921,102 @@ const QUIZ={
  {k:"句子",q:"用“一边……一边……”写一句话。",a:"示例：我一边走路，一边背古诗。",tip:"前后两件事要能同时做。"},
  {k:"句子",q:"把句子写具体：小鸟在唱歌。",a:"示例：春天，树上的小鸟在枝头快乐地唱歌。",tip:"加上什么时候、什么地方、怎么样，句子就具体了。"},
 ]};
+/* 每册末尾追加，保留旧题号。上下册共用的练习使用同一内容标识。 */
+for(const sem of ["2a","2b"]){
+  const rows=(k,data,oral=false)=>data.trim().split("\n").forEach(line=>{
+    const [q,a,tip]=line.split("|");
+    QUIZ[sem].push({k,q,a,tip,oral});
+  });
+  rows("字词",`
+选字填空：雨过天（青、晴），草地绿了。|晴|日字旁，和天气有关。
+选字：我把水（倒、到）进杯子里。|倒|想一想拿起水壶的动作。
+“种花”和“种子”里的“种”读音一样吗？|不同，种花读 zhòng，种子读 zhǒng。|一个是动作，一个指种子。
+“快乐”和“音乐”里的“乐”分别怎么读？|快乐 lè，音乐 yuè。|先把两个词连起来读。
+把“木”加一笔，变成两个不同的字。|例如本、术、禾。|可以加横、点或撇。
+给“包”加上不同的偏旁，变成水里的（　）和脚下的动作（　）。|泡、跑。|三点水和足字旁各试一次。
+找错字：小鱼在河里游来游云。|云改成去。|“来”和哪个字意思相反？
+选字：小猫正（在、再）睡觉，请明天（在、再）来。|在、再。|正在做和下一次做，意思不同。
+“跟、跳、路”都有哪个偏旁？|足字旁。|想想走路要用到哪里。
+猜一个字：一人靠着一棵树。|休。|单人旁加一个“木”。
+选字：我（带、戴）上头盔，（带、戴）好水壶就出发了。|戴、带。|戴在头上，带在身边。
+“银行”和“行走”里的“行”分别怎么读？|银行 háng，行走 xíng。|先读词，再读字。
+`);
+  rows("词语",`
+哪个词和另外两个不同？铅笔、尺子、毛巾。说说理由。|毛巾。另两个是文具。|想想它们用在哪里。
+把“看”换成一个更准确的词：我抬头看星星。|例如：我仰望星星。|留心看的方向。
+小猫从门缝里（钻、飘）了进来。选哪个？|钻。|想一想门缝有多宽。
+照样子说两个词：开开心心。|例如：明明白白、干干净净。|前两个字相同，后两个字也相同。
+从小到大排一排：大雨、毛毛雨、暴雨。|毛毛雨、大雨、暴雨。|想想雨点越来越密的样子。
+给“轻轻地”接两个不同的动作。|例如：轻轻地走、轻轻地放下。|试着做一做这两个动作。
+用“又……又……”说说西瓜。|例如：又大又圆、又甜又脆。|可以说外形，也可以说味道。
+选词：图书馆里很（安静、热闹），能听见翻书声。|安静。|后半句藏着线索。
+“火车开了”和“花开了”两个“开”意思一样吗？|不同，一个指开动，一个指开放。|想象两个画面。
+“弯弯的”可以形容什么？说两样。|例如：弯弯的月牙、弯弯的小路。|找一找不是直线的东西。
+换个意思相近的词：他忽然停了下来。|他突然停了下来。|换完再读一遍，意思要一样。
+补一对意思相反的词：这根绳子太（　），那根又太（　）。|例如：长、短，或粗、细。|比较同一个特点。
+接龙两次：书包 → 包子 →（　）→（　）。|例如：子女 → 女儿。|后一个词要接住前一个词的最后一个字。
+模拟声音：雨点敲窗户，门铃响了，各是什么声音？|例如：滴答滴答、叮咚。|两种声音能分清就好。
+“满头大汗”和“直打哆嗦”，哪个更适合形容刚跑完步的小明？|满头大汗。|想想运动后的感觉。
+把词语分成两组：黄瓜、香蕉、苹果、白菜。|水果：香蕉、苹果。蔬菜：黄瓜、白菜。|按生活中的食物种类分。
+选词：我（捧、踢）着一束花送给老师。|捧。|想想双手拿花的样子。
+“清清的河水”里，哪个词告诉你水的样子？|清清的。|去掉这个词，再听听少了什么。
+`);
+  rows("句子",`
+哪件事先发生？把“长出叶子、播种、发芽”排好，再说一句话。|先播种，种子发芽后又长出了叶子。|想一想植物长大的过程。
+把两句话连成一句：天黑了。路灯亮了。|天一黑，路灯就亮了。|试用“一……就……”。
+读出不同的语气：“你来了。”“你来了？”|第一句告诉别人，第二句在发问。|注意句末的标点。
+去掉重复的词：我每天早上天天读书。|我每天早上读书。|“每天”和“天天”留一个。
+“它”指谁？小狗追着球跑。球滚进了洞里，它急得汪汪叫。|小狗。|谁会汪汪叫？
+给“妹妹笑了”加上一个原因。|例如：看见小猫打了个滚，妹妹笑了。|想想什么事让她笑了。
+`);
+  rows("句子",`
+积木桥中间塌了。你打算怎么修？说说理由。|可以这样说：我在中间加一根桥柱，这样桥面就有支撑了。|说清办法和理由就好。
+第一次学轮滑有点怕。你会怎么鼓励朋友？|可以这样说：别急，我陪你。我们先扶着栏杆站稳吧。|先安慰，再给一个小建议。
+不说“猫”字，用两个特点让别人猜出小猫。|例如：它有长胡子，还会喵喵叫。|可以说外形和声音。
+请用“先……再……”教别人洗手。|例如：先打湿双手，再抹上肥皂。|说出两个顺序正确的动作。
+你想借同桌的橡皮，怎么说更有礼貌？|例如：能借我用一下橡皮吗？谢谢你！|说清借什么，记得用礼貌用语。
+老师说：“明天带一片树叶来学校。”回家怎么告诉爸爸？|例如：爸爸，老师让我们明天带一片树叶去学校。|时间和物品都要说到。
+放学时突然下雨了，你没带伞。接着编一句。|例如：我在教室门口等妈妈来接我。|接着下雨这件事说，讲得通就好。
+用“因为……所以……”说说今天穿这双鞋的原因。|例如：因为今天有体育课，所以我穿了运动鞋。|原因和结果要对得上。
+向没见过你书包的人介绍它，方便他找到。|例如：我的书包是蓝色的，前面挂着一只小熊。|颜色之外再说一个特点。
+如果玩具车会说话，它被忘在沙发底下时会说什么？|例如：这里好黑呀，快来找我吧！|把自己想成小车。
+刚才有人帮你捡起了掉在地上的笔。你会怎么说？|例如：谢谢你帮我捡笔！|说清楚为什么感谢。
+请用两句话介绍你最喜欢的一项运动。|例如：我喜欢轮滑。滑起来像风一样快。|一句说运动，一句说感受。
+你想让朋友来搭积木，说清什么时候、在哪里。|例如：周六下午来我家搭积木，好吗？|别漏掉时间或地点。
+窗外有一朵白云。说说它像什么，哪里像。|例如：它像一只小羊，身子白白的、卷卷的。|找一个相似的地方。
+用“可是”讲一件和你原先想得不一样的事。|例如：我以为盒子里有饼干，可是打开一看，里面只有糖。|前后要有变化。
+你打翻了同桌的水杯。除了道歉，还会说什么？|例如：对不起，我来把桌子擦干吧。|说出你能做的补救办法。
+用一句话，让别人知道你最喜欢的菜和理由。|例如：我喜欢番茄炒蛋，因为它酸酸甜甜的。|说说味道或口感。
+选一样身边的东西，说说它以前和现在有什么变化。|例如：我的铅笔原来很长，现在只剩半截了。|比较同一样东西。
+假如你是一颗种子，最盼着什么？为什么？|例如：我盼着下雨，因为喝足了水才能发芽。|用“我”开头，讲清愿望和原因。
+给刚转来的同学介绍教室里的一个地方。|例如：窗边是图书角，下课可以在那里看书。|说清位置和用处。
+说一件今天让你开心的小事，让人听懂谁做了什么。|例如：今天下课，小雨教我折了一只纸船。|讲真实的小事就行。
+你想知道朋友的周末过得怎么样。问两个不同的问题。|例如：周末你去了哪里？你和谁一起去的？|可以问地点、人物或活动。
+`,true);
+}
+`小宇把三本书叠起来，搭了一座山。玩具车开到山脚就停了。他找来一块长木板，一头搭在书上，一头放在地上。车终于开上了山。|小宇用什么搭山？|三本书。|木板帮了什么忙？|它变成了斜坡，让车能开上去。
+轮滑课上，大家都滑到了终点。小安却又滑了回去。原来，小北在半路摔了一跤，正坐在地上揉膝盖。小安停在他身边，喊来了教练。|谁摔了一跤？|小北。|小安回去是为了再比一次吗？找出证据。|不是。他停在小北身边，还喊来了教练。
+我找遍了客厅也没看见花猫。忽然，窗帘下面露出一截黑白相间的尾巴。我轻轻叫了一声，尾巴就摇了两下。|尾巴从哪里露出来？|窗帘下面。|你猜花猫藏在哪儿？为什么？|窗帘后面，因为那里露出了会动的尾巴。
+周五，图书角贴出一张纸条：“下周一请带一本喜欢的书来，周二和同桌换着读。”乐乐选了一本恐龙书，早早放进了书包。|乐乐选了什么书？|一本恐龙书。|周一带书，哪天换着读？|周二。要分清带书和换书的时间。
+爸爸在门上贴了一张纸：“我去楼下取快递，面包在餐桌上。”朵朵吃完面包，也写了一张纸：“我在阳台给花浇水。”|爸爸去哪儿了？|楼下取快递。|爸爸回来想找朵朵，应该先去哪儿？|阳台。朵朵在纸条上说她去那里浇花。
+早晨，地上有一串小脚印，从池塘一直通到菜地。爷爷笑着说：“看，每个脚印都像一把小扇子。”这时，菜地里传来几声“嘎嘎”。|脚印从哪里通到哪里？|从池塘通到菜地。|是小鸡还是小鸭？哪一处帮你猜到了？|更像小鸭，叫声是“嘎嘎”，脚印也像小扇子。
+午后，奶奶把被子晒在院子里。我看见天边的乌云越来越厚，就跑去帮奶奶收被子。刚关上门，雨点就敲响了玻璃。|收被子时，雨已经下了吗？|还没有，关上门才下雨。|不用“下雨”两个字，读出文中写雨来了的那句话。|刚关上门，雨点就敲响了玻璃。
+两只纸船一起出发。红船被一片树叶挡住了，蓝船先漂到了小桥边。小雨用树枝拨开树叶，红船又摇摇摆摆地往前走了。|哪只船先到小桥边？|蓝船。|用“先……后来……”讲讲红船的经历。|例如：红船先被树叶挡住了，后来小雨拨开树叶，它又往前漂了。
+小满每天在墙上画一道线，记下豆苗的高度。星期一，豆苗只到第一道线。星期五，它已经比第一道线高出两个手指那么多了。|墙上的线是用来做什么的？|记录豆苗的高度。|哪几个字能说明豆苗长高了？|“比第一道线高出两个手指那么多”。
+妹妹把一粒葡萄放进冰箱。过了一会儿，她又拿出来摸了摸，摇摇头说：“还是软的。”哥哥笑了：“想做葡萄冰，要放进冷冻室呀！”|妹妹摸到的葡萄是硬的还是软的？|软的。|妹妹为什么摇头？|她想做葡萄冰，可葡萄还没有冻硬。
+一阵风吹来，晾衣绳上的白衬衫鼓起了肚子，红裙子转起了圈。只有那双小袜子，紧紧挨在一起，像在说悄悄话。|什么在转圈？|红裙子。|你想给这段话取什么名字？说说理由。|例如：《晾衣绳上的舞会》，因为风把衣服吹得像在跳舞。
+小区门口有两条路。左边的路近，可是正在修。右边的路远一点，路旁开满小花。今天，我和妈妈走了右边，还看到一只蝴蝶。|哪条路更近？|左边的路。|为什么今天绕远了？又有什么意外收获？|近路正在修。走右边还看到了蝴蝶。
+小东把积木分进两个盒子。圆轮子放进蓝盒，长方块放进黄盒。第二天，他没翻几下就给小车装好了四个轮子。|轮子放在哪个盒子里？|蓝盒里。|小东找轮子为什么这么快？|他提前把积木分好了类，只要找蓝盒就行。
+小禾在公园捡到一只手套。她问：“你丢的手套是什么样的？”男孩说：“灰色的，有一颗小星星。”小禾这才把手套递给他。|男孩说出了手套的哪两个特点？|灰色，有一颗小星星。|为什么小禾先问再还？|她想确认手套是不是男孩的，免得还错了人。
+早上，我把影子踩在脚下，怎么也踩不到它的头。中午再去看，影子缩成了短短的一团。傍晚，它又拉得老长，伸到了花坛边。|什么时候影子最短？|中午。|按时间顺序说说影子的长短变化。|早上长，中午变短，傍晚又变长。
+上车后，妹妹想坐窗边。哥哥往里挪了挪，又看了看窗户，笑着站起来，让妹妹先进去。妹妹坐好后，哥哥才在她旁边坐下。|谁最后坐下？|哥哥。|如果你是妹妹，会对哥哥说什么？|例如：谢谢你把靠窗的座位让给我！说出哥哥做了什么就好。`.split("\n").forEach((line,i)=>{
+  const [text,q,a,r,b]=line.split("|"),pg="life28-"+i;
+  PASSAGES[pg]=text;
+  for(const sem of ["2a","2b"])QUIZ[sem].push(
+    {k:"阅读",pg,q:"①"+q,a,tip:"回到短文里，指一指你找到的那句话。"},
+    {k:"阅读",pg,q:"②"+r,a:b,tip:"用自己的话说也可以，记得结合短文。"});
+});
+
 const QUIZ_TIPS={
 "2a":[
  ["生字词","本册 230 个会写字（新版教材，园地里的字另算）要会写会组词。重点辨析：已/以、像/象、渴/喝、睛/晴、座/坐、孔/空。多音字：教 jiāo／jiào、发 fā／fà、得 de／dé、场 chǎng／cháng、难 nán／nàn。"],
@@ -1809,7 +2044,7 @@ function qCardHtml(sem,i,n){
   return `<div class="qcard ${cls}" data-qid="${qid}">
     <div class="qhead"><span class="qk">${esc(q.k)}</span><span class="qnum">第 ${n} 题</span>${due?'<span class="due">该复习了</span>':""}<button class="btn reveal">${open?"收起答案":"看答案"}</button></div>
     ${q.pg&&PASSAGES[q.pg]?`<div class="pasg">${esc(PASSAGES[q.pg])}</div>`:""}
-    <div class="qtext">${esc(q.q).replace(/\n/g,"<br>")}</div>
+    <div class="qtext">${esc(q.q).replace(/　+①/,"<br>①").replace(/\n/g,"<br>")}</div>
     <div class="ansbox ${open?"":"hidden"}">
       <div class="ansc"><span class="anslab">答案</span>${esc(q.a)}</div>
       ${q.tip?`<div class="qtipl">${esc(q.tip)}</div>`:""}
@@ -1822,23 +2057,48 @@ function qCardObj(p,n){
   const qid=p.qid, v=state.quiz[qid], open=state.openQ===qid;
   const cls=v===1?"qok":(v===0?"qno":"");
   return `<div class="qcard ${cls}" data-qid="${qid}">
-    <div class="qhead"><span class="qk">${esc(p.k)}</span><span class="qnum">第 ${n} 题</span><button class="btn reveal">${open?"收起答案":"看答案"}</button></div>
+    <div class="qhead"><span class="qk">${esc(p.label||(p.oral?"说一说":p.k))}</span><span class="qnum">第 ${n} 题</span><button class="btn reveal">${open?"收起答案":"看答案"}</button></div>
+    ${p.listen?'<button type="button" class="btn hear28" style="min-height:46px;margin:10px 0" data-audio="'+esc(p.listen)+'">▶ 听一听</button>':""}
     ${p.pg&&PASSAGES[p.pg]?`<div class="pasg">${esc(PASSAGES[p.pg])}</div>`:""}
-    <div class="qtext">${esc(p.q).replace(/\n/g,"<br>")}</div>
+    <div class="qtext">${esc(p.q).replace(/　+①/,"<br>①").replace(/\n/g,"<br>")}</div>
     <div class="ansbox ${open?"":"hidden"}">
-      <div class="ansc"><span class="anslab">答案</span>${esc(p.a)}</div>
+      <div class="ansc"><span class="anslab">${p.oral?"参考说法":"答案"}</span>${esc(p.a)}</div>
       ${p.tip?`<div class="qtipl">${esc(p.tip)}</div>`:""}
       <div class="judge"><button class="btn small ${v===1?"on":""}" data-j="1">✓ 我做对了</button><button class="btn small ghost ${v===0?"on":""}" data-j="0">✗ 我做错了</button></div>
     </div>
   </div>`;
 }
 
+function jumpToReading(el){
+  if(!el)return;
+  const smooth=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-document.getElementById("appbar").offsetHeight-12),behavior:smooth?"smooth":"auto"});
+}
+function sizeControl(){
+  return '<button type="button" data-size aria-pressed="'+(state.fs==="l")+'">'+(state.fs==="l"?"恢复字号":"放大字号")+'</button>';
+}
 function bindQuiz(){
+  app.querySelectorAll(".hear28").forEach(b=>b.onclick=()=>say(b.dataset.audio,"en-US",b));
+  app.querySelectorAll("[data-size]").forEach(btn=>btn.onclick=()=>{
+    const y=btn.getBoundingClientRect().top;
+    document.getElementById("fsBtn").click();
+
+    window.scrollBy(0,btn.getBoundingClientRect().top-y);
+  });
   app.querySelectorAll(".qcard").forEach(card=>{
     const qid=card.dataset.qid, box=card.querySelector(".ansbox"), rv=card.querySelector(".reveal");
+    const section=card.closest(".readBlock");
+    if(section){
+      const back=document.createElement("button");
+      back.textContent="↑ 回看原文";back.className="backText";
+      back.onclick=()=>jumpToReading(section);
+      card.appendChild(back);
+    }
+    rv.setAttribute("aria-expanded",String(!box.classList.contains("hidden")));
     rv.addEventListener("click",()=>{
       box.classList.toggle("hidden");
       const opening=!box.classList.contains("hidden");
+      rv.setAttribute("aria-expanded",String(opening));
       state.openQ=opening?qid:(state.openQ===qid?null:state.openQ);
       rv.textContent=opening?"收起答案":"看答案"; save();
     });
@@ -1856,7 +2116,10 @@ function bindQuiz(){
           const base=qid.split(":")[1];
           if(val===0){ state.quiz[base]=0; state.quizAt[base]=Date.now(); }
         }
-        state.openQ=qid; save(); render();
+        const top=card.getBoundingClientRect().top;
+        state.openQ=qid; save(); render(); save();
+        const fresh=Array.from(app.querySelectorAll(".qcard")).find(c=>c.dataset.qid===qid);
+        if(fresh)window.scrollBy(0,fresh.getBoundingClientRect().top-top);
       });
     });
   });
@@ -1912,6 +2175,16 @@ function lastUsedMap(){
     if(!(d >= 0)) return;
     (h[k] || []).forEach(id=>{ if(m[id] === undefined || d < m[id]) m[id] = d; });
   });
+  // 同题跨册共用历史。题库里已答过的题排在未见题之后。
+  const seen={};
+  for(const sem of ["2a","2b"]) QUIZ[sem].forEach((q,i)=>{
+    const id=sem+"-"+i,key=q.pg?"rg:"+q.pg:id;
+    if(state.quiz[id]!==undefined&&m[key]===undefined)m[key]=100;
+    if(!q.pg&&m[id]!==undefined)seen[q.q]=Math.min(seen[q.q]??9999,m[id]);
+  });
+  for(const sem of ["2a","2b"]) QUIZ[sem].forEach((q,i)=>{
+    if(!q.pg&&seen[q.q]!==undefined)m[sem+"-"+i]=seen[q.q];
+  });
   return m;
 }
 /* 先按当天随机打散，再把"最久没出过"的排到前面：池子轮完一遍之前不会重复，顺序每天不同 */
@@ -1959,15 +2232,28 @@ function readGroupsKeyed(sem){
 function dailyPlan(sem){
   state.dayPicks = state.dayPicks || {};
   const pk = dayKey() + "|" + sem;
+  // 只替换升级前首页预生成、尚未作答的计划。
+  state.started28=state.started28||{};
+  if(!state.started28[sem]){
+    state.started28[sem]=true;
+    const dk=dayKey(),tag="d"+dk.replace(/-/g,"")+":";
+    const active=id=>id.startsWith(tag+sem+"-")||id.startsWith("e-"+dk+"-");
+    if(!Object.keys(state.quiz).some(active)&&!active(state.openQ||"")&&!state.daily?.[dk]){
+      delete state.dayPicks[pk]; delete state.dayPicks[pk+"|en"];
+    }
+    save();
+  }
   if(state.dayPicks[pk]) return state.dayPicks[pk];
   const rnd = rngOf(hashStr(pk + "|cn"));
   const ids = [];
   const add = (arr)=>{ arr.forEach(x=>{ if(ids.indexOf(x) < 0) ids.push(x); }); };
   const pool = (k)=>poolOf(sem, k).map(i=>sem + "-" + i);
-  add(pickLRU(pool("字词"), 2, rnd));
+  add(pickLRU(pool("字词"), 1, rnd));
   add(pickLRU(pool("词语"), 1, rnd));
-  add(pickLRU(pool("古诗课文"), 1, rnd));
-  add(pickLRU(pool("句子"), 1, rnd));
+  const sentence=poolOf(sem,"句子");
+  const speech=flag=>sentence.filter(i=>!!QUIZ[sem][i].oral===flag).map(i=>sem+"-"+i);
+  add(pickLRU(pool("古诗课文").concat(speech(false)),1,rnd));
+  add(pickLRU(speech(true),1,rnd));
   /* 阅读：同一篇短文的多道小题一起出，篇目本身也要轮着来 */
   const groups = readGroupsKeyed(sem);
   let gmark = null;
@@ -1990,7 +2276,7 @@ function todayPicks(sem){
   const take=(k,n)=>shuffled(poolOf(sem,k),seed+{字词:1,句子:2,古诗课文:3}[k]||9).slice(0,n);
   return take("字词",2).concat(take("古诗课文",1),take("句子",1));
 }
-function qObjFromQuiz(sem,i){ const q=QUIZ[sem][i]; return {qid:sem+"-"+i, idx:i, k:q.k, q:q.q, a:q.a, tip:q.tip, pg:q.pg}; }
+function qObjFromQuiz(sem,i){ const q=QUIZ[sem][i]; return {qid:sem+"-"+i, idx:i, oral:q.oral, k:q.k, q:q.q, a:q.a, tip:q.tip, pg:q.pg}; }
 
 function dailyMath(){
   const dk = dayKey();
@@ -2048,18 +2334,21 @@ function dailyEng(sem){
     const sid = {};
     sents.forEach(sp=>{ if(!sid[sp[0]]) sid[sp[0]] = sp; });
     const sids = pickLRU(Object.keys(sid).map(x=>"es:" + x), 1, rnd);
-    plan = { w: wids.map(id=>byId[id.slice(3)]), s: sids.map(id=>sid[id.slice(3)]), ids: wids.concat(sids) };
+    plan = { listen:true, w: wids.map(id=>byId[id.slice(3)]), s: sids.map(id=>sid[id.slice(3)]), ids: wids.concat(sids) };
     state.dayPicks[pk] = plan;
-    markUsed(plan.ids);
+    markUsed(plan.ids); save();
   }
   const w = plan.w || [], sp = plan.s || [];
   const out=[];
   if(!w.length) return out;
-  out.push({qid:"e-"+dk+"-1", idx:null, k:"英语", q:`写出英文：${w[0][1]}`, a:w[0][0],
+  out.push({qid:"e-"+dk+"-1", idx:null, k:"英语", q:`${plan.listen?"拼一拼，可以口答":"写出英文"}：${w[0][1]}`, a:w[0][0],
     tip:"先想读音，再一个字母一个字母拼出来。"});
   if(sp.length) out.push({qid:"e-"+dk+"-2", idx:null, k:"英语", q:`这句英语怎么说：${sp[0][1]}`, a:sp[0][0],
-    tip:"句首大写，句末加标点。"});
-  if(w.length>1) out.push({qid:"e-"+dk+"-3", idx:null, k:"英语", q:`读出来，说中文：${w[1][0]}`, a:w[1][1],
+    tip:"先说出整句，再对照答案读一遍。"});
+  if(plan.listen && w.length>1){
+    out.push({qid:"e-"+dk+"-3",idx:null,k:"英语",label:"听一听",listen:w[1][0],
+      q:"听一听，跟着读，再说说它的中文意思。",a:w[1][0]+" · "+w[1][1],tip:"没听清可以再点一次。"});
+  }else if(w.length>1) out.push({qid:"e-"+dk+"-3", idx:null, k:"英语", q:`读出来，说中文：${w[1][0]}`, a:w[1][1],
     tip:"读两遍再回答。"});
   return out;
 }
@@ -2109,15 +2398,40 @@ function dailyTenHtml(){
   const nCn=picks.filter(p=>["字词","词语","句子","古诗课文","阅读"].indexOf(p.k)>=0).length;
   const nEn=picks.filter(p=>p.k==="英语").length;
   const st=streakDays();
-  let h=`<div class="today">
-    <div class="today-h"><span class="today-t">每日十分钟</span>
-      <span class="streak">${st>0?"已连续打卡 "+st+" 天":"还没打卡"}</span></div>
-    <p class="today-p">语文 ${nCn} 题 · 英语 ${nEn} 题，边做边核对答案，约 10 分钟。全部做对就算今天打卡。</p>
-    <div class="today-prog"><span style="width:${Math.round(okN/picks.length*100)}%"></span></div>
-    <div class="today-note">已完成 ${okN} / ${picks.length} 题${okAll?"　✓ 今日打卡完成":""}</div>
-  </div>`;
-  picks.forEach((p,n)=>{ h+=qCardObj(p,n+1); });
-  return h;
+  const hasText=picks.some(p=>p.pg&&PASSAGES[p.pg]);
+  const attempted=picks.filter(p=>state.quiz[p.qid]!==undefined).length;
+  let h=`<section class="today">
+    <svg class="bookArt" viewBox="0 0 180 144" aria-hidden="true">
+      <circle cx="94" cy="77" r="64" fill="#9fdfff" opacity=".16"/>
+      <g transform="rotate(-9 90 84)">
+      <path d="M16 52 Q55 44 90 62 Q123 43 164 52V124 Q120 118 90 134 Q54 118 16 124Z" fill="#103f81"/>
+      <path d="M21 47Q59 40 90 58Q126 38 159 47V117Q122 112 90 127Q56 111 21 117Z" fill="#86cfff"/>
+      <path d="M27 39Q62 36 90 56V121Q63 103 27 109Z" fill="#fff"/>
+      <path d="M90 56Q119 34 154 39V109Q117 104 90 121Z" fill="#d9f1ff"/>
+      <path d="M40 60Q56 59 76 69M40 74Q58 74 76 83M40 88Q54 88 65 94M104 81Q120 71 141 72M104 95Q114 89 127 87" fill="none" stroke="#80baea" stroke-width="5" stroke-linecap="round"/>
+      <path d="M123 42L138 40V68L130 62L123 70Z" fill="#ff9467"/></g>
+      <path d="M79 3L88 19L107 22L93 36L96 54L79 45L62 54L65 35L52 22L70 19Z" fill="#ffda70"/>
+      <path d="M23 22L26 32L36 35L26 38L23 48L20 38L10 35L20 32ZM145 5L148 14L157 17L148 20L145 29L142 20L133 17L142 14Z" fill="white"/>
+    </svg>
+    <div class="today-t">每日十分钟</div>
+    <p class="today-p">语文 ${nCn} 题　英语 ${nEn} 题</p>
+    <button class="startDaily" data-jump="next">${okAll?"回顾练习":attempted===picks.length?"再练错题":attempted?"继续练习":"开始练习"}　→</button>
+    <div class="today-prog"><span style="width:${picks.length?Math.round(okN/picks.length*100):0}%"></span></div>
+    <div class="today-note"><span>答对 ${okN} / ${picks.length} 题</span><span>${okAll?"✓ 今日已打卡":st?"连续打卡 "+st+" 天":"全部答对即可打卡"}</span></div>
+  </section><div class="homeLinks">${hasText?'<button data-jump="passage">读短文</button>':""}<button data-jump="morning">晨读卡</button><button data-jump="bedtime">睡前故事</button></div>`;
+  const header=h; h="";
+  for(let n=0;n<picks.length;n++){
+    const p=picks[n];
+    if(!p.pg||!PASSAGES[p.pg]){h+=qCardObj(p,n+1);continue;}
+    h+=`<section class="readBlock"><div class="readTools"><strong>读一读，想一想</strong>${sizeControl()}</div><div class="pasg">${esc(PASSAGES[p.pg])}</div>`;
+    do{
+      h+=qCardObj({...picks[n],pg:null},n+1);
+      if(!picks[n+1]||picks[n+1].pg!==p.pg)break;
+      n++;
+    }while(true);
+    h+='</section>';
+  }
+  return {header,questions:h};
 }
 
 function renderBank(){
@@ -2270,20 +2584,14 @@ function renderToday(){
   const st=state.stars||0, nx=nextTitle(st);
   const pct=nx?Math.min(100,Math.round(st/nx[0]*100)):100;
 
-  let html=`<div class="hero"><div class="day">${d.getMonth()+1} 月 ${d.getDate()} 日</div>
-    <div class="sub">星期${wk} · 今天读 3 个词，再听一个故事</div></div>`;
-
-  html+=`<div class="starcard"><div class="ring" style="--p:${pct}%"><b>${st}</b></div>
+  ensureRep();
+  let html=`<div class="homeTop"><div class="day">${d.getMonth()+1} 月 ${d.getDate()} 日 <small>星期${wk}</small></div><button class="replink" data-go="report">学习报告 ›</button></div>`;
+  const dailyHtml=dailyTenHtml();
+  html+=dailyHtml.header;
+  let rewards="";
+  rewards+=`<div class="starcard" id="rewards"><div class="ring" style="--p:${pct}%"><b>${st}</b></div>
     <div><div class="sc-t">${titleOf(st)}</div>
     <div class="sc-s">${nx?"再攒 "+(nx[0]-st)+" 颗星升「"+nx[1]+"」":"已经是最高称号了"}</div></div></div>`;
-
-  ensureRep();
-  const wkr=repWeek(), wkDoneN=wkr.reduce((a,b)=>a+b.n,0), wkRightN=wkr.reduce((a,b)=>a+b.r,0);
-  const wkRateTxt=wkDoneN?Math.round(wkRightN/wkDoneN*100)+"%":"—";
-  html+=`<button class="replink" data-go="report">
-    <svg class="ic" style="color:var(--accent)"><use href="#i-star"/></svg>
-    <span class="txt"><b>本周学习报告</b><i>连续 ${st} 天 · 本周做对 ${wkRightN} 题 · 正确率 ${wkRateTxt}</i></span>
-    <span class="arr">›</span></button>`;
 
   html+=`<div class="quick">
     <button class="qitem" data-go="good"><svg class="ic"><use href="#i-star"/></svg><span>好词好句</span></button>
@@ -2292,29 +2600,37 @@ function renderToday(){
     <button class="qitem" data-go="writing"><svg class="ic"><use href="#i-pencil"/></svg><span>写话</span></button>
   </div>`;
 
-  html+=`<div style="margin:20px 0 10px"></div>`+dailyTenHtml();
+  html+=dailyHtml.questions;
 
-  html+=`<section class="unit"><div class="unit-h inline"><h3>晨读卡</h3><span>${doneN}/${items.length}　3 分钟</span></div>
+  html+=`<section id="morning" class="unit"><div class="unit-h inline"><h3>晨读卡</h3><span>${doneN}/${items.length}　3 分钟</span></div>
     <div class="card-block"><div class="daily">`;
   items.forEach(it=>{
     const ok=!!r[it.id];
     html+=`<div class="drow ${ok?"ok":""}" data-id="${it.id}">
-      <button class="dplay" data-say="${esc(it.txt)}"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg></button>
+      <button class="dplay" aria-label="朗读${esc(it.txt)}" data-say="${esc(it.txt)}"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg></button>
       <div class="dtxt"><b>${esc(it.txt)}</b><span>${esc(it.sub)}</span></div>
-      <button class="dtick">${ok?"✓":"○"}</button>
+      <button class="dtick" aria-label="读完${esc(it.txt)}" aria-pressed="${!!ok}">${ok?"✓":"○"}</button>
     </div>`;
   });
   html+=`</div><div class="done-tip">${allDone?"今天读完了，明天再来。":"读一个点一个，全读完得 3 颗星。"}</div></div></section>`;
 
-  html+=`<section class="unit"><div class="unit-h inline"><h3>睡前故事</h3><span>约 100 字</span></div>
-    <div class="card-block"><div class="story"><h4>${esc(story.t)}</h4><p>${esc(story.b)}</p>
+  html+=`<section id="bedtime" class="unit"><div class="unit-h inline"><h3>睡前故事</h3><span>约 100 字</span></div>
+    <div class="card-block"><div class="story"><div class="readTools"><h4>${esc(story.t)}</h4>${sizeControl()}</div><p>${esc(story.b)}</p>
       <div class="sq"><b>想一想：</b>${esc(story.q)}<button class="reveal" id="showA">看答案</button></div>
       <div class="sa hidden" id="storyA">${esc(story.a)}</div>
       <button class="btn small ghost" id="storyRead" style="margin-top:12px"><svg class="ic" style="width:15px;height:15px"><use href="#i-speaker"/></svg> 听故事</button>
     </div></div></section>`;
 
-  app.innerHTML=html;
-
+  app.innerHTML=html+rewards;
+  app.querySelectorAll("[data-jump]").forEach(btn=>btn.onclick=()=>{
+    const key=btn.dataset.jump, cards=Array.from(app.querySelectorAll(".qcard"));
+    let target=key==="passage"?app.querySelector(".readBlock"):document.getElementById(key);
+    if(key==="next"){
+      target=cards.find(c=>state.quiz[c.dataset.qid]===undefined)||cards.find(c=>state.quiz[c.dataset.qid]===0)||cards[0];
+      if(target&&target.closest(".readBlock")&&target===target.closest(".readBlock").querySelector(".qcard"))target=target.closest(".readBlock");
+    }
+    jumpToReading(target);
+  });
   app.querySelectorAll(".qitem,.replink").forEach(b=>b.addEventListener("click",()=>{ if(window.__go) window.__go(b.dataset.go); }));
   app.querySelectorAll(".dplay").forEach(b=>b.addEventListener("click",()=>say(b.dataset.say,"zh-CN",b)));
   app.querySelectorAll(".dtick").forEach(b=>b.addEventListener("click",()=>{
@@ -2323,7 +2639,7 @@ function renderToday(){
     save(); renderToday();
   }));
   const sa=document.getElementById("showA");
-  if(sa) sa.addEventListener("click",()=>document.getElementById("storyA").classList.toggle("hidden"));
+  if(sa) sa.addEventListener("click",()=>{sa.textContent=document.getElementById("storyA").classList.toggle("hidden")?"看答案":"收起答案";});
   const sr=document.getElementById("storyRead");
   if(sr) sr.addEventListener("click",()=>say(story.b,"zh-CN",sr));
   bindQuiz();
@@ -2376,7 +2692,7 @@ function renderReport(){
   let tip;
   const weak=rows.filter(x=>x.n>=2&&x.rate<0.8)[0];
   if(weak) tip=`最弱的是<b>${esc(weak.k)}</b>（做对 ${Math.round(weak.rate*100)}%）。到「题库练习」里只勾这一题型，连做 3 道再回来看。`;
-  else if(st<3) tip=`连续打卡才 ${st} 天，先把今天的 11 道题做完——坚持到 7 天，正确率一般会明显往上走。`;
+  else if(st<3) tip=`今天有 ${dailyPicks(sem).length} 道题。挑一道你觉得有意思的，说说你是怎么想的。`;
   else if(rows.length&&rows[0].rate>=0.9) tip="各题型都在 90% 以上了，可以试着把「只看未掌握」的单词清一批，或者把错题本做空。";
   else tip="整体状态不错。每天做完题后花 1 分钟看错题解析，比多刷 10 道题管用。";
 
@@ -2384,7 +2700,7 @@ function renderReport(){
   html+=`<div class="rcards">
     <div class="rbox"><b>${st}</b><span>连续打卡（天）</span></div>
     <div class="rbox"><b>${wkR}</b><span>本周做对（题）</span></div>
-    <div class="rbox"><b>${wkRate}%</b><span>本周正确率</span></div>
+    <div class="rbox"><b>${wkRate}%</b><span>本周任务达成率</span></div>
   </div>`;
 
   html+=`<div class="rchart"><div class="rhead"><b>近 7 天做对题数</b><span>每天满分 ${dailyPicks(sem).length} 题</span></div>
@@ -2470,13 +2786,11 @@ prompts:[
 ]};
 
 function renderWriting(){
-  let html=`<div class="intro">二年级写话不靠“灵感”，靠<b>公式＋好词</b>。下面四个公式覆盖了期末几乎所有写话题，照着套不会跑题；写的时候从词库里挑两个词用上，分数立刻不一样。</div>`;
-
-  html+=`<section class="unit"><div class="unit-h"><h3>四个写话公式</h3><span>照着套</span></div><div class="grid">`;
+  let html=`<section class="garden"><img src="./art/garden.jpg" alt="一个小朋友在院子里浇花，小猫在旁边看。"><h3>看图说一说</h3><p id="gardenQ"></p><div class="enRow"><button class="enBtn" id="gardenPrev">上一问</button><button class="enMain" id="gardenNext">下一问</button></div></section><div id="gardenWrite"></div><section class="unit"><div class="unit-h"><h3>四种写话思路</h3><span>按需要选一选</span></div><div class="grid">`;
   WRITING.forms.forEach(f=>{
     html+=`<div class="item"><h5>${esc(f.t)}<em>${esc(f.sub)}</em></h5>
       <ul>${f.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-      <div class="demo"><b>范文</b>${esc(f.demo)}</div></div>`;
+      <details class="demo"><summary>看一篇范文</summary>${esc(f.demo)}</details></div>`;
   });
   html+=`</div></section>`;
 
@@ -2504,6 +2818,14 @@ function renderWriting(){
   html+=`<div class="intro" style="margin-top:18px"><b>格式四件事</b>：①开头空两格；②每句都有标点；③不会写的字换一个会写的，不要写拼音；④写完读一遍，看有没有漏字。</div>`;
 
   app.innerHTML=html;
+  const draft=app.querySelector('[data-wid="w1"]').closest('.wcard');
+  document.getElementById('gardenWrite').appendChild(draft);
+  draft.insertAdjacentHTML('beforeend','<details class="garden"><summary>写好了？读一读参考写法</summary>早晨，小男孩提着水壶来到院子里。他把水壶轻轻一斜，细细的水珠落在花朵上。小猫蹲在旁边，好奇地看着他。</details>');
+  const qs=['图里有谁？他们在哪里？','小朋友手里拿着什么？他在做什么？','仔细看看水珠和花朵，你发现了什么？','小猫在看什么？猜猜它在想什么。'];
+  let step=0;
+  const showQ=()=>{document.getElementById('gardenQ').textContent=(step+1)+' / 4　'+qs[step];document.getElementById('gardenPrev').disabled=!step;document.getElementById('gardenNext').textContent=step===3?'动笔写一写':'下一问'};
+  document.getElementById('gardenPrev').onclick=()=>{if(step)step--;showQ()};
+  document.getElementById('gardenNext').onclick=()=>{if(step===3){jumpToReading(draft);draft.querySelector('textarea').focus();return}step++;showQ()};showQ();
   app.querySelectorAll(".wtext").forEach(ta=>{
     const id=ta.dataset.wid;
     const cnt=()=>{ const c=app.querySelector(`[data-wc="${id}"]`); if(c) c.textContent="约 "+ta.value.replace(/\s/g,"").length+" 字"; };
@@ -2526,7 +2848,7 @@ function save(){ try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }c
 const app = document.getElementById("app");
 document.getElementById("fsBtn").addEventListener("click",()=>{
   state.fs = state.fs==="l" ? "m" : "l";
-  save(); applyDisplay(); toast(state.fs==="l"?"字号调大了":"字号恢复");
+  save(); applyDisplay(); document.querySelectorAll("[data-size]").forEach(b=>{b.textContent=state.fs==="l"?"恢复字号":"放大字号";b.setAttribute("aria-pressed",String(state.fs==="l"));}); toast(state.fs==="l"?"字号调大了":"字号恢复");
 });
 document.getElementById("nightBtn").addEventListener("click",()=>{
   state.night=!state.night; save(); applyDisplay();
@@ -2604,7 +2926,7 @@ function renderChinese(){
         <div class="card-h"><span class="no">${esc(l.no)}</span><h4>${esc(l.t)}</h4></div>
         <p class="core">${esc(l.core)}</p>
         <div class="card-body">
-          <ul class="pts">${l.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+          <button class="readCn" data-zh="${esc([l.t,l.core,...l.pts].join('。'))}">听课文要点</button><ul class="pts">${l.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
           ${l.err&&l.err.length?`<div class="err"><b>易错 ·</b> ${l.err.map(esc).join("；")}</div>`:""}
           ${chars.length?`<div class="write"><span class="lab">会写</span>${chars.map(c=>`<i data-ch="${esc(c)}">${esc(c)}</i>`).join("")}</div>`:""}
         </div>
@@ -2627,6 +2949,7 @@ function renderChinese(){
   if(!found) html += `<div class="empty">没有找到相关内容，换个关键词试试。</div>`;
   html += `<div class="meter" style="margin-top:18px">语文已掌握 <b>${done}</b> / ${total} 课</div>`;
   app.innerHTML = html;
+  app.querySelectorAll(".readCn").forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.zh,"zh-CN",b)});
   app.querySelectorAll("[data-card]").forEach(c=>{
     c.addEventListener("click",e=>{
       if(e.target.closest(".tick")) return;
@@ -2640,6 +2963,126 @@ function renderChinese(){
       showChar(el.dataset.ch);
     });
   });
+}
+
+/* V27 · English */
+let lesson=null, lessonTop=0, deck=null, onlyNew=false, role=false, lineRun=0;
+const soundIcon='<svg class="ic" aria-hidden="true"><use href="#i-speaker"/></svg>';
+function stopLines(){
+  lineRun++; ttsAudio.onended=null;ttsAudio.onerror=null;
+  playSeq++;stopAudio();stopSpeech();
+  app.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
+  app.querySelectorAll('[data-stoplabel]').forEach(b=>{b.textContent=b.dataset.stoplabel;delete b.dataset.stoplabel});
+}
+function readLines(button,lines){
+  const active=button.hasAttribute('data-stoplabel');
+  stopLines(); if(active||!lines.length)return;
+  const id=lineRun;
+  button.dataset.stoplabel=button.textContent;button.textContent='停止播放';
+  let i=0;
+  function next(){
+    if(lineRun!==id)return;
+    app.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
+    if(i===lines.length){stopLines();return}
+    const el=lines[i++],word=el.dataset.voice;
+    el.classList.add('playing');
+    const end=()=>{if(id===lineRun)setTimeout(next,650)};
+    const fail=()=>{if(id===lineRun){stopLines();toast('播放中断，请点单词再试')}};
+    const url=packURL(word)||EMB[word];
+    if(url){
+      ttsAudio.onended=end;ttsAudio.onerror=fail;ttsAudio.src=url;setPlayRate('en-GB',true);
+      const p=ttsAudio.play();if(p)p.catch(fail);
+    }else if(window.speechSynthesis){
+      const u=new SpeechSynthesisUtterance(word);u.lang='en-GB';u.rate=.82;u.onend=end;u.onerror=fail;speechSynthesis.speak(u)
+    }else fail();
+  }
+  next();
+}
+function enClick(selector,fn){app.querySelectorAll(selector).forEach(b=>b.onclick=()=>fn(b))}
+function enSpeak(){enClick('[data-voice]',b=>{stopLines();say(b.dataset.voice,'en-GB',b)})}
+function jumpEnglish(){render();window.scrollTo(0,0)}
+function art(i){return '<img alt="" src="./art/'+state.sem.slice(1)+i+'.jpg">'}
+function lessonWords(u){return u.items.flatMap(x=>x.words||[])}
+function learned(w){return !!state.done['dict|'+w]}
+function markWord(w,value){
+ if(value){state.done['dict|'+w]=1;delete state.review[w]}
+ else{delete state.done['dict|'+w];state.review[w]=1}
+ save()
+}
+function selectedWords(){
+ const g=DICT_GROUPS[state.dictGroup];
+ return (g?DICT.slice(g[1],g[2]):DICT).filter(d=>(state.dictFilter!=='un'||!learned(d[0]))&&match(d.join(' ')));
+}
+function renderEnglish(){
+ state.review=state.review||{};
+ const units=D.english[state.sem].units;
+ if(deck)return flashCard();
+ if(lesson!==null&&units[lesson])return lessonPage(units[lesson]);
+ let h='<div class="enTabs">'+[['unit','课本单元'],['dict','单词库'],['flash','闪卡练习']].map(([k,v])=>'<button data-en="'+k+'" class="'+(state.dictView===k?'chosen':'')+'">'+v+'</button>').join('')+'</div>';
+ if(state.dictView==='unit'){
+   let cards='';
+   units.forEach((u,i)=>{
+     if(!match(JSON.stringify(u)))return;
+     const ws=lessonWords(u),n=ws.filter(w=>learned(w[0])).length;
+     cards+='<button class="tileEn" data-unit="'+i+'">'+art(i)+'<div><small>UNIT '+String(i+1).padStart(2,'0')+'</small><b>'+esc(u.t.split('·')[1].trim())+'</b><span>'+esc(u.sub)+'</span><em>'+n+' / '+ws.length+' 词</em></div></button>'
+   });
+   h+='<div class="tilesEn">'+(cards||'没找到这个词，试试单词库。')+'</div>';
+ }else if(state.dictView==='dict'){
+   h+=dictHtml();
+ }else{
+   const review=DICT.filter(d=>state.review[d[0]]);
+   h+='<div class="flashIntro"><b>每轮练 8 个词</b><p>先读一读，再翻面看意思。</p><button class="enMain" data-deck="all">开始练习</button>'+(review.length?' <button class="enBtn" data-deck="review">再练 '+review.length+' 个生词</button>':'')+'</div><h3>按主题练习</h3><div class="tilesEn">'+DICT_GROUPS.map(([t,a,z],i)=>'<button class="themeEn" data-deck="'+i+'">'+esc(t)+'<small>'+DICT.slice(a,z).filter(d=>learned(d[0])).length+' / '+(z-a)+'　›</small></button>').join('')+'</div>';
+ }
+ app.innerHTML=h;
+ if(state.dictView==='dict'){bindDict();enClick('#tryList',()=>startDeck('list'))}
+ enClick('[data-en]',b=>{state.dictView=b.dataset.en;save();jumpEnglish()});
+ enClick('[data-unit]',b=>{lesson=+b.dataset.unit;lessonTop=scrollY;role=onlyNew=false;jumpEnglish()});
+ enClick('[data-deck]',b=>startDeck(b.dataset.deck));
+}
+function startDeck(group){
+ let list=group==='list'?selectedWords():group==='review'?DICT.filter(d=>state.review[d[0]]):group==='all'?DICT:DICT.slice(...DICT_GROUPS[Number(group)].slice(1));
+ if(!list.length)return toast('没有可练习的词了');
+ list=shuffled(list,Date.now()>>>0).sort((a,b)=>rank(a)-rank(b));
+ function rank(d){return state.review[d[0]]?0:learned(d[0])?2:1}
+ deck={group,words:list.slice(0,8),idx:0,unsure:[]};jumpEnglish()
+}
+function flashCard(){
+ const {group,words,idx,unsure}=deck,d=words[idx];
+ let h='<div class="enRow"><button class="enBtn" id="exitDeck">‹ 返回</button><b>'+(d?idx+1:idx)+' / '+words.length+'</b></div>';
+ if(!d){
+ h+='<div class="flashIntro"><b>这一轮完成了！</b><p>认识 '+(idx-unsure.length)+' 个，还有 '+unsure.length+' 个可以再练练。</p><button class="enMain" id="againDeck">'+(unsure.length?'再练不熟的词':'再来一轮')+'</button></div>';
+ }else{
+ h+='<div class="flashIntro"><button class="enBtn" data-voice="'+esc(d[0])+'">'+soundIcon+' 听单词</button><button id="flipEn"><strong>'+esc(d[0])+'</strong><span>轻点翻面</span></button><div id="enAnswer" hidden><b>'+esc(d[1])+'</b><button class="lineEn" data-voice="'+esc(d[3])+'">'+soundIcon+esc(d[3])+'<small>'+esc(d[4])+'</small></button><div class="enRow"><button class="enBtn" data-score="0">不熟悉</button><button class="enMain" data-score="1">认识 ✓</button></div></div></div>';
+ }
+ app.innerHTML=h;enSpeak();
+ enClick('#exitDeck',()=>{deck=null;jumpEnglish()});
+ enClick('#againDeck',()=>{if(unsure.length){deck={group,words:unsure,idx:0,unsure:[]};jumpEnglish()}else startDeck(group==='review'?'all':group)});
+ enClick('#flipEn',b=>{document.getElementById('enAnswer').hidden=false;b.querySelector('span').hidden=true});
+ enClick('[data-score]',b=>{const known=b.dataset.score==='1';markWord(d[0],known);if(!known)unsure.push(d);deck.idx++;jumpEnglish()});
+}
+function lessonPage(u){
+ const words=lessonWords(u),sent=u.items.flatMap(x=>x.sents||[]),show=!state.enHidden;
+ const visible=words.filter(w=>!onlyNew||!learned(w[0]));
+ let h='<div class="enRow"><button class="enBtn" id="backEn">‹ 全部单元</button><button class="enBtn" id="hideEn">'+(show?'隐藏中文':'显示中文')+'</button></div><div class="coverEn">'+art(lesson)+'<div><small>UNIT '+(lesson+1)+'</small><b>'+esc(u.t.split('·')[1])+'</b>'+(show?esc(u.sub):'')+'</div></div>';
+ h+='<div class="enRow"><h3>单词跟读</h3><button class="enBtn" id="newEn">'+(onlyNew?'显示全部':'只看未掌握')+'</button>'+(visible.length?'<button class="enMain" id="playEn">连播</button>':'')+'</div><div class="tilesEn">';
+ visible.forEach(([w,z])=>{h+='<div class="vocabEn"><button lang="en" data-voice="'+esc(w)+'">'+soundIcon+'<b>'+esc(w)+'</b>'+(show?'<small>'+esc(z)+'</small>':'')+'</button><button class="learnEn" data-learn="'+esc(w)+'" aria-pressed="'+learned(w)+'">'+(learned(w)?'✓ 已掌握':'○ 标记掌握')+'</button></div>'});
+ h+='</div>'+(!visible.length?'<p>这一单元的词都掌握啦！</p>':'');
+ const parts=sent.map(s=>s[0].split(/\s*—\s*/));
+ h+='<div class="enRow"><h3>情景跟读</h3>'+(parts.some(p=>p.length>1)?'<button class="enBtn" id="roleEn">'+(role?'退出对话':'我来回答')+'</button>':'')+'<button class="enMain" id="linesEn">连播</button></div>';
+ parts.forEach((pair,i)=>pair.forEach((line,j)=>{
+ const zh=sent[i][1].split(/——|—/)[j]||'';
+ const bubble='<button class="lineEn '+(j?'replyEn':'')+'" data-voice="'+esc(line)+'">'+soundIcon+esc(line)+(show&&zh?'<small>'+esc(zh)+'</small>':'')+'</button>';
+ h+=role&&j?'<details class="roleEn"><summary>轮到你了，说完看答案</summary>'+bubble+'</details>':bubble
+ }));
+ h+='<details class="hintEn"><summary>易错提醒</summary>'+u.err.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>';
+ app.innerHTML=h;enSpeak();
+ enClick('#backEn',()=>{lesson=null;render();scrollTo(0,lessonTop)});
+ enClick('#hideEn',()=>{state.enHidden=!state.enHidden;save();render()});
+ enClick('#newEn',()=>{onlyNew=!onlyNew;render()});
+ enClick('#roleEn',()=>{role=!role;render();jumpToReading(document.getElementById('roleEn').parentElement)});
+ enClick('[data-learn]',b=>{markWord(b.dataset.learn,!learned(b.dataset.learn));render()});
+ enClick('#playEn',b=>readLines(b,[...app.querySelectorAll('.vocabEn [data-voice]')]));
+ enClick('#linesEn',b=>readLines(b,[...app.querySelectorAll('.lineEn')].filter(x=>!role||!x.closest('details'))));
 }
 
 function renderSubject(kind){
@@ -2689,7 +3132,7 @@ function dictHtml(){
   const onlyUn = state.dictFilter==="un";
   let done=0; DICT.forEach(d=>{ if(state.done["dict|"+d[0]]) done++; });
   const gselNow=(state.dictGroup===undefined||state.dictGroup===null)?null:state.dictGroup;
-  let html=`<div class="intro">小学六年最核心的 <b>${DICT.length}</b> 个词，分 ${DICT_GROUPS.length} 个主题。<b>高频</b>＝小升初真题常客，中频＝偶尔出现，拓展＝认识即可。点单词或例句都能听。</div>
+  let html=`<button class="enMain" id="tryList">用当前列表练闪卡</button>
     <div class="dict-bar"><span>已掌握 <b>${done}</b> / ${DICT.length}</span>
       <button class="btn small ghost" id="dictFilter">${onlyUn?"显示全部":"只看未掌握"}</button></div>
     <div class="dchips"><button data-gi="all" class="${gselNow===null?"on":""}">全部</button>${DICT_GROUPS.map((g,i)=>`<button data-gi="${i}" class="${gselNow===i?"on":""}">${esc(g[0])}</button>`).join("")}</div>`;
@@ -3526,7 +3969,7 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const PAGE_SW_VER = "pai-v31";
+const PAGE_SW_VER = "pai-v34";
 async function paiCheckUpdate(force){
   try{
     if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
@@ -3561,7 +4004,7 @@ try{ document.getElementById("packBtn") && document.getElementById("packBtn").ad
 document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
 setTimeout(()=>paiCheckUpdate(false), 4000);
 
-const APP_V = "v25 · 2026-12-17";
+const APP_V = "v28 · 2026-12-22";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
@@ -3782,6 +4225,9 @@ function dpFinish(){
 }
 
 function render(){
+  if(app.querySelector(".enTabs,.coverEn,.flashIntro"))stopLines();
+  document.getElementById("pageHead").classList.toggle("flashMode",state.tab==="english"&&state.dictView==="flash");
+  document.getElementById("pageHead").classList.toggle("enDetail",state.tab==="english"&&(lesson!==null||!!deck));
   setAccent(); applyDisplay();
   try{
     const PH={english:"搜索单词、句子",good:"搜索课文、好词、句子",chinese:"搜索课文、生字、词语"};
@@ -3794,7 +4240,7 @@ function render(){
   else if(state.tab==="report") renderReport();
   else if(state.tab==="writing") renderWriting();
   else if(state.tab==="math") renderSubject("math");
-  else if(state.tab==="english") renderSubject("english");
+  else if(state.tab==="english") renderEnglish();
   else if(state.tab==="good") renderGood();
   else renderChars();
   // 事件绑定
@@ -3807,30 +4253,24 @@ function render(){
   });
 }
 
-document.querySelectorAll("nav button").forEach(b=>{
-  b.addEventListener("click",()=>{
-    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
-    b.classList.add("on");
-    state.tab = b.dataset.tab; save(); render(); window.scrollTo({top:0,behavior:"smooth"});
-  });
-});
 document.querySelectorAll(".sem button").forEach(b=>{
   b.addEventListener("click",()=>{
     document.querySelectorAll(".sem button").forEach(x=>x.classList.remove("on"));
     b.classList.add("on");
-    state.sem = b.dataset.sem; save(); render();
+    lesson=null;deck=null;state.sem = b.dataset.sem; save(); render();
   });
 });
 qInput.addEventListener("input",e=>{ state.q = e.target.value.trim(); save(); render(); });
 
 const copyBtn=document.getElementById("copyUrl");
 if(copyBtn){ copyBtn.addEventListener("click",async()=>{
-  const url="https://4mqde5wqsw28g.doubao.link/app/app_17ku2xwwds5";
+  const url=location.origin+location.pathname;
   try{ await navigator.clipboard.writeText(url); copyBtn.textContent="已复制"; }
   catch(e){ const inp=document.getElementById("shareUrl"); inp.focus(); inp.select(); try{document.execCommand("copy"); copyBtn.textContent="已复制";}catch(_){ copyBtn.textContent="长按选中"; } }
   setTimeout(()=>{copyBtn.textContent="复制链接";},1600);
 }); }
 
+if(location.hash==="#english"){state.tab="english";state.dictView="unit";state.q="";qInput.value=""}
 // 初始化按钮状态
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===state.tab));
 document.querySelectorAll(".sem button").forEach(b=>b.classList.toggle("on", b.dataset.sem===state.sem));
@@ -3877,6 +4317,9 @@ render();
     a.classList.remove("in"); void a.offsetWidth; a.classList.add("in");
   }
   function go(t){
+    if(state.tab!==t){state.q="";qInput.value=""}
+    if(t==="english"&&state.tab!=="english")state.dictView="unit";
+    lesson=null;deck=null;
     state.tab=t;
     try{ save(); }catch(e){}
     sync(); render();
@@ -3884,6 +4327,7 @@ render();
     fx();
   }
   window.__go=go;
+  window.addEventListener('hashchange',()=>{if(location.hash==='#english'){state.dictView='unit';go('english')}});
 
   tabbar.querySelectorAll("button[data-tab]").forEach(b=>{
     b.addEventListener("click",()=>{
@@ -3931,7 +4375,7 @@ render();
     const el=document.getElementById(id);
     el.addEventListener("click",e=>{ if(e.target===el) closeSheet(); });
   });
-  document.querySelectorAll("[data-go]").forEach(b=>{
+  document.querySelectorAll("#moreWrap [data-go],#setWrap [data-go]").forEach(b=>{
     b.addEventListener("click",()=>{ closeSheet(); setTimeout(()=>go(b.dataset.go),160); });
   });
   document.getElementById("gearBtn").addEventListener("click",()=>openSheet("setWrap"));
