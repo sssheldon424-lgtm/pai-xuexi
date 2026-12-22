@@ -1,9 +1,9 @@
 /* 派学习 · Service Worker —— 首次打开后整站离线可用 */
-const V = "pai-v35";
+const V = "pai-v36";
 const OFFLINE = "pai-offline-o1";   // 页面「离线包」下载的素材，跨版本保留
 
 /* 页面镜像：GitHub Pages 偶发 503 时，从这里兜底取页面，避免装出一个“空心”的新版本 */
-const INDEX_MIRROR = "https://aka.doubaocdn.com/s/OiTPDjL7n9";
+const INDEX_MIRROR = "https://aka.doubaocdn.com/s/MqR2hKo1uk";
 
 /* 首屏必备：只放页面和几个小文件。
    字体、笔顺、单字数据都改成"用到才缓存"，安装阶段不再拉 2MB，
