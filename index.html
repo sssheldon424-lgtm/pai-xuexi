@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>派学习 · 语数英 V28</title>
+<title>派学习 · 语数英 V29</title>
 <meta name="theme-color" content="#CFE7FB">
 <meta name="application-name" content="派学习">
 <link rel="manifest" href="manifest.json">
@@ -1238,6 +1238,10 @@ body.night #app .qno .qnum:after{color:#ffbc89}
     <button class="srow" id="packBtn">
       <svg class="ic"><use href="#i-speaker"/></svg>
       <span class="txt"><b>下载全部语音（离线用）</b><i id="packSt">平时不用下，点词就下那一个（约 5KB）</i></span>
+    </button>
+    <button class="srow" id="offBtn">
+      <svg class="ic"><use href="#i-check"/></svg>
+      <span class="txt"><b>离线包（断网也能用）</b><i id="offSt">…</i></span>
     </button>
     <button class="srow" id="updBtn">
       <svg class="ic"><use href="#i-star"/></svg>
@@ -3969,7 +3973,101 @@ if("serviceWorker" in navigator && __swOK){
   });
 }
 
-const PAGE_SW_VER = "pai-v34";
+
+/* ========== 离线包：把全部素材存到本机，装一次之后断网也能用 ========== */
+const OFF_CACHE = "pai-offline-o1";
+const OFF_FILES=["./assets/fonts/MiSans-Bold.woff2","./assets/fonts/MiSans-Demibold.woff2","./assets/fonts/MiSans-Medium.woff2","./assets/fonts/MiSans-Regular.woff2","./assets/fonts/MiSans-Semibold.woff2","./assets/stk/一.json","./assets/stk/三.json","./assets/stk/与.json","./assets/stk/世.json","./assets/stk/业.json","./assets/stk/丛.json","./assets/stk/丢.json","./assets/stk/两.json","./assets/stk/串.json","./assets/stk/举.json","./assets/stk/之.json","./assets/stk/乌.json","./assets/stk/买.json","./assets/stk/事.json","./assets/stk/二.json","./assets/stk/五.json","./assets/stk/亡.json","./assets/stk/亮.json","./assets/stk/仍.json","./assets/stk/付.json","./assets/stk/仙.json","./assets/stk/令.json","./assets/stk/以.json","./assets/stk/任.json","./assets/stk/份.json","./assets/stk/仿.json","./assets/stk/休.json","./assets/stk/伙.json","./assets/stk/传.json","./assets/stk/伯.json","./assets/stk/伴.json","./assets/stk/似.json","./assets/stk/但.json","./assets/stk/位.json","./assets/stk/低.json","./assets/stk/体.json","./assets/stk/何.json","./assets/stk/佛.json","./assets/stk/作.json","./assets/stk/便.json","./assets/stk/保.json","./assets/stk/信.json","./assets/stk/倒.json","./assets/stk/候.json","./assets/stk/值.json","./assets/stk/做.json","./assets/stk/像.json","./assets/stk/全.json","./assets/stk/六.json","./assets/stk/具.json","./assets/stk/军.json","./assets/stk/农.json","./assets/stk/冰.json","./assets/stk/冲.json","./assets/stk/决.json","./assets/stk/冷.json","./assets/stk/冻.json","./assets/stk/净.json","./assets/stk/切.json","./assets/stk/初.json","./assets/stk/别.json","./assets/stk/刻.json","./assets/stk/劝.json","./assets/stk/办.json","./assets/stk/助.json","./assets/stk/劳.json","./assets/stk/化.json","./assets/stk/匹.json","./assets/stk/区.json","./assets/stk/升.json","./assets/stk/华.json","./assets/stk/卖.json","./assets/stk/南.json","./assets/stk/压.json","./assets/stk/原.json","./assets/stk/友.json","./assets/stk/发.json","./assets/stk/叔.json","./assets/stk/受.json","./assets/stk/句.json","./assets/stk/各.json","./assets/stk/同.json","./assets/stk/吐.json","./assets/stk/吧.json","./assets/stk/含.json","./assets/stk/吴.json","./assets/stk/吵.json","./assets/stk/呀.json","./assets/stk/味.json","./assets/stk/品.json","./assets/stk/哈.json","./assets/stk/响.json","./assets/stk/哪.json","./assets/stk/哭.json","./assets/stk/四.json","./assets/stk/因.json","./assets/stk/团.json","./assets/stk/园.json","./assets/stk/坏.json","./assets/stk/块.json","./assets/stk/城.json","./assets/stk/士.json","./assets/stk/处.json","./assets/stk/外.json","./assets/stk/夜.json","./assets/stk/夫.json","./assets/stk/失.json","./assets/stk/奇.json","./assets/stk/奔.json","./assets/stk/如.json","./assets/stk/妹.json","./assets/stk/始.json","./assets/stk/姓.json","./assets/stk/姨.json","./assets/stk/孔.json","./assets/stk/季.json","./assets/stk/孩.json","./assets/stk/宇.json","./assets/stk/宙.json","./assets/stk/定.json","./assets/stk/实.json","./assets/stk/客.json","./assets/stk/室.json","./assets/stk/宽.json","./assets/stk/寻.json","./assets/stk/导.json","./assets/stk/射.json","./assets/stk/尝.json","./assets/stk/就.json","./assets/stk/居.json","./assets/stk/岛.json","./assets/stk/岭.json","./assets/stk/州.json","./assets/stk/巧.json","./assets/stk/巨.json","./assets/stk/已.json","./assets/stk/币.json","./assets/stk/市.json","./assets/stk/带.json","./assets/stk/帮.json","./assets/stk/常.json","./assets/stk/并.json","./assets/stk/应.json","./assets/stk/店.json","./assets/stk/座.json","./assets/stk/弓.json","./assets/stk/引.json","./assets/stk/弟.json","./assets/stk/弯.json","./assets/stk/形.json","./assets/stk/彩.json","./assets/stk/得.json","./assets/stk/必.json","./assets/stk/志.json","./assets/stk/忘.json","./assets/stk/忙.json","./assets/stk/忠.json","./assets/stk/怪.json","./assets/stk/恋.json","./assets/stk/情.json","./assets/stk/惊.json","./assets/stk/想.json","./assets/stk/意.json","./assets/stk/愿.json","./assets/stk/慢.json","./assets/stk/成.json","./assets/stk/或.json","./assets/stk/战.json","./assets/stk/戴.json","./assets/stk/扇.json","./assets/stk/扑.json","./assets/stk/扫.json","./assets/stk/抓.json","./assets/stk/护.json","./assets/stk/抬.json","./assets/stk/拍.json","./assets/stk/拼.json","./assets/stk/指.json","./assets/stk/换.json","./assets/stk/掉.json","./assets/stk/排.json","./assets/stk/搬.json","./assets/stk/敌.json","./assets/stk/教.json","./assets/stk/散.json","./assets/stk/新.json","./assets/stk/旁.json","./assets/stk/族.json","./assets/stk/日.json","./assets/stk/映.json","./assets/stk/昨.json","./assets/stk/暖.json","./assets/stk/更.json","./assets/stk/最.json","./assets/stk/朋.json","./assets/stk/期.json","./assets/stk/条.json","./assets/stk/杨.json","./assets/stk/松.json","./assets/stk/枝.json","./assets/stk/柏.json","./assets/stk/柳.json","./assets/stk/树.json","./assets/stk/根.json","./assets/stk/格.json","./assets/stk/桂.json","./assets/stk/桃.json","./assets/stk/桌.json","./assets/stk/桶.json","./assets/stk/梦.json","./assets/stk/森.json","./assets/stk/棵.json","./assets/stk/植.json","./assets/stk/次.json","./assets/stk/歌.json","./assets/stk/此.json","./assets/stk/步.json","./assets/stk/死.json","./assets/stk/每.json","./assets/stk/民.json","./assets/stk/永.json","./assets/stk/汁.json","./assets/stk/求.json","./assets/stk/汗.json","./assets/stk/汽.json","./assets/stk/沉.json","./assets/stk/治.json","./assets/stk/泉.json","./assets/stk/泊.json","./assets/stk/法.json","./assets/stk/波.json","./assets/stk/注.json","./assets/stk/泳.json","./assets/stk/洋.json","./assets/stk/洒.json","./assets/stk/洪.json","./assets/stk/流.json","./assets/stk/浴.json","./assets/stk/海.json","./assets/stk/温.json","./assets/stk/湖.json","./assets/stk/满.json","./assets/stk/灭.json","./assets/stk/灵.json","./assets/stk/炎.json","./assets/stk/烤.json","./assets/stk/然.json","./assets/stk/煮.json","./assets/stk/牢.json","./assets/stk/特.json","./assets/stk/状.json","./assets/stk/狗.json","./assets/stk/独.json","./assets/stk/猫.json","./assets/stk/现.json","./assets/stk/班.json","./assets/stk/理.json","./assets/stk/甘.json","./assets/stk/甜.json","./assets/stk/甲.json","./assets/stk/界.json","./assets/stk/病.json","./assets/stk/痛.json","./assets/stk/盒.json","./assets/stk/眉.json","./assets/stk/真.json","./assets/stk/睡.json","./assets/stk/短.json","./assets/stk/砍.json","./assets/stk/破.json","./assets/stk/硬.json","./assets/stk/礼.json","./assets/stk/神.json","./assets/stk/种.json","./assets/stk/积.json","./assets/stk/突.json","./assets/stk/窗.json","./assets/stk/第.json","./assets/stk/答.json","./assets/stk/精.json","./assets/stk/纸.json","./assets/stk/纹.json","./assets/stk/纺.json","./assets/stk/线.json","./assets/stk/织.json","./assets/stk/终.json","./assets/stk/经.json","./assets/stk/结.json","./assets/stk/绝.json","./assets/stk/统.json","./assets/stk/继.json","./assets/stk/续.json","./assets/stk/群.json","./assets/stk/而.json","./assets/stk/肚.json","./assets/stk/肥.json","./assets/stk/胆.json","./assets/stk/背.json","./assets/stk/胜.json","./assets/stk/能.json","./assets/stk/舍.json","./assets/stk/舟.json","./assets/stk/航.json","./assets/stk/船.json","./assets/stk/艾.json","./assets/stk/苦.json","./assets/stk/苹.json","./assets/stk/茄.json","./assets/stk/荡.json","./assets/stk/莲.json","./assets/stk/菜.json","./assets/stk/虽.json","./assets/stk/蛋.json","./assets/stk/蛙.json","./assets/stk/街.json","./assets/stk/补.json","./assets/stk/裤.json","./assets/stk/要.json","./assets/stk/观.json","./assets/stk/觉.json","./assets/stk/许.json","./assets/stk/论.json","./assets/stk/识.json","./assets/stk/话.json","./assets/stk/该.json","./assets/stk/谁.json","./assets/stk/谊.json","./assets/stk/谷.json","./assets/stk/财.json","./assets/stk/贴.json","./assets/stk/起.json","./assets/stk/轻.json","./assets/stk/辛.json","./assets/stk/迎.json","./assets/stk/连.json","./assets/stk/迟.json","./assets/stk/通.json","./assets/stk/遇.json","./assets/stk/邓.json","./assets/stk/那.json","./assets/stk/邻.json","./assets/stk/野.json","./assets/stk/金.json","./assets/stk/针.json","./assets/stk/钉.json","./assets/stk/钱.json","./assets/stk/铅.json","./assets/stk/锋.json","./assets/stk/闪.json","./assets/stk/闭.json","./assets/stk/闻.json","./assets/stk/队.json","./assets/stk/阴.json","./assets/stk/阵.json","./assets/stk/阿.json","./assets/stk/难.json","./assets/stk/雷.json","./assets/stk/需.json","./assets/stk/非.json","./assets/stk/音.json","./assets/stk/顶.json","./assets/stk/须.json","./assets/stk/领.json","./assets/stk/食.json","./assets/stk/饭.json","./assets/stk/骨.json","./assets/stk/鲜.json","./assets/stk/鸡.json","./assets/stk/鸭.json","./assets/stk/麦.json","./assets/stk/黑.json","./assets/stk/齐.json","./assets/stk/龙.json","./art/a0.jpg","./art/a1.jpg","./art/a2.jpg","./art/a3.jpg","./art/a4.jpg","./art/a5.jpg","./art/a6.jpg","./art/a7.jpg","./art/a8.jpg","./art/a9.jpg","./art/b0.jpg","./art/b1.jpg","./art/b2.jpg","./art/b3.jpg","./art/b4.jpg","./art/b5.jpg","./art/b6.jpg","./art/b7.jpg","./art/b8.jpg","./art/b9.jpg","./art/garden.jpg","./manifest.json","./assets/hanzi-writer.min.js","./assets/good.json","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-180.png","./assets/icon-167.png"];
+const OFF_SIZE = 2531541;
+let OFF_ST = "idle", OFF_DONE = 0, OFF_ERR = 0, OFF_TASK = null;
+
+function offPaint(){
+  const el = document.getElementById("offSt");
+  if(!el) return;
+  const n = OFF_FILES.length;
+  if(OFF_ST === "busy"){
+    const pct = Math.round(OFF_DONE * 100 / n);
+    el.textContent = "正在存到本机 " + pct + "%（" + OFF_DONE + "/" + n + "），期间可以正常用";
+  }else if(OFF_ST === "done"){
+    el.textContent = "已就绪 · 断网也能用（素材 " + (Math.round(OFF_SIZE/1048576*10)/10) + "MB + 语音 5.8MB）";
+  }else if(OFF_ST === "err"){
+    el.textContent = "上次没下完，联网后再点一次就会接着下";
+  }else{
+    el.textContent = "点一下把全部内容存到本机（素材 " + (Math.round(OFF_SIZE/1048576*10)/10) + "MB + 语音 5.8MB），之后断网也能用";
+  }
+}
+async function offCount(){
+  try{
+    const c = await caches.open(OFF_CACHE);
+    const ks = await c.keys();
+    return ks.length;
+  }catch(e){ return 0; }
+}
+async function offOk(){
+  const n = await offCount();
+  return n >= OFF_FILES.length;
+}
+async function offInstall(){
+  if(OFF_TASK) return OFF_TASK;
+  OFF_TASK = (async () => {
+    if(!navigator.onLine){ toast("现在没联网，联网后再点"); OFF_ST = "idle"; offPaint(); return; }
+    let c = null;
+    try{ c = await caches.open(OFF_CACHE); }catch(e){ OFF_ST = "err"; offPaint(); return; }
+    OFF_ST = "busy"; OFF_DONE = 0; OFF_ERR = 0; offPaint();
+    state.off = state.off || {}; state.off.startedAt = Date.now(); save();
+    const queue = OFF_FILES.slice();
+    const worker = async () => {
+      while(queue.length){
+        const u = queue.shift();
+        const abs = new URL(u, location.href).href;
+        try{
+          const hit = await c.match(abs, { ignoreSearch: true });
+          if(!hit){
+            const r = await fetch(abs, { cache: "reload" });
+            if(r && r.ok) await c.put(abs, r.clone());
+            else OFF_ERR++;
+          }
+        }catch(e){ OFF_ERR++; }
+        OFF_DONE++;
+        if(OFF_DONE % 4 === 0) offPaint();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    /* 语音整包（5.8MB）：下载完存进 IndexedDB，发音也就不用联网了 */
+    try{ await loadPack(); }catch(e){}
+    const ok = await offOk();
+    const packOk = (typeof PACK_ST !== "undefined" && PACK_ST === "ready");
+    if(ok && packOk){
+      OFF_ST = "done";
+      state.off = { v: APP_V, n: OFF_FILES.length, at: Date.now(), startedAt: (state.off && state.off.startedAt) || Date.now() };
+      save();
+    }else{
+      OFF_ST = "err";
+    }
+    offPaint();
+  })().catch(() => { OFF_ST = "err"; offPaint(); }).then(() => { OFF_TASK = null; });
+  return OFF_TASK;
+}
+function offBoot(){
+  (async () => {
+    const ok = await offOk();
+    if(ok){
+      OFF_ST = "done"; OFF_DONE = OFF_FILES.length; offPaint();
+      try{ if(typeof loadPack === "function") loadPack(); }catch(e){}
+      return;
+    }
+    OFF_ST = "idle"; offPaint();
+    /* 上次下到一半：联网、非流量、空闲时自动接着下 */
+    const saved = state.off || null;
+    const conn = navigator.connection || {};
+    if(saved && saved.startedAt && navigator.onLine && !conn.saveData && conn.type !== "cellular"){
+      const go = () => { offInstall(); };
+      if(window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 });
+      else setTimeout(go, 3000);
+    }
+  })();
+}
+
+const PAGE_SW_VER = "pai-v35";
 async function paiCheckUpdate(force){
   try{
     if(!navigator.onLine) { if(force) toast("现在没联网，联网后再试"); return; }
@@ -3988,7 +4086,7 @@ async function paiCheckUpdate(force){
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(x => x.update().catch(()=>0)));
       const ks = await caches.keys();
-      await Promise.all(ks.map(k => caches.delete(k)));
+      await Promise.all(ks.filter(k => k !== OFF_CACHE).map(k => caches.delete(k)));
     }catch(e){}
     setTimeout(()=>location.reload(), 700);
   }catch(e){}
@@ -4001,10 +4099,17 @@ try{ document.getElementById("packBtn") && document.getElementById("packBtn").ad
   loadPack();
 });
 
-document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
+document.getElementById("offBtn") && document.getElementById("offBtn").addEventListener("click", ()=>{
+    if(OFF_ST === "busy"){ toast("正在下载，" + OFF_DONE + "/" + OFF_FILES.length); return; }
+    if(OFF_ST === "done"){ toast("离线包已经就绪，断网也能用"); return; }
+    toast("开始下载离线包，素材 " + (Math.round(OFF_SIZE/1048576*10)/10) + "MB + 语音 5.8MB");
+    offInstall();
+  });
+  document.getElementById("updBtn").addEventListener("click", ()=>paiCheckUpdate(true)); }catch(e){}
 setTimeout(()=>paiCheckUpdate(false), 4000);
+try{ offBoot(); }catch(e){}
 
-const APP_V = "v28 · 2026-12-22";
+const APP_V = "v29 · 2026-12-22";
 try{ document.getElementById("appV").textContent = APP_V; }catch(e){}
 
 /* ============ 星星与称号 ============ */
